@@ -8,7 +8,7 @@ interface UseIncomingDocumentFileOptions {
 
 export function useIncomingDocumentFile({ id, enabled }: UseIncomingDocumentFileOptions) {
   return useQuery({
-    queryKey: ["incoming-document", id, "file"],
+    queryKey: ["incoming-document-file", id],
     queryFn: ({ signal }) => {
       if (!id) {
         throw new Error("Incoming document ID is required.");
