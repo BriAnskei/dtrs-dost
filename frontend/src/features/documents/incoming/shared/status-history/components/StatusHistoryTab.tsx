@@ -89,7 +89,6 @@ export default function StatusHistoryTab({
     items,
     groups,
     latestId,
-    isPlaceholderData,
     hasMore,
     isLoadingMore,
     loadMoreFailed,
@@ -213,8 +212,7 @@ export default function StatusHistoryTab({
 
         {/*
           Scroll area: fixed height (same as the other tabs), thin scrollbar.
-          Focusable so keyboard users can scroll it. Previous results stay
-          visible (dimmed) while a new date range loads.
+          Focusable so keyboard users can scroll it.
         */}
         {/* biome-ignore lint/a11y/useSemanticElements: scroll container is typed as HTMLDivElement by useInfiniteScrollSentinel. */}
         <div
@@ -223,10 +221,7 @@ export default function StatusHistoryTab({
           aria-label="Status history list"
           // biome-ignore lint/a11y/noNoninteractiveTabindex: a scrollable region must be keyboard-focusable (WCAG 2.1.1).
           tabIndex={0}
-          aria-busy={isPlaceholderData}
-          className={`overflow-y-auto transition-opacity ${THIN_SCROLLBAR} ${fieldFocus} ${
-            isPlaceholderData ? "opacity-60" : ""
-          }`}
+          className={`overflow-y-auto ${THIN_SCROLLBAR} ${fieldFocus}`}
           style={{ height: maxListHeight, overflowAnchor: "none" }}
         >
           {content}
@@ -235,11 +230,11 @@ export default function StatusHistoryTab({
         {showFooter && (
           <div
             aria-live="polite"
-            aria-busy={isPlaceholderData || isLoadingMore}
+            aria-busy={isLoadingMore}
             className="border-t border-gray-200 px-4 py-3 text-theme-xs text-gray-500 dark:border-white/8 dark:text-gray-400"
           >
-            {isPlaceholderData ? (
-              "Updating…"
+            {isLoadingMore ? (
+              "Loading more…"
             ) : (
               <>
                 Showing{" "}

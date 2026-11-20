@@ -48,11 +48,11 @@ export function groupByDay(
 /**
  * State for the Status History tab.
  *
- * Same shape as `useIncomingDocumentsTable`: the filter becomes one memoized
- * object (empty values are `undefined`, so they stay out of the request and
- * the query key), the list is a cursor-paginated infinite query, and an
- * infinite-scroll sentinel loads the next page. Only the loaded pages are in
- * memory, and each date range is its own cached query.
+ * The filter is one memoized object (empty values are `undefined`, so they
+ * stay out of the request and the query key), the list is a cursor-paginated
+ * infinite query, and an infinite-scroll sentinel loads the next page. Only
+ * the loaded pages are in memory, and each date range is its own cached
+ * query.
  *
  * The date range comes from `DateRangeFilter`, which only ever reports a
  * complete range or an empty one, so there is no half-filled state to manage
@@ -62,7 +62,13 @@ export function groupByDay(
  * groups and entry times are also rendered in local time. The backend must
  * therefore read `startDate`/`endDate` as whole days in the user's zone
  * (not UTC), otherwise entries near midnight can fall on a different day than
- * the filter implies.
+ * the filter implies. The repository does this by casting the dates to
+ * `timestamptz` against `Asia/Manila`.
+ *
+ * A changed date range is a different query key, so the previous list is
+ * dropped and replaced by a loading skeleton. There is no cross-filter
+ * placeholder data: the tab does not keep the old rows on screen while the
+ * new range loads.
  */
 export function useStatusHistoryTab(incomingDocumentId: string) {
   const [dateRange, setDateRange] = useState<DateRange>(EMPTY_RANGE);
@@ -92,13 +98,12 @@ export function useStatusHistoryTab(incomingDocumentId: string) {
     if (hasNextPage && !isFetchingNextPage) void fetchNextPage();
   }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
 
-  // Paused while previous results are shown during a refetch, and after a
-  // failed page load (so a failure can't retry in a loop; the user taps
-  // "Try again" instead).
+  // Paused while a page load is in flight, and after a failed page load (so a
+  // failure can't retry in a loop; the user taps "Try again" instead).
   const { rootRef: scrollRef, sentinelRef } = useInfiniteScrollSentinel<HTMLDivElement>({
     onIntersect: loadMore,
     enabled:
-      Boolean(hasNextPage) && !query.isPlaceholderData && !query.isFetchNextPageError,
+      Boolean(hasNextPage) && !query.isFetchingNextPage && !query.isFetchNextPageError,
   });
 
   // A changed date range is a different list: start from the top.
@@ -145,8 +150,6 @@ export function useStatusHistoryTab(incomingDocumentId: string) {
     groups,
     /** Id of the entry to badge as "Latest", or `undefined` (see above). */
     latestId,
-    /** True while the previous results are shown during a refetch (date range change). */
-    isPlaceholderData: query.isPlaceholderData,
     hasMore: Boolean(hasNextPage),
     isLoadingMore: isFetchingNextPage,
     loadMoreFailed: query.isFetchNextPageError,

@@ -31,7 +31,7 @@ export interface NavSubItem {
 // Super Admin
 const SUPER_ADMIN_ROUTES: NavItem[] = [
   {
-    name: "System Logs",
+    name: "Logs",
     path: "/activities",
     icon: <SystemLogsIcon />,
     roles: [1],
@@ -44,16 +44,54 @@ const SUPER_ADMIN_ROUTES: NavItem[] = [
   },
 ];
 
+// Super Admin: single "Documents" dropdown containing everything
+const SUPER_ADMIN_DOCUMENT_ROUTES: NavItem[] = [
+  {
+    name: "Documents",
+    icon: <></>,
+    roles: [1],
+    subItems: [
+      { name: "New", path: "/upload-direct", roles: [1] },
+      { name: "Extracted", path: "/extracted-queues", roles: [1] },
+      { name: "Incoming", path: "/incoming", roles: [1] },
+      { name: "Outgoing", path: "/outgoing", roles: [1] },
+    ],
+  },
+];
+
+// Admin: documents split into two separate dropdowns
+const ADMIN_DOCUMENT_ROUTES: NavItem[] = [
+  {
+    name: "Intake",
+    icon: <></>,
+    roles: [2],
+    subItems: [
+      { name: "New", path: "/upload-direct", roles: [2] },
+      { name: "Extracted", path: "/extracted-queues", roles: [2] },
+    ],
+  },
+  {
+    name: "Tracking",
+    icon: <></>,
+    roles: [2],
+    subItems: [
+      { name: "Incoming", path: "/incoming", roles: [2] },
+      { name: "Outgoing", path: "/outgoing", roles: [2] },
+      { name: "Stale", path: "/admin/stale-documents", roles: [2] },
+    ],
+  },
+];
+
 // Receiver Officer
 const RECEIVER_ROUTES: NavItem[] = [
   {
-    name: "Submit Doc",
+    name: "Submit",
     path: "/incoming-upload",
     icon: <Upload />,
     roles: [3],
   },
   {
-    name: "Uploaded Doc",
+    name: "Uploads",
     path: "/my-uploads",
     icon: <Document />,
     roles: [3],
@@ -63,7 +101,7 @@ const RECEIVER_ROUTES: NavItem[] = [
 // Division
 const DIVISION_ROUTES: NavItem[] = [
   {
-    name: "Assigned Documents",
+    name: "Assigned",
     path: "/division/routed-documents",
     icon: <AssignedDocumentsIcon />,
     roles: [4],
@@ -79,39 +117,11 @@ export const NAV_ITEMS: NavItem[] = [
     roles: [1, 2, 3],
   },
 
-  // Super Admin and Admin
-  {
-    name: "Documents",
-    icon: <></>,
-    roles: [1, 2],
-    subItems: [
-      {
-        name: "New Doc",
-        path: "/upload-direct",
-        roles: [1, 2],
-      },
-      {
-        name: "Extracted Docs",
-        path: "/extracted-queues",
-        roles: [1, 2],
-      },
-      {
-        name: "Incoming",
-        path: "/incoming",
-        roles: [1, 2],
-      },
-      {
-        name: "Outgoing",
-        path: "/outgoing",
-        roles: [1, 2],
-      },
-      {
-        name: "Stale Docs",
-        path: "/admin/stale-documents",
-        roles: [2],
-      },
-    ],
-  },
+  // Super Admin: one Documents dropdown
+  ...SUPER_ADMIN_DOCUMENT_ROUTES,
+
+  // Admin: two document dropdowns
+  ...ADMIN_DOCUMENT_ROUTES,
 
   // Receiver Officer: separate top-level navigation
   ...RECEIVER_ROUTES,
@@ -131,12 +141,12 @@ export const NAV_ITEMS: NavItem[] = [
 // Other Navigation
 export const OTHERS_NAV_ITEMS: NavItem[] = [
   {
-    name: "Administration",
+    name: "Admin",
     icon: <AdministrationIcon />,
     roles: [1, 2],
     subItems: [
       {
-        name: "Manage Users",
+        name: "Users",
         path: "/users",
         roles: [1, 2],
         hasPermission: (user) =>
@@ -157,7 +167,7 @@ export const OTHERS_NAV_ITEMS: NavItem[] = [
           hasUserManagementPermission(user, UserManagementPermissionEnum.View),
       },
       {
-        name: "Access Control",
+        name: "Access",
         path: "/access",
         roles: [1],
       },
