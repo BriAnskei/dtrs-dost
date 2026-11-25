@@ -4,6 +4,7 @@ import { EntityManager, Repository, SelectQueryBuilder } from "typeorm";
 import { decodeCursor, encodeCursor } from "../../../../../common/pagination/cursor";
 import { applyCursorCondition } from "../../../../../common/pagination/cursor-query.util";
 import { PaginatedResponse } from "../../../../../common/pagination/paginated-response";
+import { capitalizeWords } from "../../../../../util/capitalizer";
 import { escapeLike } from "../../../../../util/escapeLike";
 import { FindIncomingDocumentsQueryDto } from "../../dto/find-incoming-documents-query.dto";
 import { RoutedIncomingDocumentDetailsDto } from "../../dto/get-division-incoming-document-details-dto";
@@ -15,6 +16,12 @@ import { IncomingDocumentDateField } from "../../enums/incoming-document-date-fi
 import { IncomingDocumentSortOrder } from "../../enums/incoming-document-sort-order.enum";
 import { IncomingDocumentDetailsRaw } from "../../types/get-division-incoming-document-details.types";
 import { IncomingDocumentCursor } from "../../types/incoming-document-cursor";
+import {
+  DuplicateCheckResult,
+  DuplicateQueryResult,
+  IncomingDocumentConflict,
+  IncomingDocumentConflictColumn,
+} from "../../types/incoming-document-duplication.type";
 
 type IncomingQueryBuilder = SelectQueryBuilder<IncomingDocumentEntity>;
 
@@ -442,6 +449,72 @@ export class IncomingDocumentsReadRepository {
     return {
       document,
       assignedDivisionCount: Number(routingCount?.assigned_division_count ?? 0),
+    };
+  }
+
+  async checkDuplicates(
+    manager: EntityManager,
+    input: {
+      subject: string;
+      documentFrom: string;
+      force: boolean;
+    },
+  ): Promise<DuplicateCheckResult> {
+    const subject = capitalizeWords(input.subject);
+    const documentFrom = capitalizeWords(input.documentFrom);
+
+    if (input.force) {
+      return { type: "none" };
+    }
+
+    const rows = await manager
+      .createQueryBuilder(IncomingDocumentEntity, "incoming")
+      .innerJoin("incoming.document_file", "file")
+      .select("incoming.id", "id")
+      .addSelect("file.code", "code")
+      .addSelect("(incoming.subject = :subject)", "subject_match")
+      .addSelect("(incoming.document_from = :documentFrom)", "document_from_match")
+      .where("incoming.subject = :subject", { subject })
+      .orWhere("incoming.document_from = :documentFrom", {
+        documentFrom,
+      })
+      .getRawMany<DuplicateQueryResult>();
+
+    if (rows.length === 0) {
+      return { type: "none" };
+    }
+
+    const conflicts: IncomingDocumentConflict[] = rows.map((row) => {
+      const columns: IncomingDocumentConflictColumn[] = [];
+
+      if (row.subject_match) {
+        columns.push("subject");
+      }
+
+      if (row.document_from_match) {
+        columns.push("document_from");
+      }
+
+      return {
+        id: row.id,
+        code: row.code,
+        columns,
+      };
+    });
+
+    // Conflict only when BOTH fields match the SAME record.
+    const hasExactDuplicate = conflicts.some((conflict) => conflict.columns.length === 2);
+
+    if (hasExactDuplicate) {
+      return {
+        type: "conflict",
+        conflicts,
+      };
+    }
+
+    return {
+      type: "duplicate",
+      conflicts,
     };
   }
 }

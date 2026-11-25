@@ -1,4 +1,4 @@
-import { ArrowRight, GitBranch } from "lucide-react";
+import { ArrowRight, GitBranch, Pencil } from "lucide-react";
 import Skeleton, { SkeletonTheme } from "react-loading-skeleton";
 import FilePreview from "../../../../../components/FilePreview";
 import DetailPanel, {
@@ -11,6 +11,8 @@ import StatusBadge, {
 } from "../../../../../components/ui/badge/StatusBadge";
 import { formatDisplayName } from "../../../../../utils/formant-display-name";
 import AssignDivisionModal from "../../shared/component/modal/AssignDivisionModal";
+import ChangeStatusModal from "../../shared/component/modal/ChangeStatusModal";
+import { STATUS_LABEL } from "../../shared/hooks/use-change-status-modal";
 import type { IncomingDocumentRow } from "../../types/incoming-document-row.type";
 import { useIncomingDocumentDetailPanel } from "../hooks/use-incoming-document-detials-panel";
 
@@ -63,6 +65,7 @@ export default function IncomingDocumentDetailPanel({
 }: IncomingDocumentDetailPanelProps) {
   const {
     doc,
+    status,
     isOpen,
     file,
     divisions,
@@ -70,15 +73,22 @@ export default function IncomingDocumentDetailPanel({
     onCloseAssign,
     onAssignDivisions,
     isAssignOpen,
+    onChangeStatus,
+    isStatusOpen,
+    onCloseStatus,
+    onStatusChanged,
   } = useIncomingDocumentDetailPanel({ row, onClose });
 
-  if (!doc) return null;
+  if (!doc || !status) return null;
 
   return (
     <>
       <DetailPanel
         isOpen={isOpen}
         onClose={onClose}
+        // While a modal is up, block the panel's own Esc / backdrop / X so a
+        // single Escape closes only the modal, not the panel underneath it.
+        closeDisabled={isAssignOpen || isStatusOpen}
         eyebrow="Document details"
         title={doc.trackingNo}
         footer={
@@ -114,7 +124,22 @@ export default function IncomingDocumentDetailPanel({
                     </span>
                   </p>
                   <div className="shrink-0">
-                    <StatusBadge config={INCOMING_STATUS_BADGE[doc.status]} />
+                    {/* The status text is the control: badge + pencil icon, one button.
+                        The negative margin grows the tap target without moving the layout. */}
+                    <button
+                      type="button"
+                      onClick={onChangeStatus}
+                      aria-haspopup="dialog"
+                      aria-label={`Change status. Current status: ${STATUS_LABEL[status]}`}
+                      title="Change status"
+                      className="group -m-1 inline-flex items-center gap-1.5 rounded-full p-1 transition hover:bg-gray-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-secondary/40 dark:hover:bg-white/5"
+                    >
+                      <StatusBadge config={INCOMING_STATUS_BADGE[status]} />
+                      <Pencil
+                        className="h-3.5 w-3.5 text-gray-400 transition group-hover:text-gray-600 dark:text-gray-500 dark:group-hover:text-gray-300"
+                        aria-hidden="true"
+                      />
+                    </button>
                   </div>
                 </div>
 
@@ -199,6 +224,17 @@ export default function IncomingDocumentDetailPanel({
       />
 
       {isAssignOpen && <AssignDivisionModal doc={doc} onClose={onCloseAssign} />}
+
+      {/* Mounted only while open so the form state resets on every open. */}
+      {isStatusOpen && (
+        <ChangeStatusModal
+          incomingDocumentId={doc.id}
+          trackingNo={doc.trackingNo}
+          currentStatus={status}
+          onStatusChanged={onStatusChanged}
+          onClose={onCloseStatus}
+        />
+      )}
     </>
   );
 }

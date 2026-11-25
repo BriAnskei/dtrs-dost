@@ -21,4 +21,10 @@ export class IncomingDocumentsWriteRepository {
 
     return (result.affected ?? 0) > 0;
   }
+
+  async acquireLock(manager: EntityManager, subject: string, documentFrom: string) {
+    await manager.query(`SELECT pg_advisory_xact_lock(hashtextextended($1, 0))`, [
+      `incoming-document:${JSON.stringify([subject, documentFrom])}`,
+    ]);
+  }
 }

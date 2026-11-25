@@ -32,12 +32,19 @@ interface UseChangeStatusModalArgs {
   incomingDocumentId: string;
   currentStatus: IncomingDocumentStatus;
   onClose: () => void;
+  /**
+   * Called once the server accepted the change, just before `onClose`.
+   * Lets a caller that holds a snapshot of the document show the new status
+   * right away instead of waiting for a refetch.
+   */
+  onStatusChanged?: (status: IncomingDocumentStatus) => void;
 }
 
 export function useChangeStatusModal({
   incomingDocumentId,
   currentStatus,
   onClose,
+  onStatusChanged,
 }: UseChangeStatusModalArgs) {
   const mutation = useUpdateIncomingDocumentStatus();
 
@@ -98,6 +105,7 @@ export function useChangeStatusModal({
       {
         onSuccess: () => {
           toast.success(`Status changed to ${STATUS_LABEL[target]}.`);
+          onStatusChanged?.(target);
           onClose();
         },
         onError: (error) => {
@@ -105,7 +113,15 @@ export function useChangeStatusModal({
         },
       },
     );
-  }, [mutation, target, remarks, currentStatus, incomingDocumentId, onClose]);
+  }, [
+    mutation,
+    target,
+    remarks,
+    currentStatus,
+    incomingDocumentId,
+    onClose,
+    onStatusChanged,
+  ]);
 
   return {
     options,

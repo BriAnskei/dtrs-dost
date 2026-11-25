@@ -1,13 +1,18 @@
-import { Check, Loader2 } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { AlertTriangle, Check, Loader2 } from "lucide-react";
+import { useEffect, useId, useRef, useState } from "react";
 import Modal from "../../../../../../components/Modal";
+import type { IncomingDocumentConflict } from "../../../../../../lib/is-incoming-document-conflict-error";
 import { formatDate } from "../../../../../../utils/dateFormatter";
 import type { IncomingDraft } from "../../../helpers/incoming-helpers";
+import ConflictList, { countMatches } from "../ConflictList";
 
 const primaryBtn =
   "inline-flex items-center justify-center gap-2 px-4 py-2 text-theme-sm font-medium text-white bg-primary hover:bg-primary/90 rounded-lg transition-colors whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-primary";
 const secondaryBtn =
   "px-4 py-2 text-theme-sm rounded-lg border border-gray-200 bg-white text-gray-700 hover:border-secondary/40 transition disabled:opacity-50 disabled:cursor-not-allowed dark:border-white/8 dark:bg-white/3 dark:text-gray-200";
+// Deliberately an outline, not a filled button: forcing must not be the eye-catching action.
+const forceBtn =
+  "inline-flex items-center justify-center gap-2 px-4 py-2 text-theme-sm font-medium rounded-lg border border-warning-300 bg-white text-warning-700 hover:bg-warning-50 transition whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed dark:border-warning-500/40 dark:bg-transparent dark:text-warning-400 dark:hover:bg-warning-500/10";
 
 interface Props {
   draft: IncomingDraft;
@@ -16,8 +21,16 @@ interface Props {
   isSaving: boolean;
   /** null = confirmation view; set = the document was created (success view). */
   savedCode: string | null;
+  /** Hard conflict (409): same subject AND sender as an existing record. Nothing was saved. */
+  conflicts?: IncomingDocumentConflict[] | null;
+  /** Soft matches returned after a successful save (only one field matched). */
+  duplicates?: IncomingDocumentConflict[];
+  /** Any other save failure (network, validation, idempotency...). */
+  errorMessage?: string | null;
   onCancel: () => void;
   onConfirm: () => void;
+  /** Re-sends the request with force = true. */
+  onForceConfirm?: () => void;
   /** Success view: reset the wizard for another upload. */
   onSaveAnother: () => void;
   /** Success view: hide the "Upload another" button (e.g. when reviewing from the queue). */
@@ -26,7 +39,16 @@ interface Props {
   onGoToIncoming: () => void;
 }
 
-function SummaryRow({ label, value }: { label: string; value: string }) {
+function SummaryRow({
+  label,
+  value,
+  matchCount = 0,
+}: {
+  label: string;
+  value: string;
+  /** Existing records sharing this value; shows a warning note under the row. */
+  matchCount?: number;
+}) {
   return (
     <div>
       <dt className="text-theme-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">
@@ -35,6 +57,12 @@ function SummaryRow({ label, value }: { label: string; value: string }) {
       <dd className="mt-0.5 line-clamp-3 break-words text-theme-sm text-gray-800 dark:text-white/90">
         {value}
       </dd>
+      {matchCount > 0 && (
+        <p className="mt-1 flex items-center gap-1 text-theme-xs font-medium text-warning-700 dark:text-warning-400">
+          <AlertTriangle className="h-3 w-3 shrink-0" aria-hidden="true" />
+          Matches {matchCount} existing {matchCount === 1 ? "record" : "records"}
+        </p>
+      )}
     </div>
   );
 }
@@ -68,29 +96,59 @@ export default function SaveIncomingModal({
   editedCount,
   isSaving,
   savedCode,
+  conflicts = null,
+  duplicates = [],
+  errorMessage = null,
   onCancel,
   onConfirm,
+  onForceConfirm,
   onSaveAnother,
   hideSaveAnother = false,
   onGoToIncoming,
 }: Props) {
+  const titleId = useId();
+  const descId = useId();
+
   const saved = savedCode !== null;
+  const hasConflict = !saved && conflicts !== null && conflicts.length > 0;
+  const activeMatches = hasConflict ? conflicts : saved ? duplicates : [];
 
   const submit = () => {
-    if (saved || isSaving) return;
+    // Enter must never trigger the forced save: that takes an explicit click.
+    if (saved || isSaving || hasConflict) return;
     onConfirm();
   };
 
-  // Screen-reader announcement for both state changes (saving -> saved).
+  // Screen-reader announcement for every state change.
   const statusText = saved
-    ? `Document saved. Document code ${savedCode}.`
-    : isSaving
-      ? "Saving document"
-      : "";
+    ? `Document saved. Document code ${savedCode}.${
+        duplicates.length > 0 ? " Similar records exist." : ""
+      }`
+    : hasConflict
+      ? "Possible duplicate found. Nothing was saved yet."
+      : isSaving
+        ? "Saving document"
+        : (errorMessage ?? "");
+
+  const title = saved
+    ? "Document saved"
+    : hasConflict
+      ? "Possible duplicate found"
+      : "Save incoming document";
+
+  const subtitle = saved
+    ? "It is now in the Incoming list."
+    : hasConflict
+      ? "Nothing was saved yet."
+      : "Review the details below, then confirm to save.";
 
   return (
     <Modal
       size="md"
+      // A warning that needs a decision is an alertdialog; otherwise a plain dialog.
+      role={hasConflict ? "alertdialog" : "dialog"}
+      labelledBy={titleId}
+      describedBy={descId}
       // After saving, closing (X / Esc / backdrop) must not leave the user on a
       // review screen for a document that already exists, so it starts a new upload.
       onClose={saved ? onSaveAnother : onCancel}
@@ -98,13 +156,14 @@ export default function SaveIncomingModal({
       onSubmit={submit}
       header={
         <div>
-          <h3 className="text-theme-lg font-semibold text-gray-800 dark:text-white/90">
-            {saved ? "Document saved" : "Save incoming document"}
+          <h3
+            id={titleId}
+            className="text-theme-lg font-semibold text-gray-800 dark:text-white/90"
+          >
+            {title}
           </h3>
-          <p className="text-theme-xs text-gray-500 dark:text-gray-400">
-            {saved
-              ? "It is now in the Incoming list."
-              : "Review the details below, then confirm to save."}
+          <p id={descId} className="text-theme-xs text-gray-500 dark:text-gray-400">
+            {subtitle}
           </p>
         </div>
       }
@@ -140,24 +199,97 @@ export default function SaveIncomingModal({
                 <CopyButton text={savedCode ?? ""} />
               </div>
 
+              {duplicates.length > 0 && (
+                <div className="rounded-xl border border-warning-200 bg-warning-50 p-3 dark:border-warning-500/30 dark:bg-warning-500/10">
+                  <div className="flex items-start gap-2">
+                    <AlertTriangle
+                      className="mt-0.5 h-4 w-4 shrink-0 text-warning-600 dark:text-warning-400"
+                      aria-hidden="true"
+                    />
+                    <div className="min-w-0 flex-1">
+                      <p className="text-theme-sm font-semibold text-gray-800 dark:text-white/90">
+                        Saved, but similar records exist
+                      </p>
+                      <p className="text-theme-xs text-gray-600 dark:text-gray-300">
+                        Each of these shares the subject or the sender with this document.
+                        Check that it isn't a repeat.
+                      </p>
+                      <ConflictList conflicts={duplicates} />
+                    </div>
+                  </div>
+                </div>
+              )}
+
               <dl className="space-y-3 rounded-xl border border-gray-200 p-3 dark:border-white/8">
-                <SummaryRow label="From" value={draft.documentFrom} />
-                <SummaryRow label="Subject" value={draft.subject} />
+                <SummaryRow
+                  label="From"
+                  value={draft.documentFrom}
+                  matchCount={countMatches(activeMatches, "document_from")}
+                />
+                <SummaryRow
+                  label="Subject"
+                  value={draft.subject}
+                  matchCount={countMatches(activeMatches, "subject")}
+                />
               </dl>
             </>
           ) : (
-            <dl className="space-y-3 rounded-xl border border-gray-200 bg-gray-50 p-3 dark:border-white/8 dark:bg-white/3">
-              <SummaryRow label="From" value={draft.documentFrom} />
-              <SummaryRow label="Recipient" value={draft.recipient} />
-              <SummaryRow label="Subject" value={draft.subject} />
-              <SummaryRow label="Date received" value={formatDate(draft.dateReceived)} />
-              <SummaryRow label="Summary" value={draft.summary} />
-              {editedCount > 0 && (
-                <p className="text-theme-xs text-secondary">
-                  Includes {editedCount} reviewer {editedCount === 1 ? "edit" : "edits"}
-                </p>
+            <>
+              {hasConflict && conflicts && (
+                <div className="rounded-xl border border-warning-200 bg-warning-50 p-3 dark:border-warning-500/30 dark:bg-warning-500/10">
+                  <div className="flex items-start gap-2">
+                    <AlertTriangle
+                      className="mt-0.5 h-4 w-4 shrink-0 text-warning-600 dark:text-warning-400"
+                      aria-hidden="true"
+                    />
+                    <div className="min-w-0 flex-1">
+                      <p className="text-theme-sm font-semibold text-gray-800 dark:text-white/90">
+                        A document with this subject and sender already exists
+                      </p>
+                      <p className="text-theme-xs text-gray-600 dark:text-gray-300">
+                        Compare it with the records below. If this is a different
+                        document, you can save it anyway.
+                      </p>
+                      <ConflictList conflicts={conflicts} />
+                    </div>
+                  </div>
+                </div>
               )}
-            </dl>
+
+              {!hasConflict && errorMessage && (
+                <div
+                  role="alert"
+                  className="flex items-start gap-2 rounded-xl border border-error-200 bg-error-50 p-3 text-theme-sm text-error-700 dark:border-error-500/30 dark:bg-error-500/10 dark:text-error-400"
+                >
+                  <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span>{errorMessage}</span>
+                </div>
+              )}
+
+              <dl className="space-y-3 rounded-xl border border-gray-200 bg-gray-50 p-3 dark:border-white/8 dark:bg-white/3">
+                <SummaryRow
+                  label="From"
+                  value={draft.documentFrom}
+                  matchCount={countMatches(activeMatches, "document_from")}
+                />
+                <SummaryRow label="Recipient" value={draft.recipient} />
+                <SummaryRow
+                  label="Subject"
+                  value={draft.subject}
+                  matchCount={countMatches(activeMatches, "subject")}
+                />
+                <SummaryRow
+                  label="Date received"
+                  value={formatDate(draft.dateReceived)}
+                />
+                <SummaryRow label="Summary" value={draft.summary} />
+                {editedCount > 0 && (
+                  <p className="text-theme-xs text-secondary">
+                    Includes {editedCount} reviewer {editedCount === 1 ? "edit" : "edits"}
+                  </p>
+                )}
+              </dl>
+            </>
           )}
         </div>
       }
@@ -180,6 +312,31 @@ export default function SaveIncomingModal({
               Go to Incoming
             </button>
           </>
+        ) : hasConflict ? (
+          <>
+            <button
+              type="button"
+              className={forceBtn}
+              disabled={isSaving || !onForceConfirm}
+              onClick={onForceConfirm}
+            >
+              {isSaving && (
+                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+              )}
+              {isSaving ? "Saving..." : "Save anyway"}
+            </button>
+            {/* The safe action takes focus: forcing has to be a deliberate move. */}
+            <button
+              type="button"
+              className={primaryBtn}
+              disabled={isSaving}
+              onClick={onCancel}
+              // biome-ignore lint/a11y/noAutofocus: focus the safe action in a warning state
+              autoFocus
+            >
+              Back to review
+            </button>
+          </>
         ) : (
           <>
             <button
@@ -194,7 +351,7 @@ export default function SaveIncomingModal({
               {isSaving && (
                 <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
               )}
-              {isSaving ? "Saving..." : "Save"}
+              {isSaving ? "Saving..." : errorMessage ? "Try again" : "Save"}
             </button>
           </>
         )

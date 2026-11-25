@@ -1,4 +1,11 @@
-import { IsDateString, IsString, MaxLength } from "class-validator";
+import { Transform } from "class-transformer";
+import {
+  IsBoolean,
+  IsDateString,
+  IsOptional,
+  IsString,
+  MaxLength,
+} from "class-validator";
 
 export class CreateIncomingDocumentDto {
   @IsString()
@@ -18,4 +25,9 @@ export class CreateIncomingDocumentDto {
 
   @IsString()
   summary!: string;
+
+  @IsOptional()
+  @Transform(({ value }) => value === true || value === "true")
+  @IsBoolean()
+  force = false;
 }

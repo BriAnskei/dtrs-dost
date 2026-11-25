@@ -14,6 +14,7 @@ interface ChangeStatusModalProps {
   trackingNo: string;
   currentStatus: IncomingDocumentStatus;
   onClose: () => void;
+  onStatusChanged?: (status: IncomingDocumentStatus) => void;
 }
 
 const STATUS_HINT: Record<IncomingDocumentStatus, string> = {
@@ -33,6 +34,7 @@ export default function ChangeStatusModal({
   trackingNo,
   currentStatus,
   onClose,
+  onStatusChanged,
 }: ChangeStatusModalProps) {
   const baseId = useId();
   const groupErrorId = `${baseId}-target-error`;
@@ -53,7 +55,12 @@ export default function ChangeStatusModal({
     isSubmitting,
     submitError,
     dismissSubmitError,
-  } = useChangeStatusModal({ incomingDocumentId, currentStatus, onClose });
+  } = useChangeStatusModal({
+    incomingDocumentId,
+    currentStatus,
+    onClose,
+    onStatusChanged,
+  });
 
   const firstRadioRef = useRef<HTMLInputElement>(null);
   const remarksRef = useRef<HTMLTextAreaElement>(null);

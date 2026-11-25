@@ -2,7 +2,20 @@ import { useState } from "react";
 import { useNavigate } from "react-router";
 import { useAssignedDivisionNoticeCounts } from "../../shared/hooks/api/use-assigned-division-notice-count";
 import { useIncomingDocumentFile } from "../../shared/hooks/api/use-incoming-document-file";
+import type { IncomingDocumentStatus } from "../../types/incoming-document.type";
 import type { IncomingDocumentRow } from "../../types/incoming-document-row.type";
+
+/**
+ * A status the panel has just saved. `from` is the status the parent's row had
+ * at that moment, so the override only applies while the parent's row is still
+ * stale. Once the parent refetches and `row.status` differs from `from`, the
+ * parent's value wins again.
+ */
+interface StatusOverride {
+  id: string;
+  from: IncomingDocumentStatus;
+  to: IncomingDocumentStatus;
+}
 
 interface Options {
   /** The selected row, or `null` when nothing is selected (panel closed). */
@@ -28,9 +41,28 @@ export function useIncomingDocumentDetailPanel({ row, onClose }: Options) {
   const divisionItems = divisionsQuery.data ?? [];
 
   const [isAssignOpen, setIsAssignOpen] = useState(false);
-
   const onAssignDivisions = () => setIsAssignOpen(true);
   const onCloseAssign = () => setIsAssignOpen(false);
+
+  // Change-status modal. The panel mounts it only while this is true,
+  // so the modal's own form state resets on every open.
+  const [isStatusOpen, setIsStatusOpen] = useState(false);
+  const onChangeStatus = () => setIsStatusOpen(true);
+  const onCloseStatus = () => setIsStatusOpen(false);
+
+  // Show the new status immediately after a successful change, without
+  // waiting for the parent to hand down a fresh row.
+  const [statusOverride, setStatusOverride] = useState<StatusOverride | null>(null);
+
+  const status: IncomingDocumentStatus | undefined =
+    doc && statusOverride?.id === doc.id && statusOverride.from === doc.status
+      ? statusOverride.to
+      : doc?.status;
+
+  const onStatusChanged = (next: IncomingDocumentStatus) => {
+    if (!doc) return;
+    setStatusOverride({ id: doc.id, from: doc.status, to: next });
+  };
 
   const onViewFullDetails = () => {
     if (!doc) return;
@@ -40,6 +72,8 @@ export function useIncomingDocumentDetailPanel({ row, onClose }: Options) {
 
   return {
     doc,
+    /** The status to display: the just-saved one, else the row's own. */
+    status,
     isOpen,
     onClose,
     file: {
@@ -63,5 +97,10 @@ export function useIncomingDocumentDetailPanel({ row, onClose }: Options) {
     onAssignDivisions,
     isAssignOpen,
     onCloseAssign,
+
+    onChangeStatus,
+    isStatusOpen,
+    onCloseStatus,
+    onStatusChanged,
   };
 }

@@ -1,5 +1,10 @@
 import { type ComponentProps, useCallback, useMemo, useState } from "react";
 import { useNavigate } from "react-router";
+import { getApiErrorMessage } from "../../../../../lib/api-error";
+import {
+  type IncomingDocumentConflict,
+  isIncomingDocumentConflictError,
+} from "../../../../../lib/is-incoming-document-conflict-error";
 import { buildIncomingDraft } from "../../helpers/incoming-helpers";
 import type { ExtractionOutcome, FieldKey } from "../../types/extraction-types";
 import type SaveIncomingModal from "../components/modal/SaveIncomingModel";
@@ -19,8 +24,8 @@ interface Options {
 
 /**
  * Everything the incoming "Save File" flow needs: final values, blockers,
- * the modal's open state, the create call, and the post-save success state
- * (document code + navigation).
+ * the modal's open state, the create call (with duplicate handling), and the
+ * post-save success state (document code + navigation).
  */
 export function useIncomingSave({ enabled, file, outcome, edits, onSaved }: Options) {
   const navigate = useNavigate();
@@ -28,6 +33,12 @@ export function useIncomingSave({ enabled, file, outcome, edits, onSaved }: Opti
   const [isOpen, setIsOpen] = useState(false);
   // Set once the server has created the document. Switches the modal to its success view.
   const [savedCode, setSavedCode] = useState<string | null>(null);
+  // Hard conflict (409): nothing was saved; the user decides to go back or force.
+  const [conflicts, setConflicts] = useState<IncomingDocumentConflict[] | null>(null);
+  // Soft matches (one field only): the document WAS saved; shown in the success view.
+  const [duplicates, setDuplicates] = useState<IncomingDocumentConflict[]>([]);
+  // Any other failure (network, validation, idempotency...).
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const draft = useMemo(
     () => (enabled && outcome ? buildIncomingDraft(outcome.rows, edits) : null),
@@ -37,50 +48,90 @@ export function useIncomingSave({ enabled, file, outcome, edits, onSaved }: Opti
   /** Reasons Save is blocked (empty = ready). */
   const issues = draft?.issues ?? [];
 
+  const clearFeedback = useCallback(() => {
+    setConflicts(null);
+    setDuplicates([]);
+    setErrorMessage(null);
+  }, []);
+
   const open = useCallback(() => {
-    if (draft && draft.issues.length === 0) setIsOpen(true);
-  }, [draft]);
+    if (draft && draft.issues.length === 0) {
+      clearFeedback();
+      setIsOpen(true);
+    }
+  }, [draft, clearFeedback]);
 
-  /** Dismiss before saving: keeps the review step intact. */
-  const cancel = useCallback(() => setIsOpen(false), []);
+  /** Dismiss before saving (also "Back to review"): keeps the review step intact. */
+  const cancel = useCallback(() => {
+    setIsOpen(false);
+    clearFeedback();
+  }, [clearFeedback]);
 
-  const confirm = useCallback(() => {
-    // `savedCode` guard: the document already exists, never create it twice.
-    if (!file || !draft || draft.issues.length > 0 || savedCode) return;
+  const submit = useCallback(
+    (force: boolean) => {
+      // `savedCode` guard: the document already exists, never create it twice.
+      if (!file || !draft || draft.issues.length > 0 || savedCode) return;
 
-    createIncoming.mutate(
-      {
-        file,
-        dto: {
-          subject: draft.subject,
-          document_from: draft.documentFrom,
-          recipient: draft.recipient,
-          date_received: draft.dateReceived,
-          summary: draft.summary,
+      setErrorMessage(null);
+
+      createIncoming.mutate(
+        {
+          file,
+          dto: {
+            subject: draft.subject,
+            document_from: draft.documentFrom,
+            recipient: draft.recipient,
+            date_received: draft.dateReceived,
+            summary: draft.summary,
+            ...(force ? { force: true } : {}),
+          },
         },
-      },
-      {
-        // The mutation hook already toasts on error and invalidates the list.
-        // On error the modal stays open for a retry.
-        onSuccess: (result) => setSavedCode(result.code),
-      },
-    );
-  }, [file, draft, savedCode, createIncoming]);
+        {
+          onSuccess: (result) => {
+            setConflicts(null);
+            setDuplicates(
+              result.duplicateResult?.type === "duplicate"
+                ? result.duplicateResult.conflicts
+                : [],
+            );
+            setSavedCode(result.code);
+          },
+          onError: (error) => {
+            if (isIncomingDocumentConflictError(error)) {
+              setConflicts(error.response?.data.conflicts ?? []);
+              return;
+            }
+            setConflicts(null);
+            setErrorMessage(
+              getApiErrorMessage(error, "Could not save the document. Please try again."),
+            );
+          },
+        },
+      );
+    },
+    [file, draft, savedCode, createIncoming],
+  );
+
+  const confirm = useCallback(() => submit(false), [submit]);
+  /** "Save anyway": only reachable from the conflict view, by an explicit click. */
+  const forceConfirm = useCallback(() => submit(true), [submit]);
 
   /** Leave the success state and start a fresh upload. */
   const saveAnother = useCallback(() => {
     setIsOpen(false);
     setSavedCode(null);
+    clearFeedback();
     onSaved();
-  }, [onSaved]);
+  }, [onSaved, clearFeedback]);
 
   /** Leave the success state and go to the incoming list. */
   const goToIncoming = useCallback(() => {
     setIsOpen(false);
     setSavedCode(null);
+    clearFeedback();
     onSaved();
     navigate(INCOMING_LIST_PATH);
-  }, [onSaved, navigate]);
+  }, [onSaved, navigate, clearFeedback]);
 
   /** Spread onto <SaveIncomingModal />; null while the modal should be closed. */
   const modalProps: ComponentProps<typeof SaveIncomingModal> | null =
@@ -90,8 +141,12 @@ export function useIncomingSave({ enabled, file, outcome, edits, onSaved }: Opti
           editedCount: Object.keys(edits).length,
           isSaving: createIncoming.isPending,
           savedCode,
+          conflicts,
+          duplicates,
+          errorMessage,
           onCancel: cancel,
           onConfirm: confirm,
+          onForceConfirm: forceConfirm,
           onSaveAnother: saveAnother,
           onGoToIncoming: goToIncoming,
         }
