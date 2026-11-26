@@ -21,15 +21,13 @@ interface Props {
   isSaving: boolean;
   /** null = confirmation view; set = the document was created (success view). */
   savedCode: string | null;
-  /** Hard conflict (409): same subject AND sender as an existing record. Nothing was saved. */
+  /** 409: same subject AND sender as existing records. Nothing was saved. */
   conflicts?: IncomingDocumentConflict[] | null;
-  /** Soft matches returned after a successful save (only one field matched). */
-  duplicates?: IncomingDocumentConflict[];
   /** Any other save failure (network, validation, idempotency...). */
   errorMessage?: string | null;
   onCancel: () => void;
   onConfirm: () => void;
-  /** Re-sends the request with force = true. */
+  /** "Save anyway": re-sends the request with force = true, skipping the duplicate check. */
   onForceConfirm?: () => void;
   /** Success view: reset the wizard for another upload. */
   onSaveAnother: () => void;
@@ -97,7 +95,6 @@ export default function SaveIncomingModal({
   isSaving,
   savedCode,
   conflicts = null,
-  duplicates = [],
   errorMessage = null,
   onCancel,
   onConfirm,
@@ -111,7 +108,8 @@ export default function SaveIncomingModal({
 
   const saved = savedCode !== null;
   const hasConflict = !saved && conflicts !== null && conflicts.length > 0;
-  const activeMatches = hasConflict ? conflicts : saved ? duplicates : [];
+  const activeMatches = hasConflict ? conflicts : [];
+  const conflictCount = conflicts?.length ?? 0;
 
   const submit = () => {
     // Enter must never trigger the forced save: that takes an explicit click.
@@ -121,11 +119,11 @@ export default function SaveIncomingModal({
 
   // Screen-reader announcement for every state change.
   const statusText = saved
-    ? `Document saved. Document code ${savedCode}.${
-        duplicates.length > 0 ? " Similar records exist." : ""
-      }`
+    ? `Document saved. Document code ${savedCode}.`
     : hasConflict
-      ? "Possible duplicate found. Nothing was saved yet."
+      ? `Duplicate found. ${conflictCount} existing ${
+          conflictCount === 1 ? "record matches" : "records match"
+        }. Nothing was saved yet.`
       : isSaving
         ? "Saving document"
         : (errorMessage ?? "");
@@ -199,44 +197,19 @@ export default function SaveIncomingModal({
                 <CopyButton text={savedCode ?? ""} />
               </div>
 
-              {duplicates.length > 0 && (
-                <div className="rounded-xl border border-warning-200 bg-warning-50 p-3 dark:border-warning-500/30 dark:bg-warning-500/10">
-                  <div className="flex items-start gap-2">
-                    <AlertTriangle
-                      className="mt-0.5 h-4 w-4 shrink-0 text-warning-600 dark:text-warning-400"
-                      aria-hidden="true"
-                    />
-                    <div className="min-w-0 flex-1">
-                      <p className="text-theme-sm font-semibold text-gray-800 dark:text-white/90">
-                        Saved, but similar records exist
-                      </p>
-                      <p className="text-theme-xs text-gray-600 dark:text-gray-300">
-                        Each of these shares the subject or the sender with this document.
-                        Check that it isn't a repeat.
-                      </p>
-                      <ConflictList conflicts={duplicates} />
-                    </div>
-                  </div>
-                </div>
-              )}
-
               <dl className="space-y-3 rounded-xl border border-gray-200 p-3 dark:border-white/8">
-                <SummaryRow
-                  label="From"
-                  value={draft.documentFrom}
-                  matchCount={countMatches(activeMatches, "document_from")}
-                />
-                <SummaryRow
-                  label="Subject"
-                  value={draft.subject}
-                  matchCount={countMatches(activeMatches, "subject")}
-                />
+                <SummaryRow label="From" value={draft.documentFrom} />
+                <SummaryRow label="Subject" value={draft.subject} />
               </dl>
             </>
           ) : (
             <>
               {hasConflict && conflicts && (
-                <div className="rounded-xl border border-warning-200 bg-warning-50 p-3 dark:border-warning-500/30 dark:bg-warning-500/10">
+                <div
+                  role="group"
+                  aria-label="Duplicate warning"
+                  className="rounded-xl border border-warning-200 bg-warning-50 p-3 dark:border-warning-500/30 dark:bg-warning-500/10"
+                >
                   <div className="flex items-start gap-2">
                     <AlertTriangle
                       className="mt-0.5 h-4 w-4 shrink-0 text-warning-600 dark:text-warning-400"
@@ -244,11 +217,14 @@ export default function SaveIncomingModal({
                     />
                     <div className="min-w-0 flex-1">
                       <p className="text-theme-sm font-semibold text-gray-800 dark:text-white/90">
-                        A document with this subject and sender already exists
+                        {conflictCount === 1
+                          ? "1 existing document has this subject and sender"
+                          : `${conflictCount} existing documents have this subject and sender`}
                       </p>
                       <p className="text-theme-xs text-gray-600 dark:text-gray-300">
-                        Compare it with the records below. If this is a different
-                        document, you can save it anyway.
+                        Check the tracking {conflictCount === 1 ? "code" : "codes"} below.
+                        If this is a different document, choose &ldquo;Save anyway&rdquo;.
+                        Otherwise go back to review.
                       </p>
                       <ConflictList conflicts={conflicts} />
                     </div>
@@ -257,6 +233,17 @@ export default function SaveIncomingModal({
               )}
 
               {!hasConflict && errorMessage && (
+                <div
+                  role="alert"
+                  className="flex items-start gap-2 rounded-xl border border-error-200 bg-error-50 p-3 text-theme-sm text-error-700 dark:border-error-500/30 dark:bg-error-500/10 dark:text-error-400"
+                >
+                  <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span>{errorMessage}</span>
+                </div>
+              )}
+
+              {/* A failed forced save has no conflict view to show it in, so show it here too. */}
+              {hasConflict && errorMessage && (
                 <div
                   role="alert"
                   className="flex items-start gap-2 rounded-xl border border-error-200 bg-error-50 p-3 text-theme-sm text-error-700 dark:border-error-500/30 dark:bg-error-500/10 dark:text-error-400"

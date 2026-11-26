@@ -1,16 +1,16 @@
+import { Check, Copy } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import type {
   IncomingDocumentConflict,
   IncomingDocumentConflictColumn,
 } from "../../../../../lib/is-incoming-document-conflict-error";
 
 const COLUMN_LABEL: Record<IncomingDocumentConflictColumn, string> = {
-  subject: "Same subject",
-  document_from: "Same sender",
+  subject: "Subject",
+  document_from: "Sender",
 };
 
-const MAX_VISIBLE = 5;
-
-/** How many existing records share this column's value with the new document. */
+/** How many records share the given column; drives the "Matches N existing records" notes. */
 export function countMatches(
   conflicts: IncomingDocumentConflict[],
   column: IncomingDocumentConflictColumn,
@@ -18,45 +18,80 @@ export function countMatches(
   return conflicts.filter((c) => c.columns.includes(column)).length;
 }
 
-export default function ConflictList({
-  conflicts,
-}: {
-  conflicts: IncomingDocumentConflict[];
-}) {
-  // Records matching both fields first: they are the most likely true duplicates.
-  const sorted = [...conflicts].sort((a, b) => b.columns.length - a.columns.length);
-  const visible = sorted.slice(0, MAX_VISIBLE);
-  const hidden = sorted.length - visible.length;
+function CopyCodeButton({ code }: { code: string }) {
+  const [copied, setCopied] = useState(false);
+  const timer = useRef<number | undefined>(undefined);
+
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(code);
+      setCopied(true);
+      window.clearTimeout(timer.current);
+      timer.current = window.setTimeout(() => setCopied(false), 2000);
+    } catch {
+      /* Clipboard unavailable: the code is still selectable. */
+    }
+  };
 
   return (
-    <div>
-      <ul aria-label="Matching records" className="mt-2 space-y-1.5">
-        {visible.map((c) => (
-          <li
-            key={c.id}
-            className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-white/70 px-3 py-2 dark:bg-black/20"
-          >
-            <span className="font-mono text-theme-sm font-semibold text-gray-800 dark:text-white/90">
-              {c.code ?? "No code yet"}
-            </span>
-            <span className="flex flex-wrap gap-1.5">
-              {c.columns.map((col) => (
-                <span
-                  key={col}
-                  className="rounded-full bg-warning-100 px-2 py-0.5 text-theme-xs font-medium text-warning-700 dark:bg-warning-500/15 dark:text-warning-400"
-                >
-                  {COLUMN_LABEL[col]}
-                </span>
-              ))}
-            </span>
-          </li>
-        ))}
-      </ul>
-      {hidden > 0 && (
-        <p className="mt-1.5 text-theme-xs text-gray-500 dark:text-gray-400">
-          +{hidden} more {hidden === 1 ? "record" : "records"}
-        </p>
+    <button
+      type="button"
+      onClick={copy}
+      aria-label={copied ? "Tracking code copied" : `Copy tracking code ${code}`}
+      className="inline-flex shrink-0 items-center gap-1 rounded-md border border-warning-200 bg-white px-2 py-1 text-theme-xs font-medium text-warning-700 transition hover:bg-warning-50 dark:border-warning-500/30 dark:bg-transparent dark:text-warning-400 dark:hover:bg-warning-500/10"
+    >
+      {copied ? (
+        <Check className="h-3 w-3" aria-hidden="true" />
+      ) : (
+        <Copy className="h-3 w-3" aria-hidden="true" />
       )}
-    </div>
+      {copied ? "Copied" : "Copy"}
+    </button>
+  );
+}
+
+interface Props {
+  conflicts: IncomingDocumentConflict[];
+}
+
+/** Lists the existing records (by tracking code) that clash with the new document. */
+export default function ConflictList({ conflicts }: Props) {
+  if (conflicts.length === 0) return null;
+
+  return (
+    <ul
+      className="mt-2 max-h-48 space-y-2 overflow-y-auto"
+      aria-label="Conflicting records"
+    >
+      {conflicts.map((conflict) => (
+        <li
+          key={conflict.id}
+          className="flex items-center justify-between gap-3 rounded-lg border border-warning-200 bg-white px-3 py-2 dark:border-warning-500/30 dark:bg-white/3"
+        >
+          <div className="min-w-0">
+            <p className="text-theme-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">
+              Tracking code
+            </p>
+            {conflict.code ? (
+              <p className="select-all break-all font-mono text-theme-sm font-semibold text-gray-800 dark:text-white/90">
+                {conflict.code}
+              </p>
+            ) : (
+              <p className="text-theme-sm italic text-gray-500 dark:text-gray-400">
+                No code assigned
+              </p>
+            )}
+            {conflict.columns.length > 0 && (
+              <p className="mt-0.5 text-theme-xs text-warning-700 dark:text-warning-400">
+                Same {conflict.columns.map((c) => COLUMN_LABEL[c]).join(" and ")}
+              </p>
+            )}
+          </div>
+          {conflict.code && <CopyCodeButton code={conflict.code} />}
+        </li>
+      ))}
+    </ul>
   );
 }

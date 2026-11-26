@@ -18,10 +18,6 @@ export type DuplicateCheckResult =
       type: "none";
     }
   | {
-      type: "duplicate";
-      conflicts: IncomingDocumentConflict[];
-    }
-  | {
       type: "conflict";
       conflicts: IncomingDocumentConflict[];
     };

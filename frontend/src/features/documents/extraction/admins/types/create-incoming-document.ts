@@ -14,14 +14,15 @@ export interface CreateIncomingDocumentInput {
   dto: CreateIncomingDocumentDto;
 }
 
-/** A hard conflict is a 409, so a success response only carries "none" | "duplicate". */
-export type CreateIncomingDuplicateResult =
-  | { type: "none" }
-  | { type: "duplicate"; conflicts: IncomingDocumentConflict[] };
-
 export interface CreateIncomingDocumentResponse {
   id: string;
   documentFileId: string;
   code: string;
-  duplicateResult?: CreateIncomingDuplicateResult;
+}
+
+/** Body of the 409 the backend throws when subject AND document_from already exist. */
+export interface IncomingDocumentConflictResponse {
+  code: "INCOMING_DOCUMENT_DUPLICATE_CONFLICT";
+  message: string;
+  conflicts: IncomingDocumentConflict[];
 }

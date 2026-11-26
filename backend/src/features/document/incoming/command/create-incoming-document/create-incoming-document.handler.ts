@@ -97,7 +97,6 @@ export class CreateIncomingDocumentHandler
           id: savedDocument.id,
           documentFileId: documentFile.id,
           code,
-          duplicateResult,
         };
       });
 

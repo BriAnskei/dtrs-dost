@@ -19,8 +19,6 @@ import { IncomingDocumentCursor } from "../../types/incoming-document-cursor";
 import {
   DuplicateCheckResult,
   DuplicateQueryResult,
-  IncomingDocumentConflict,
-  IncomingDocumentConflictColumn,
 } from "../../types/incoming-document-duplication.type";
 
 type IncomingQueryBuilder = SelectQueryBuilder<IncomingDocumentEntity>;
@@ -460,12 +458,12 @@ export class IncomingDocumentsReadRepository {
       force: boolean;
     },
   ): Promise<DuplicateCheckResult> {
-    const subject = capitalizeWords(input.subject);
-    const documentFrom = capitalizeWords(input.documentFrom);
-
     if (input.force) {
       return { type: "none" };
     }
+
+    const subject = capitalizeWords(input.subject);
+    const documentFrom = capitalizeWords(input.documentFrom);
 
     const rows = await manager
       .createQueryBuilder(IncomingDocumentEntity, "incoming")
@@ -475,7 +473,7 @@ export class IncomingDocumentsReadRepository {
       .addSelect("(incoming.subject = :subject)", "subject_match")
       .addSelect("(incoming.document_from = :documentFrom)", "document_from_match")
       .where("incoming.subject = :subject", { subject })
-      .orWhere("incoming.document_from = :documentFrom", {
+      .andWhere("incoming.document_from = :documentFrom", {
         documentFrom,
       })
       .getRawMany<DuplicateQueryResult>();
@@ -484,37 +482,13 @@ export class IncomingDocumentsReadRepository {
       return { type: "none" };
     }
 
-    const conflicts: IncomingDocumentConflict[] = rows.map((row) => {
-      const columns: IncomingDocumentConflictColumn[] = [];
-
-      if (row.subject_match) {
-        columns.push("subject");
-      }
-
-      if (row.document_from_match) {
-        columns.push("document_from");
-      }
-
-      return {
+    return {
+      type: "conflict",
+      conflicts: rows.map((row) => ({
         id: row.id,
         code: row.code,
-        columns,
-      };
-    });
-
-    // Conflict only when BOTH fields match the SAME record.
-    const hasExactDuplicate = conflicts.some((conflict) => conflict.columns.length === 2);
-
-    if (hasExactDuplicate) {
-      return {
-        type: "conflict",
-        conflicts,
-      };
-    }
-
-    return {
-      type: "duplicate",
-      conflicts,
+        columns: ["subject", "document_from"],
+      })),
     };
   }
 }

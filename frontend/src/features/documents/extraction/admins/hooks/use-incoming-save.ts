@@ -2,6 +2,7 @@ import { type ComponentProps, useCallback, useMemo, useState } from "react";
 import { useNavigate } from "react-router";
 import { getApiErrorMessage } from "../../../../../lib/api-error";
 import {
+  getIncomingDocumentConflicts,
   type IncomingDocumentConflict,
   isIncomingDocumentConflictError,
 } from "../../../../../lib/is-incoming-document-conflict-error";
@@ -24,8 +25,8 @@ interface Options {
 
 /**
  * Everything the incoming "Save File" flow needs: final values, blockers,
- * the modal's open state, the create call (with duplicate handling), and the
- * post-save success state (document code + navigation).
+ * the modal's open state, the create call (with 409 conflict handling), and
+ * the post-save success state (document code + navigation).
  */
 export function useIncomingSave({ enabled, file, outcome, edits, onSaved }: Options) {
   const navigate = useNavigate();
@@ -33,10 +34,9 @@ export function useIncomingSave({ enabled, file, outcome, edits, onSaved }: Opti
   const [isOpen, setIsOpen] = useState(false);
   // Set once the server has created the document. Switches the modal to its success view.
   const [savedCode, setSavedCode] = useState<string | null>(null);
-  // Hard conflict (409): nothing was saved; the user decides to go back or force.
+  // 409: an existing record has the same subject AND document_from. Nothing was saved;
+  // the user decides to go back or force the save.
   const [conflicts, setConflicts] = useState<IncomingDocumentConflict[] | null>(null);
-  // Soft matches (one field only): the document WAS saved; shown in the success view.
-  const [duplicates, setDuplicates] = useState<IncomingDocumentConflict[]>([]);
   // Any other failure (network, validation, idempotency...).
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
@@ -50,7 +50,6 @@ export function useIncomingSave({ enabled, file, outcome, edits, onSaved }: Opti
 
   const clearFeedback = useCallback(() => {
     setConflicts(null);
-    setDuplicates([]);
     setErrorMessage(null);
   }, []);
 
@@ -89,18 +88,20 @@ export function useIncomingSave({ enabled, file, outcome, edits, onSaved }: Opti
         {
           onSuccess: (result) => {
             setConflicts(null);
-            setDuplicates(
-              result.duplicateResult?.type === "duplicate"
-                ? result.duplicateResult.conflicts
-                : [],
-            );
             setSavedCode(result.code);
           },
           onError: (error) => {
+            // Duplicate 409: show the conflict view. Only when we actually got
+            // records to show; otherwise fall through to the plain error message
+            // so the user is never left on a blank warning.
             if (isIncomingDocumentConflictError(error)) {
-              setConflicts(error.response?.data.conflicts ?? []);
-              return;
+              const found = getIncomingDocumentConflicts(error);
+              if (found.length > 0) {
+                setConflicts(found);
+                return;
+              }
             }
+
             setConflicts(null);
             setErrorMessage(
               getApiErrorMessage(error, "Could not save the document. Please try again."),
@@ -142,7 +143,6 @@ export function useIncomingSave({ enabled, file, outcome, edits, onSaved }: Opti
           isSaving: createIncoming.isPending,
           savedCode,
           conflicts,
-          duplicates,
           errorMessage,
           onCancel: cancel,
           onConfirm: confirm,
