@@ -1,0 +1,136 @@
+import { Test, type TestingModule } from "@nestjs/testing";
+import { DataSource } from "typeorm";
+import { capitalizeWords } from "../../../../../../util/capitalizer";
+import { DocumentFileService } from "../../../document-file/service/document-file.service";
+import { ExtractedDocumentQueueService } from "../../../../extracted-document-queue/service/extracted-document-queue.service";
+import { generateDocumentCode } from "../../../utils/document-code.util";
+import { IncomingDocumentsWriteRepository } from "../../../repository/incoming-document-repository/incoming-document.write.repository";
+import { AssignmentCounterService } from "../../../services/assignment-counter.service";
+import { CreateIncomingFromQueueCommand } from "../create-incoming-from-queue.command";
+import { CreateIncomingFromQueueHandler } from "../create-incoming-from-queue.handler";
+
+jest.mock("../../../../../../util/capitalizer", () => ({
+  capitalizeWords: jest.fn((str: string) => str.charAt(0).toUpperCase() + str.slice(1).toLowerCase()),
+}));
+jest.mock("../../../../utils/document-code.util");
+
+describe("CreateIncomingFromQueueHandler", () => {
+  let handler: CreateIncomingFromQueueHandler;
+  let dataSource: { transaction: jest.Mock };
+  let extractedDocumentQueueService: { approveIfPending: jest.Mock };
+  let incomingWriteRepository: { create: jest.Mock };
+  let documentFileService: { updateCode: jest.Mock };
+  let counterService: { createIncomingDocumentCount: jest.Mock };
+
+  beforeEach(async () => {
+    dataSource = {
+      transaction: jest.fn().mockImplementation(async (cb: (manager: any) => Promise<unknown>) =>
+        cb({}),
+      ),
+    };
+
+    extractedDocumentQueueService = {
+      approveIfPending: jest.fn().mockResolvedValue({
+        id: "queue-123",
+        document_file_id: "file-123",
+      }),
+    };
+    incomingWriteRepository = {
+      create: jest.fn().mockResolvedValue({
+        id: "doc-123",
+        tracking_sequence: 1,
+      }),
+    };
+    documentFileService = {
+      updateCode: jest.fn().mockResolvedValue(undefined),
+    };
+    counterService = {
+      createIncomingDocumentCount: jest.fn().mockResolvedValue(undefined),
+    };
+
+    (generateDocumentCode as jest.Mock).mockReturnValue("INC-2024-0001");
+
+    const module: TestingModule = await Test.createTestingModule({
+      providers: [
+        CreateIncomingFromQueueHandler,
+        { provide: DataSource, useValue: dataSource },
+        { provide: ExtractedDocumentQueueService, useValue: extractedDocumentQueueService },
+        { provide: IncomingDocumentsWriteRepository, useValue: incomingWriteRepository },
+        { provide: DocumentFileService, useValue: documentFileService },
+        { provide: AssignmentCounterService, useValue: counterService },
+      ],
+    }).compile();
+
+    handler = module.get<CreateIncomingFromQueueHandler>(CreateIncomingFromQueueHandler);
+  });
+
+  const createCommand = (overrides: Partial<{
+    queueId: string;
+    subject: string;
+    document_from: string;
+    recipient: string;
+    date_received: string;
+    summary: string;
+  }> = {}) => {
+    return new CreateIncomingFromQueueCommand(
+      overrides.queueId ?? "queue-123",
+      {
+        subject: overrides.subject ?? "Test Subject",
+        document_from: overrides.document_from ?? "Test From",
+        recipient: overrides.recipient ?? "Test To",
+        date_received: overrides.date_received ?? "2024-01-15",
+        summary: overrides.summary ?? "Test summary",
+      },
+    );
+  };
+
+  describe("execute", () => {
+    it("should successfully create incoming document from approved queue", async () => {
+      const command = createCommand();
+      const result = await handler.execute(command);
+
+      expect(extractedDocumentQueueService.approveIfPending).toHaveBeenCalledWith("queue-123", expect.any(Object));
+      expect(incomingWriteRepository.create).toHaveBeenCalledWith(
+        expect.objectContaining({
+          document_file_id: "file-123",
+          subject: "Test Subject",
+          document_from: "Test From",
+          recipient: "Test To",
+          date_received: "2024-01-15",
+          summary: "Test summary",
+        }),
+        expect.any(Object),
+      );
+      expect(documentFileService.updateCode).toHaveBeenCalledWith("file-123", "INC-2024-0001", expect.any(Object));
+      expect(counterService.createIncomingDocumentCount).toHaveBeenCalledWith("doc-123", expect.any(Object));
+      expect(result).toEqual({
+        id: "doc-123",
+        documentFileId: "file-123",
+        code: "INC-2024-0001",
+      });
+    });
+
+    it("should capitalize words in subject, document_from, and recipient", async () => {
+      const { capitalizeWords } = await import("../../../../../util/capitalizer");
+
+      const command = createCommand({
+        subject: "test subject",
+        document_from: "test from",
+        recipient: "test to",
+      });
+
+      await handler.execute(command);
+
+      expect(capitalizeWords).toHaveBeenCalledWith("test subject");
+      expect(capitalizeWords).toHaveBeenCalledWith("test from");
+      expect(capitalizeWords).toHaveBeenCalledWith("test to");
+    });
+
+    it("should create global counter only (no routing counter)", async () => {
+      const command = createCommand();
+      await handler.execute(command);
+
+      expect(counterService.createIncomingDocumentCount).toHaveBeenCalledWith("doc-123", expect.any(Object));
+    });
+  });
+});
