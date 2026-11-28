@@ -23,6 +23,9 @@ export const useDeleteIncomingDocumentRouting = () => {
         queryClient.invalidateQueries({
           queryKey: ["incoming-documents", "details", incomingDocumentId],
         }),
+        queryClient.invalidateQueries({
+          queryKey: ["incoming-document-activities", incomingDocumentId],
+        }),
       ]);
 
       toast.success("Routing deleted successfully.");

@@ -1,16 +1,18 @@
 import { BadRequestException, NotFoundException } from "@nestjs/common";
 import { CommandHandler, ICommandHandler } from "@nestjs/cqrs";
 import { DataSource, EntityManager } from "typeorm";
+import { DivisionEntity } from "../../../../user/entities/division.entity";
+import { DivisionService } from "../../../../user/service/division.service";
 import {
   IncomingDocumentAssignmentEntity,
   OfficeType,
 } from "../../entities/incoming-document-assignment.entity";
 import { AssignmentStatus } from "../../enums/assignment-status.enum";
-import { IncomingDocumentAssignmentsWriteRepository } from "../../repository/incoming-document-assignment-repository/incoming-document-assignment.write.repository";
 import { IncomingDocumentsReadRepository } from "../../repository/incoming-document-repository/incoming-document.read.repository";
 import { IncomingDocumentsWriteRepository } from "../../repository/incoming-document-repository/incoming-document.write.repository";
 import { IncomingDocumentRoutingRepository } from "../../repository/incoming-document-routing-repository";
 import { AssignmentCounterService } from "../../services/assignment-counter.service";
+import { IncomingDocumentActivityService } from "../../services/incoming-document-activity.service";
 import { CreateIncomingDocumentAssignmentsCommand } from "./create-incoming-document-assigments.command";
 
 @CommandHandler(CreateIncomingDocumentAssignmentsCommand)
@@ -22,14 +24,15 @@ export class CreateIncomingDocumentAssignmentsHandler
     private readonly incomingReadRepository: IncomingDocumentsReadRepository,
     private readonly incomingWriteRepository: IncomingDocumentsWriteRepository,
     private readonly routingRepository: IncomingDocumentRoutingRepository,
-    private readonly assignmentWriteRepository: IncomingDocumentAssignmentsWriteRepository,
     private readonly counterService: AssignmentCounterService,
+    private readonly incomingActivity: IncomingDocumentActivityService,
+    private readonly divisionService: DivisionService,
   ) {}
 
   async execute(command: CreateIncomingDocumentAssignmentsCommand): Promise<void> {
     const { incomingDocumentId, dto, createdById } = command;
 
-    return this.dataSource.transaction(async (manager) => {
+    await this.dataSource.transaction(async (manager) => {
       await this.validateIncomingDocument(incomingDocumentId, manager);
 
       const context = await this.resolveAssignmentContext(
@@ -39,7 +42,7 @@ export class CreateIncomingDocumentAssignmentsHandler
         manager,
       );
 
-      const assignments = this.buildAssignments(
+      const assignmentsToCreate = this.buildAssignments(
         incomingDocumentId,
         createdById,
         dto.officeType,
@@ -47,12 +50,37 @@ export class CreateIncomingDocumentAssignmentsHandler
         context,
       );
 
-      await this.assignmentWriteRepository.insertMany(assignments, manager);
+      if (assignmentsToCreate.length === 0) {
+        return;
+      }
+
+      const createdAssignments = await manager.save(
+        IncomingDocumentAssignmentEntity,
+        assignmentsToCreate,
+      );
+
+      const assignmentType = assignmentsToCreate[0].office_type;
+      let division: DivisionEntity | undefined;
+      if (assignmentType === OfficeType.DIVISION && context.divisionId)
+        division = await this.divisionService.findById(context.divisionId);
+
+      await this.incomingActivity.assignmentCreated(
+        manager,
+        createdAssignments.map((assignment) => ({
+          incomingDocumentId: assignment.incoming_document_id,
+          actorId: createdById,
+          assignmentId: assignment.id,
+          officeType: assignment.office_type,
+          divisionId: division?.id,
+          noticeOfAction: assignment.notice_of_action,
+          divisionName: division?.division_name,
+        })),
+      );
 
       await this.adjustCounters(
         incomingDocumentId,
         context.routingId,
-        assignments.length,
+        createdAssignments.length,
         context.status,
         manager,
       );
@@ -141,9 +169,6 @@ export class CreateIncomingDocumentAssignmentsHandler
   ): Promise<void> {
     if (assignmentCount === 0) return;
 
-    // `total` always grows. `ongoing` only grows for MAIN assignments, which
-    // are born in ONGOING; DIVISION assignments are born in PENDING and are
-    // not counted as ongoing until a division user starts them.
     const changes = AssignmentCounterService.createAssignmentChanges(
       assignmentCount,
       status,

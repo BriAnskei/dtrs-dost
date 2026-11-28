@@ -29,6 +29,9 @@ export function useCreateIncomingDocumentAssignments() {
           queryKey: ["incoming-documents", "details", incomingDocumentId],
         }),
         queryClient.invalidateQueries({
+          queryKey: ["incoming-document-activities", incomingDocumentId],
+        }),
+        queryClient.invalidateQueries({
           queryKey: ["assigned-division-notice-counts", incomingDocumentId],
         }),
         ...(dto.incomingDocumentRoutingId

@@ -245,9 +245,14 @@ export class IncomingDocumentController {
   async deleteAssignment(
     @Param("incomingDocumentId", ParseUUIDPipe) incomingDocumentId: string,
     @Param("assignmentId", ParseUUIDPipe) assignmentId: string,
+    @Req() req: AuthenticatedRequest,
   ) {
     return this.commandBus.execute(
-      new DeleteIncomingDocumentAssignmentCommand(assignmentId, incomingDocumentId),
+      new DeleteIncomingDocumentAssignmentCommand(
+        assignmentId,
+        incomingDocumentId,
+        req.user.id,
+      ),
     );
   }
 
@@ -256,7 +261,10 @@ export class IncomingDocumentController {
   @HttpCode(HttpStatus.NO_CONTENT)
   async deleteRouting(
     @Param("routingId", new ParseUUIDPipe()) routingId: string,
+    @Req() req: AuthenticatedRequest,
   ): Promise<void> {
-    return this.commandBus.execute(new DeleteIncomingDocumentRoutingCommand(routingId));
+    return this.commandBus.execute(
+      new DeleteIncomingDocumentRoutingCommand(routingId, req.user.id),
+    );
   }
 }

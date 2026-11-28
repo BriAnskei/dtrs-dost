@@ -13,6 +13,7 @@ import { IncomingDocumentsReadRepository } from "../../repository/incoming-docum
 import { IncomingDocumentsWriteRepository } from "../../repository/incoming-document-repository/incoming-document.write.repository";
 import { IncomingDocumentRoutingRepository } from "../../repository/incoming-document-routing-repository";
 import { AssignmentCounterService } from "../../services/assignment-counter.service";
+import { IncomingDocumentActivityService } from "../../services/incoming-document-activity.service";
 import { AssignIncomingDocumentToDivisionCommand } from "./assign-incoming-document-to-division.command";
 
 @CommandHandler(AssignIncomingDocumentToDivisionCommand)
@@ -24,9 +25,9 @@ export class AssignIncomingDocumentToDivisionHandler
     private readonly incomingWriteRepository: IncomingDocumentsWriteRepository,
     private readonly incomingReadRepository: IncomingDocumentsReadRepository,
     private readonly routingRepository: IncomingDocumentRoutingRepository,
-    private readonly assignmentWriteRepository: IncomingDocumentAssignmentsWriteRepository,
     private readonly divisionService: DivisionService,
     private readonly counterService: AssignmentCounterService,
+    private readonly incomingActivity: IncomingDocumentActivityService,
   ) {}
 
   async execute(command: AssignIncomingDocumentToDivisionCommand) {
@@ -46,7 +47,7 @@ export class AssignIncomingDocumentToDivisionHandler
         }
 
         // fetches the division on business level, throws NotFound if division does not exist
-        await this.divisionService.findById(dto.divisionId, manager);
+        const division = await this.divisionService.findById(dto.divisionId, manager);
 
         const isRoutingExist = await this.routingRepository.exists(
           dto.incomingDocumentId,
@@ -76,7 +77,23 @@ export class AssignIncomingDocumentToDivisionHandler
             created_by_id: createdById,
           }));
 
-        await this.assignmentWriteRepository.insertMany(assignments, manager);
+        const createdAssignments = await manager.save(
+          IncomingDocumentAssignmentEntity,
+          assignments,
+        );
+
+        await this.incomingActivity.assignmentCreated(
+          manager,
+          createdAssignments.map((as) => ({
+            incomingDocumentId: dto.incomingDocumentId,
+            actorId: createdById,
+            assignmentId: as.id,
+            officeType: as.office_type,
+            divisionId: dto.divisionId,
+            noticeOfAction: as.notice_of_action,
+            divisionName: division.division_name,
+          })),
+        );
 
         await this.createCounters(
           {
@@ -92,6 +109,13 @@ export class AssignIncomingDocumentToDivisionHandler
           { updated_at: new Date() },
           manager,
         );
+
+        await this.incomingActivity.divisionRouted(manager, {
+          incomingDocumentId: dto.incomingDocumentId,
+          actorId: createdById,
+          divisionId: dto.divisionId,
+          divisionName: division.division_name,
+        });
       });
     } catch (error) {
       const mapped = mapIncomingDocumentError(error);

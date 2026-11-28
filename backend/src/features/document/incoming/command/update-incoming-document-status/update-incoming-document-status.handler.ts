@@ -12,6 +12,7 @@ import { IncomingDocumentsReadRepository } from "../../repository/incoming-docum
 import { IncomingDocumentsWriteRepository } from "../../repository/incoming-document-repository/incoming-document.write.repository";
 import { IncomingDocumentRoutingRepository } from "../../repository/incoming-document-routing-repository";
 import { IncomingDocumentStatusRepository } from "../../repository/incoming-document-status-history.repository";
+import { IncomingDocumentActivityService } from "../../services/incoming-document-activity.service";
 import { UpdateIncomingDocumentStatusCommand } from "./update-incoming-document-status.command";
 
 @CommandHandler(UpdateIncomingDocumentStatusCommand)
@@ -25,6 +26,8 @@ export class UpdateIncomingDocumentStatusHandler
     private readonly incomingWriteRepository: IncomingDocumentsWriteRepository,
     private readonly statusRepository: IncomingDocumentStatusRepository,
     private readonly routingRepository: IncomingDocumentRoutingRepository,
+
+    private readonly incomingDocumentActivityService: IncomingDocumentActivityService,
   ) {}
 
   async execute(command: UpdateIncomingDocumentStatusCommand): Promise<void> {
@@ -65,6 +68,13 @@ export class UpdateIncomingDocumentStatusHandler
         status_to: statusTo,
         remarks: normalizedRemarks,
         changed_by: changedBy,
+      });
+
+      await this.incomingDocumentActivityService.statusUpdated(manager, {
+        incomingDocumentId,
+        actorId: changedBy,
+        previousStatus: statusFrom,
+        newStatus: statusTo,
       });
     });
   }

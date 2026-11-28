@@ -15,7 +15,16 @@ interface DivisionDetailsTabsProps {
  * working tabs. They keep their place in DIVISION_DETAIL_TABS (last), so the
  * visual order, the DOM order and the arrow-key order all stay the same.
  */
-const PUSHED_RIGHT: ReadonlySet<DivisionDetailTabId> = new Set(["status-history"]);
+const PUSHED_RIGHT: ReadonlySet<DivisionDetailTabId> = new Set([
+  "status-history",
+  "activity",
+]);
+
+// Only the first pushed tab gets `ml-auto`. Putting it on every pushed tab
+// would split the free space between them instead of grouping them at the right.
+const FIRST_PUSHED_INDEX = DIVISION_DETAIL_TABS.findIndex((tab) =>
+  PUSHED_RIGHT.has(tab.id),
+);
 
 export default function DivisionDetailsTabs({
   activeTab,
@@ -63,7 +72,7 @@ export default function DivisionDetailsTabs({
               onClick={() => onChange(tab.id)}
               onKeyDown={(e) => handleKeyDown(e, index)}
               className={`inline-flex items-center gap-2 whitespace-nowrap border-b-2 px-4 py-1.5 text-theme-sm font-medium transition focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-secondary/40 ${
-                PUSHED_RIGHT.has(tab.id) ? "ml-auto" : ""
+                index === FIRST_PUSHED_INDEX ? "ml-auto" : ""
               } ${
                 active
                   ? "border-primary text-primary dark:border-secondary dark:text-secondary"

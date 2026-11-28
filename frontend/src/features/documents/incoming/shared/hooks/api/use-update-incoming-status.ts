@@ -26,6 +26,10 @@ export const useUpdateIncomingDocumentStatus = () => {
         }),
 
         queryClient.invalidateQueries({
+          queryKey: ["incoming-document-activities", id],
+        }),
+
+        queryClient.invalidateQueries({
           queryKey: ["incoming-documents"],
         }),
       ]);

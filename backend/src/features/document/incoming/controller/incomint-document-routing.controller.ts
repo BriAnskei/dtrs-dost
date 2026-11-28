@@ -67,7 +67,11 @@ export class IncomingDocumentRoutingController {
     @Req() req: AuthenticatedRequest,
   ): Promise<void> {
     await this.commandBus.execute(
-      new StartIncomingDocumentAssignmentCommand(assignmentId, req.user.division_id),
+      new StartIncomingDocumentAssignmentCommand(
+        assignmentId,
+        req.user.division_id,
+        req.user.id,
+      ),
     );
   }
 }

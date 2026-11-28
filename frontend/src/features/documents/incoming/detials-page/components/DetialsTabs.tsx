@@ -16,7 +16,7 @@ interface DetailsTabsProps {
  * tabs (Routed Divisions, Action Assignments). Keep these last in DETAIL_TABS
  * so the visual order matches the keyboard order.
  */
-const AUDIT_TAB_IDS: readonly DetailTabId[] = ["status-history"];
+const AUDIT_TAB_IDS: readonly DetailTabId[] = ["status-history", "activity"];
 
 const isAuditTab = (id: DetailTabId) => AUDIT_TAB_IDS.includes(id);
 

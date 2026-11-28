@@ -2,6 +2,7 @@ import PageMeta from "../../../../../components/common/PageMeta";
 import DetailsPageHeader from "../../detials-page/components/DetialsPageHeader";
 import DetailsPageSkeleton from "../../detials-page/components/DetialsPageSkeleton";
 import { panelDomId, tabDomId } from "../../detials-page/constant";
+import ActivityTab from "../../shared/activity/components/ActivityTab";
 import ChangeStatusModal from "../../shared/component/modal/ChangeStatusModal";
 import StatusHistoryTab from "../../shared/status-history/components/StatusHistoryTab";
 import DivisionAssignmentsTab from "../assignment/components/DivisionAssignmentTab";
@@ -19,7 +20,7 @@ export default function DivisionIncomingDocumentDetailsPage() {
     <>
       <PageMeta
         title={`${trackingNo ?? "Document Details"} | Document Tracking System`}
-        description="Incoming document details for your division — overview, assignments, and status history."
+        description="Incoming document details for your division — overview, assignments, status history, and activity."
       />
 
       <div className="space-y-4">
@@ -53,6 +54,8 @@ export default function DivisionIncomingDocumentDetailsPage() {
                 <DivisionOverviewTab doc={doc} progress={progress} file={file} />
               ) : tab === "assignments" ? (
                 <DivisionAssignmentsTab incomingDocumentId={doc.id} />
+              ) : tab === "activity" ? (
+                <ActivityTab incomingDocumentId={doc.id} />
               ) : (
                 <StatusHistoryTab incomingDocumentId={doc.id} />
               )}

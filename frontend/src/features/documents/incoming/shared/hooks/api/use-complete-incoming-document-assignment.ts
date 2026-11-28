@@ -30,6 +30,9 @@ export const useCompleteIncomingDocumentAssignment = (incomingDocumentId: string
         queryClient.invalidateQueries({
           queryKey: ["assigned-division-notice-counts", incomingDocumentId],
         }),
+        queryClient.invalidateQueries({
+          queryKey: ["incoming-document-activities", incomingDocumentId],
+        }),
       ]);
 
       toast.success("Assignment completed successfully.");

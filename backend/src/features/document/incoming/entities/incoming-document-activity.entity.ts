@@ -1,6 +1,16 @@
-import { Column, CreateDateColumn, Entity, Index, PrimaryGeneratedColumn } from "typeorm";
-import { IncomingDocumentActivityType } from "../enums/incoming-document-actity-type.enum";
-import { IncomingDocumentActivityMetadata } from "../types/incoming-document-activity.type";
+import {
+  Column,
+  CreateDateColumn,
+  Entity,
+  Index,
+  JoinColumn,
+  ManyToOne,
+  PrimaryGeneratedColumn,
+} from "typeorm";
+
+import { UserEntity } from "../../../user/entities/user.entity";
+import { IncomingDocumentActivityType } from "../enums/incoming-document-activity-type.enum";
+import type { IncomingDocumentActivityMetadata } from "../types/incoming-document-activity.type";
 
 @Entity("incoming_document_activities")
 @Index("idx_incoming_document_activities_document_created", [
@@ -8,9 +18,7 @@ import { IncomingDocumentActivityMetadata } from "../types/incoming-document-act
   "createdAt",
   "id",
 ])
-@Index("idx_incoming_document_activities_actor", ["actorId"])
-@Index("idx_incoming_document_activities_type", ["activityType"])
-export class IncomingDocumentActivity {
+export class IncomingDocumentActivityEntity {
   @PrimaryGeneratedColumn("uuid")
   id: string;
 
@@ -26,6 +34,16 @@ export class IncomingDocumentActivity {
     nullable: true,
   })
   actorId: string | null;
+
+  @ManyToOne(() => UserEntity, {
+    nullable: true,
+    onDelete: "SET NULL",
+  })
+  @JoinColumn({
+    name: "actor_id",
+    referencedColumnName: "id",
+  })
+  actor: UserEntity | null;
 
   @Column({
     name: "activity_type",

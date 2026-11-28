@@ -126,7 +126,7 @@ export default function StatusHistoryEntry({
       {entry.remarks && (
         <div className="mt-2">
           <p className="mb-1.5 text-theme-xs font-medium uppercase tracking-wide text-gray-400 dark:text-gray-500">
-            {rollback ? "Reason for rollback" : "Remarks"}
+            Remarks
           </p>
           <p className="wrap-break-word whitespace-pre-line rounded-lg bg-gray-50 px-3 py-2.5 text-theme-sm text-gray-800 dark:bg-white/3 dark:text-white/90">
             {entry.remarks}

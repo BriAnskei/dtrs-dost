@@ -2,6 +2,8 @@ import { ConflictException, ForbiddenException, NotFoundException } from "@nestj
 import { CommandHandler, ICommandHandler } from "@nestjs/cqrs";
 import { DataSource, EntityManager } from "typeorm";
 import { Role } from "../../../../../auth/authorization/enum/roles.enum";
+import { DivisionEntity } from "../../../../user/entities/division.entity";
+import { DivisionService } from "../../../../user/service/division.service";
 import {
   IncomingDocumentAssignmentEntity,
   OfficeType,
@@ -10,6 +12,7 @@ import { AssignmentStatus } from "../../enums/assignment-status.enum";
 import { IncomingDocumentAssignmentsWriteRepository } from "../../repository/incoming-document-assignment-repository/incoming-document-assignment.write.repository";
 import { IncomingDocumentRoutingRepository } from "../../repository/incoming-document-routing-repository";
 import { AssignmentCounterService } from "../../services/assignment-counter.service";
+import { IncomingDocumentActivityService } from "../../services/incoming-document-activity.service";
 import { CompleteIncomingDocumentAssignmentCommand } from "./complete-incoming-document-assignment.command";
 
 @CommandHandler(CompleteIncomingDocumentAssignmentCommand)
@@ -21,6 +24,9 @@ export class CompleteIncomingDocumentAssignmentHandler
     private readonly routingRepository: IncomingDocumentRoutingRepository,
     private readonly counterService: AssignmentCounterService,
     private readonly dataSource: DataSource,
+
+    private readonly activityService: IncomingDocumentActivityService,
+    private readonly divisionService: DivisionService,
   ) {}
 
   async execute(command: CompleteIncomingDocumentAssignmentCommand): Promise<void> {
@@ -79,6 +85,23 @@ export class CompleteIncomingDocumentAssignmentHandler
       // "active" bucket drops by one and the "completed" bucket grows by one.
       // `total` is unchanged: the assignment still exists, only its status moved.
       await this.adjustCompletionCounts(assignment, manager);
+
+      let division: DivisionEntity | undefined;
+      if (assignment.office_type === OfficeType.DIVISION && assignment.division_id) {
+        division = await this.divisionService.findById(assignment.division_id);
+      }
+
+      await this.activityService.assignmentActionTaken(manager, {
+        incomingDocumentId: assignment.incoming_document_id,
+        actorId: userId,
+        assignmentId: assignmentId,
+        officeType: assignment.office_type,
+        actionTaken: dto.actionTaken,
+        ...(assignment.office_type === OfficeType.DIVISION && {
+          divisionId: division?.id,
+          divisionName: division?.division_name,
+        }),
+      });
     });
   }
 

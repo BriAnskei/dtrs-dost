@@ -1,6 +1,8 @@
 import { ConflictException, NotFoundException } from "@nestjs/common";
 import { CommandHandler, ICommandHandler } from "@nestjs/cqrs";
 import { DataSource, EntityManager } from "typeorm";
+import { DivisionEntity } from "../../../../user/entities/division.entity";
+import { DivisionService } from "../../../../user/service/division.service";
 import {
   IncomingDocumentAssignmentEntity,
   OfficeType,
@@ -10,6 +12,7 @@ import { IncomingDocumentAssignmentsWriteRepository } from "../../repository/inc
 import { IncomingDocumentsWriteRepository } from "../../repository/incoming-document-repository/incoming-document.write.repository";
 import { IncomingDocumentRoutingRepository } from "../../repository/incoming-document-routing-repository";
 import { AssignmentCounterService } from "../../services/assignment-counter.service";
+import { IncomingDocumentActivityService } from "../../services/incoming-document-activity.service";
 import { DeleteIncomingDocumentAssignmentCommand } from "./delete-incoming-document-assignment.command";
 
 @CommandHandler(DeleteIncomingDocumentAssignmentCommand)
@@ -22,11 +25,13 @@ export class DeleteIncomingDocumentAssignmentHandler
     private readonly routingRepository: IncomingDocumentRoutingRepository,
     private readonly incomingWriteRepository: IncomingDocumentsWriteRepository,
     private readonly counterService: AssignmentCounterService,
+    private readonly activityService: IncomingDocumentActivityService,
+    private readonly divisionService: DivisionService,
   ) {}
 
   async execute(command: DeleteIncomingDocumentAssignmentCommand): Promise<void> {
     return this.dataSource.transaction(async (manager) => {
-      const { incomingDocumentId, assignmentId } = command;
+      const { incomingDocumentId, assignmentId, actorId } = command;
 
       const assignment = await this.findAssignment(
         assignmentId,
@@ -48,6 +53,23 @@ export class DeleteIncomingDocumentAssignmentHandler
       );
 
       await this.updateIncomingDocument(incomingDocumentId, manager);
+
+      let division: DivisionEntity | undefined;
+      if (assignment.office_type === OfficeType.DIVISION && assignment.division_id) {
+        division = await this.divisionService.findById(assignment.division_id);
+      }
+
+      await this.activityService.assignmentDeleted(manager, {
+        incomingDocumentId,
+        actorId,
+        assignmentId,
+        officeType: assignment.office_type,
+        noticeOfAction: assignment.notice_of_action,
+        ...(assignment.office_type === OfficeType.DIVISION && {
+          divisionId: division?.id,
+          divisionName: division?.division_name,
+        }),
+      });
     });
   }
 

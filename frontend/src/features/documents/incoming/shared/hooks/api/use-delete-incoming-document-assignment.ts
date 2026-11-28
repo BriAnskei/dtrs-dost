@@ -26,7 +26,9 @@ export function useDeleteIncomingDocumentAssignment() {
       queryClient.invalidateQueries({
         queryKey: ["incoming-document-assignments", incomingDocumentId],
       });
-
+      queryClient.invalidateQueries({
+        queryKey: ["incoming-document-activity", incomingDocumentId],
+      });
       toast.success("Assignment deleted successfully.");
     },
 

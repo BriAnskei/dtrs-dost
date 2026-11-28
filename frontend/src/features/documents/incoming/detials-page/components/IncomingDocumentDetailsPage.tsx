@@ -1,4 +1,5 @@
 import PageMeta from "../../../../../components/common/PageMeta";
+import ActivityTab from "../../shared/activity/components/ActivityTab";
 import ChangeStatusModal from "../../shared/component/modal/ChangeStatusModal";
 import StatusHistoryTab from "../../shared/status-history/components/StatusHistoryTab";
 import ActionAssignmentsTab from "../assignment/components/ActionAssignmentsTab";
@@ -29,7 +30,7 @@ export default function IncomingDocumentDetailsPage() {
     <>
       <PageMeta
         title={`${trackingNo ?? "Document Details"} | Document Tracking System`}
-        description="Incoming document details — overview, routing, actions, and status history."
+        description="Incoming document details — overview, routing, actions, status history, and activity."
       />
 
       <div className="space-y-4">
@@ -55,8 +56,10 @@ export default function IncomingDocumentDetailsPage() {
                 <RoutedDivisionsTab doc={doc} />
               ) : tab === "action-assignments" ? (
                 <ActionAssignmentsTab incomingDocumentId={doc.id} />
-              ) : (
+              ) : tab === "status-history" ? (
                 <StatusHistoryTab incomingDocumentId={doc.id} />
+              ) : (
+                <ActivityTab incomingDocumentId={doc.id} />
               )}
             </div>
 

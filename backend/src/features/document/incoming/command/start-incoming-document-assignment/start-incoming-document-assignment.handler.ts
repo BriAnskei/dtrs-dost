@@ -5,7 +5,8 @@ import {
   NotFoundException,
 } from "@nestjs/common";
 import { CommandHandler, ICommandHandler } from "@nestjs/cqrs";
-import { DataSource } from "typeorm";
+import { DataSource, EntityManager } from "typeorm";
+import { DivisionService } from "../../../../user/service/division.service";
 import {
   IncomingDocumentAssignmentEntity,
   OfficeType,
@@ -15,6 +16,7 @@ import { IncomingDocumentAssignmentsReadRepository } from "../../repository/inco
 import { IncomingDocumentAssignmentsWriteRepository } from "../../repository/incoming-document-assignment-repository/incoming-document-assignment.write.repository";
 import { IncomingDocumentRoutingRepository } from "../../repository/incoming-document-routing-repository";
 import { AssignmentCounterService } from "../../services/assignment-counter.service";
+import { IncomingDocumentActivityService } from "../../services/incoming-document-activity.service";
 import { StartIncomingDocumentAssignmentCommand } from "./start-incoming-document-assignment.command";
 
 @CommandHandler(StartIncomingDocumentAssignmentCommand)
@@ -28,71 +30,104 @@ export class StartIncomingDocumentAssignmentHandler
     private readonly writeRepository: IncomingDocumentAssignmentsWriteRepository,
     private readonly routingRepository: IncomingDocumentRoutingRepository,
     private readonly counterService: AssignmentCounterService,
+    private readonly activityService: IncomingDocumentActivityService,
+    private readonly divisionService: DivisionService,
   ) {}
 
   async execute(command: StartIncomingDocumentAssignmentCommand): Promise<void> {
-    const { assignmentId, divisionId } = command;
+    const { assignmentId, divisionId, actorId } = command;
 
-    return await this.dataSource.transaction(async (manager) => {
-      if (!divisionId) {
-        throw new ForbiddenException("Only division users can perform this action.");
-      }
+    if (!divisionId) {
+      throw new ForbiddenException("Only division users can perform this action.");
+    }
 
-      const assignment = await this.readRepository.findById(assignmentId, manager);
+    await this.dataSource.transaction(async (manager) => {
+      const assignment = await this.getAssignmentOrThrow(assignmentId, manager);
 
-      if (!assignment) {
-        throw new NotFoundException(
-          "Assignment does not exist. Please refresh the page and try again.",
-        );
-      }
+      await this.validateAssignment(assignment, divisionId, manager);
 
-      if (assignment.status !== AssignmentStatus.PENDING) {
-        throw new ConflictException(
-          `Cannot start assignment. Its current status is ${assignment.status}.`,
-        );
-      }
+      await this.startAssignment(assignmentId, manager);
 
-      const hasOngoingAssignment =
-        await this.readRepository.existsOngoingDivisionAssignment(
-          assignment.incoming_document_id,
-          divisionId,
-          manager,
-        );
+      await this.updateCounters(assignment, manager);
 
-      if (hasOngoingAssignment) {
-        throw new ConflictException(
-          "This division already has an ongoing assignment for this document. Complete the existing assignment before starting another one.",
-        );
-      }
-
-      const wasUpdated = await this.writeRepository.updatePendingToOngoing(
-        assignmentId,
-        manager,
-      );
-
-      if (!wasUpdated) {
-        throw new ConflictException(
-          "Unable to start assignment. Its status may have changed. Please refresh the page and try again.",
-        );
-      }
-
-      await this.adjustCounters(assignment, manager);
+      await this.logAcknowledgement(assignment, divisionId, actorId, manager);
     });
   }
 
-  /**
-   * PENDING -> ONGOING is a status transition, so the delta is derived through
-   * `statusTransitionChanges` rather than hand-rolled, keeping this handler
-   * consistent with complete/delete. Both statuses are "active", so the delta
-   * is currently empty, but the shared helper keeps it correct if the bucket
-   * semantics ever change.
-   *
-   * Division assignments belong to a routing, so the routing counter is
-   * updated alongside the global one; MAIN assignments have no routing.
-   */
-  private async adjustCounters(
+  private async getAssignmentOrThrow(
+    assignmentId: string,
+    manager: EntityManager,
+  ): Promise<IncomingDocumentAssignmentEntity> {
+    const assignment = await this.readRepository.findById(assignmentId, manager);
+
+    if (!assignment) {
+      throw new NotFoundException(
+        "Assignment does not exist. Please refresh the page and try again.",
+      );
+    }
+
+    return assignment;
+  }
+
+  private async validateAssignment(
     assignment: IncomingDocumentAssignmentEntity,
-    manager: import("typeorm").EntityManager,
+    divisionId: string,
+    manager: EntityManager,
+  ): Promise<void> {
+    this.validatePendingStatus(assignment);
+
+    await this.validateNoOngoingAssignment(
+      assignment.incoming_document_id,
+      divisionId,
+      manager,
+    );
+  }
+
+  private validatePendingStatus(assignment: IncomingDocumentAssignmentEntity): void {
+    if (assignment.status !== AssignmentStatus.PENDING) {
+      throw new ConflictException(
+        `Cannot start assignment. Its current status is ${assignment.status}.`,
+      );
+    }
+  }
+
+  private async validateNoOngoingAssignment(
+    incomingDocumentId: string,
+    divisionId: string,
+    manager: EntityManager,
+  ): Promise<void> {
+    const exists = await this.readRepository.existsOngoingDivisionAssignment(
+      incomingDocumentId,
+      divisionId,
+      manager,
+    );
+
+    if (exists) {
+      throw new ConflictException(
+        "This division already has an ongoing assignment for this document. Complete the existing assignment before starting another one.",
+      );
+    }
+  }
+
+  private async startAssignment(
+    assignmentId: string,
+    manager: EntityManager,
+  ): Promise<void> {
+    const wasUpdated = await this.writeRepository.updatePendingToOngoing(
+      assignmentId,
+      manager,
+    );
+
+    if (!wasUpdated) {
+      throw new ConflictException(
+        "Unable to start assignment. Its status may have changed. Please refresh the page and try again.",
+      );
+    }
+  }
+
+  private async updateCounters(
+    assignment: IncomingDocumentAssignmentEntity,
+    manager: EntityManager,
   ): Promise<void> {
     const changes = AssignmentCounterService.statusTransitionChanges(
       assignment.status,
@@ -114,7 +149,7 @@ export class StartIncomingDocumentAssignmentHandler
 
   private async resolveRoutingId(
     assignment: IncomingDocumentAssignmentEntity,
-    manager: import("typeorm").EntityManager,
+    manager: EntityManager,
   ): Promise<string | null> {
     if (assignment.office_type !== OfficeType.DIVISION || !assignment.division_id) {
       return null;
@@ -127,5 +162,24 @@ export class StartIncomingDocumentAssignmentHandler
     );
 
     return routing?.id ?? null;
+  }
+
+  private async logAcknowledgement(
+    assignment: IncomingDocumentAssignmentEntity,
+    divisionId: string,
+    actorId: string,
+    manager: EntityManager,
+  ): Promise<void> {
+    const division = await this.divisionService.findById(divisionId);
+
+    await this.activityService.assignmentAcknowledged(manager, {
+      incomingDocumentId: assignment.incoming_document_id,
+      assignmentId: assignment.id,
+      actorId,
+      officeType: assignment.office_type,
+      divisionId,
+      divisionName: division.division_name,
+      noticeOfAction: assignment.notice_of_action,
+    });
   }
 }

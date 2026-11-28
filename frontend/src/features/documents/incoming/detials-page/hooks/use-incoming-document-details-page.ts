@@ -1,4 +1,11 @@
-import { FileText, GitBranch, History, ListChecks, type LucideIcon } from "lucide-react";
+import {
+  Activity,
+  FileText,
+  GitBranch,
+  History,
+  ListChecks,
+  type LucideIcon,
+} from "lucide-react";
 import { useCallback, useState } from "react";
 import { useParams, useSearchParams } from "react-router";
 import { useIncomingDocumentFile } from "../../shared/hooks/api/use-incoming-document-file";
@@ -9,6 +16,7 @@ export const DETAIL_TABS = [
   { id: "routed-divisions", label: "Routed Divisions", icon: GitBranch },
   { id: "action-assignments", label: "Action Assignments", icon: ListChecks },
   { id: "status-history", label: "Status History", icon: History },
+  { id: "activity", label: "Activity", icon: Activity },
 ] as const satisfies readonly {
   id: string;
   label: string;

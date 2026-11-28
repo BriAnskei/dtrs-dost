@@ -1,3 +1,6 @@
 export class DeleteIncomingDocumentRoutingCommand {
-  constructor(public readonly routingId: string) {}
+  constructor(
+    public readonly routingId: string,
+    public readonly unrouteBy: string,
+  ) {}
 }

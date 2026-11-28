@@ -25,6 +25,9 @@ export const useStartIncomingDocumentAssignment = () => {
         queryClient.invalidateQueries({
           queryKey: ["division-incoming-document-details", incomingDocumentId],
         }),
+        queryClient.invalidateQueries({
+          queryKey: ["incoming-document-activities", incomingDocumentId],
+        }),
       ]);
 
       toast.success("Assignment started successfully.");
