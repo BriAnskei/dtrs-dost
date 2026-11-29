@@ -20,9 +20,41 @@ describe("UpdateIncomingDocumentStatusHandler", () => {
   let incomingDocumentActivityService: { statusUpdated: jest.Mock };
 
   beforeEach(async () => {
+    const mockManager = {
+      save: jest.fn().mockResolvedValue([]),
+      getRepository: jest.fn().mockReturnValue({
+        save: jest.fn().mockResolvedValue({}),
+        create: jest.fn().mockReturnValue({}),
+        update: jest.fn().mockResolvedValue({ affected: 1 }),
+        delete: jest.fn().mockResolvedValue({ affected: 1 }),
+        findOne: jest.fn().mockResolvedValue(null),
+        find: jest.fn().mockResolvedValue([]),
+        createQueryBuilder: jest.fn().mockReturnValue({
+          where: jest.fn().mockReturnThis(),
+          andWhere: jest.fn().mockReturnThis(),
+          innerJoin: jest.fn().mockReturnThis(),
+          leftJoin: jest.fn().mockReturnThis(),
+          leftJoinAndSelect: jest.fn().mockReturnThis(),
+          innerJoinAndSelect: jest.fn().mockReturnThis(),
+          select: jest.fn().mockReturnThis(),
+          addSelect: jest.fn().mockReturnThis(),
+          orderBy: jest.fn().mockReturnThis(),
+          addOrderBy: jest.fn().mockReturnThis(),
+          take: jest.fn().mockReturnThis(),
+          limit: jest.fn().mockReturnThis(),
+          getMany: jest.fn().mockResolvedValue([]),
+          getOne: jest.fn().mockResolvedValue(null),
+          getRawOne: jest.fn().mockResolvedValue(null),
+          getRawMany: jest.fn().mockResolvedValue([]),
+          getExists: jest.fn().mockResolvedValue(false),
+          setLock: jest.fn().mockReturnThis(),
+        }),
+      }),
+    } as any;
+
     dataSource = {
       transaction: jest.fn().mockImplementation(async (cb: (manager: any) => Promise<unknown>) =>
-        cb({}),
+        cb(mockManager),
       ),
     };
 
@@ -58,8 +90,8 @@ describe("UpdateIncomingDocumentStatusHandler", () => {
       overrides.incomingDocumentId ?? "doc-123",
       overrides.statusTo ?? IncomingDocumentStatus.ONGOING,
       overrides.changedBy ?? "user-123",
-      overrides.remarks ?? "Status updated",
       overrides.change_by_division_id ?? null,
+      "remarks" in overrides ? overrides.remarks : "Status updated",
     );
   };
 
@@ -143,6 +175,9 @@ describe("UpdateIncomingDocumentStatusHandler", () => {
       const command = createCommand({ statusTo: IncomingDocumentStatus.ONGOING, remarks: null });
       await expect(handler.execute(command)).rejects.toThrow(BadRequestException);
       await expect(handler.execute(command)).rejects.toThrow("Remarks are required when rolling back an incoming document status.");
+
+      // Verify findForUpdate was called during execution
+      expect(incomingReadRepository.findForUpdate).toHaveBeenCalled();
     });
 
     it("should allow rollback when remarks are provided", async () => {
@@ -197,9 +232,17 @@ describe("UpdateIncomingDocumentStatusHandler", () => {
       const command = createCommand({ remarks: "  Updated status  " });
       await handler.execute(command);
 
-      expect(statusRepository.createStatusHistory).toHaveBeenCalledWith(
-        expect.any(Object),
-        expect.objectContaining({ remarks: "Updated status" }),
+      // Check that createStatusHistory was called with the manager and an object containing trimmed remarks
+      expect(statusRepository.createStatusHistory).toHaveBeenCalled();
+      const callArgs = statusRepository.createStatusHistory.mock.calls[0];
+      expect(callArgs[1]).toEqual(
+        expect.objectContaining({
+          remarks: "Updated status",
+          changed_by: "user-123",
+          incoming_document_id: "doc-123",
+          status_from: "pending",
+          status_to: "ongoing",
+        }),
       );
     });
 

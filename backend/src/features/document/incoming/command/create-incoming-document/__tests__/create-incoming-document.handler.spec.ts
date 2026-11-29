@@ -5,9 +5,9 @@ import { buildDocumentKey } from "../../../../../../storage/s3/buildDocumentKey"
 import { S3Service } from "../../../../../../storage/s3/s3.service";
 import { DocumentFileService } from "../../../../document-file/service/document-file.service";
 import { generateDocumentCode } from "../../../../utils/document-code.util";
-import { IncomingDocumentsReadRepository } from "../../../../repository/incoming-document-repository/incoming-document.read.repository";
-import { IncomingDocumentsWriteRepository } from "../../../../repository/incoming-document-repository/incoming-document.write.repository";
-import { AssignmentCounterService } from "../../../../services/assignment-counter.service";
+import { IncomingDocumentsReadRepository } from "../../../repository/incoming-document-repository/incoming-document.read.repository";
+import { IncomingDocumentsWriteRepository } from "../../../repository/incoming-document-repository/incoming-document.write.repository";
+import { AssignmentCounterService } from "../../services/assignment-counter.service";
 import { CreateIncomingDocumentCommand } from "../create-incoming-document.command";
 import { CreateIncomingDocumentHandler } from "../create-incoming-document.handler";
 
@@ -15,7 +15,7 @@ jest.mock("../../../../../../storage/s3/buildDocumentKey");
 jest.mock("../../../../../../util/capitalizer", () => ({
   capitalizeWords: jest.fn((str: string) => str.charAt(0).toUpperCase() + str.slice(1).toLowerCase()),
 }));
-jest.mock("../../../../../../utils/document-code.util");
+jest.mock("../../../../../document/utils/document-code.util");
 
 describe("CreateIncomingDocumentHandler", () => {
   let handler: CreateIncomingDocumentHandler;

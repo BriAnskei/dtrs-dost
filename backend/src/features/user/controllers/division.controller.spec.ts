@@ -169,7 +169,7 @@ describe("DivisionController", () => {
     it("findByName requires SuperAdmin role", () => {
       const handler = DivisionController.prototype.findByName;
 
-      expect(getRoles(handler)).toEqual([Role.SuperAdmin]);
+      expect(getRoles(handler)).toEqual([Role.SuperAdmin, Role.Admin]);
       expect(getPermission(handler)).toBeUndefined();
 
       const rolesGuard = new RolesGuard(reflector);

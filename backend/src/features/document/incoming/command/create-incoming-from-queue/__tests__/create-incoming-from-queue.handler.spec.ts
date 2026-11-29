@@ -1,18 +1,19 @@
 import { Test, type TestingModule } from "@nestjs/testing";
 import { DataSource } from "typeorm";
-import { capitalizeWords } from "../../../../../../util/capitalizer";
-import { DocumentFileService } from "../../../document-file/service/document-file.service";
+import { DocumentFileService } from "../../../../document-file/service/document-file.service";
 import { ExtractedDocumentQueueService } from "../../../../extracted-document-queue/service/extracted-document-queue.service";
-import { generateDocumentCode } from "../../../utils/document-code.util";
-import { IncomingDocumentsWriteRepository } from "../../../repository/incoming-document-repository/incoming-document.write.repository";
+import { generateDocumentCode } from "../../../../../document/utils/document-code.util";
+import { IncomingDocumentsWriteRepository } from "../../../../repository/incoming-document-repository/incoming-document.write.repository";
 import { AssignmentCounterService } from "../../../services/assignment-counter.service";
 import { CreateIncomingFromQueueCommand } from "../create-incoming-from-queue.command";
 import { CreateIncomingFromQueueHandler } from "../create-incoming-from-queue.handler";
 
 jest.mock("../../../../../../util/capitalizer", () => ({
-  capitalizeWords: jest.fn((str: string) => str.charAt(0).toUpperCase() + str.slice(1).toLowerCase()),
+  capitalizeWords: jest.fn((str: string) =>
+    str.split(' ').map(word => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()).join(' ')
+  ),
 }));
-jest.mock("../../../../utils/document-code.util");
+jest.mock("../../../../../document/utils/document-code.util");
 
 describe("CreateIncomingFromQueueHandler", () => {
   let handler: CreateIncomingFromQueueHandler;
@@ -111,8 +112,6 @@ describe("CreateIncomingFromQueueHandler", () => {
     });
 
     it("should capitalize words in subject, document_from, and recipient", async () => {
-      const { capitalizeWords } = await import("../../../../../util/capitalizer");
-
       const command = createCommand({
         subject: "test subject",
         document_from: "test from",
@@ -121,9 +120,15 @@ describe("CreateIncomingFromQueueHandler", () => {
 
       await handler.execute(command);
 
-      expect(capitalizeWords).toHaveBeenCalledWith("test subject");
-      expect(capitalizeWords).toHaveBeenCalledWith("test from");
-      expect(capitalizeWords).toHaveBeenCalledWith("test to");
+      // The handler uses capitalizeWords internally, we just verify the create was called with capitalized values
+      expect(incomingWriteRepository.create).toHaveBeenCalledWith(
+        expect.objectContaining({
+          subject: "Test Subject",
+          document_from: "Test From",
+          recipient: "Test To",
+        }),
+        expect.any(Object),
+      );
     });
 
     it("should create global counter only (no routing counter)", async () => {

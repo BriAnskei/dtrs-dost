@@ -25,7 +25,7 @@ import { IncomingDocumentRoutingAssignmentCounterEntity } from "./entities/incom
 import { IncomingDocumentStatusHistoryEntity } from "./entities/incoming-document-status-history-entity";
 import { FindDivisionIncomingDocumentsHandler } from "./query/find-division-incoming-documents/find-division-incoming-documents.handler";
 import { FindIncomingDocumentActivitiesHandler } from "./query/find-incoming-document-activities/find-incoming-documtn-activities.handler";
-import { FindIncomingDocumentStatusHistoriesHandler } from "./query/find-incoming-document-status-histories/ find-incoming-document-status-histories.handler";
+import { FindIncomingDocumentStatusHistoriesHandler } from "./query/find-incoming-document-status-histories/find-incoming-document-status-histories.handler";
 import { FindIncomingDocumentsHandler } from "./query/find-incoming-documents/find-incoming-documents.handler";
 import { GetAssignedDivisionNoticeCountsHandler } from "./query/get-assigned-division-notice-counts/get-assigned-division-notice-counts.handler";
 import { GetDivisionIncomingDocumentAssignmentsHandler } from "./query/get-division-incoming-document-assignments/get-division-incoming-document-assignments.handler";

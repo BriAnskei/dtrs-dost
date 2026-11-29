@@ -4,11 +4,14 @@ import { hasUserManagementPermission } from "../features/auth/authorization/help
 import {
   AdministrationIcon,
   AssignedDocumentsIcon,
+  DocsIcon,
   Document,
   GridIcon,
+  Intake,
   Notification,
   SettingIcon,
   SystemLogsIcon,
+  Tracking,
   Upload,
 } from "../icons";
 
@@ -48,7 +51,7 @@ const SUPER_ADMIN_ROUTES: NavItem[] = [
 const SUPER_ADMIN_DOCUMENT_ROUTES: NavItem[] = [
   {
     name: "Documents",
-    icon: <></>,
+    icon: <DocsIcon />,
     roles: [1],
     subItems: [
       { name: "New", path: "/upload-direct", roles: [1] },
@@ -63,7 +66,7 @@ const SUPER_ADMIN_DOCUMENT_ROUTES: NavItem[] = [
 const ADMIN_DOCUMENT_ROUTES: NavItem[] = [
   {
     name: "Intake",
-    icon: <></>,
+    icon: <Intake />,
     roles: [2],
     subItems: [
       { name: "New", path: "/upload-direct", roles: [2] },
@@ -72,7 +75,7 @@ const ADMIN_DOCUMENT_ROUTES: NavItem[] = [
   },
   {
     name: "Tracking",
-    icon: <></>,
+    icon: <Tracking />,
     roles: [2],
     subItems: [
       { name: "Incoming", path: "/incoming", roles: [2] },
@@ -114,7 +117,7 @@ export const NAV_ITEMS: NavItem[] = [
     name: "Dashboard",
     icon: <GridIcon />,
     path: "/",
-    roles: [1, 2, 3],
+    roles: [1, 2, 3, 4],
   },
 
   // Super Admin: one Documents dropdown

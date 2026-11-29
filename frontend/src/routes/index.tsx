@@ -8,6 +8,9 @@ import PermissionRoute from "../features/auth/authorization/PermissionRoute";
 import PublicRoute from "../features/auth/authorization/PublicRoute";
 import ProtectedRoute from "../features/auth/authorization/protectedRoute";
 import RoleRoute from "../features/auth/authorization/RoleRoutes";
+import AdminDashboard from "../features/dashboards/admin/components/AdminDashboard";
+import DivisionDashboard from "../features/dashboards/division/components/DivisionDashboard";
+import SuperAdminDashboard from "../features/dashboards/super-admin/components/SuperAdminDashboard";
 import DisabledUsersPage from "../features/disabled-user-management/components/DisabledUsersPage";
 import DivisionManagementPage from "../features/divisions/components/DivisionManagementPage";
 import ExtractedQueuePage from "../features/documents/extracted-queue/queue-list/ExtractedQueuePage";
@@ -23,10 +26,8 @@ import IncomingDocumentsPage from "../features/documents/incoming/list/component
 import OutgoingDocumentsPage from "../features/documents/outgoing/components/OutgoingDocumentPage";
 import UserManagementPage from "../features/user-management/components/UserManagementPage";
 import AppLayout from "../layout/AppLayout";
-import AdminDashboard from "../pages/Dashboard/AdminDashboard";
 import ReceiverDashboard from "../pages/Dashboard/ReceiverDashboard";
 import StaleDocumentsPage from "../pages/Dashboard/StaleDocumentsPage";
-import SuperAdminDashboard from "../pages/Dashboard/SuperAdminDashboard";
 import InvalidDocumentPage from "../pages/document/InvalidDocumentPage";
 import InvalidDocumentsPage from "../pages/document/InvalidDocumentsPage";
 import SystemLogsPage from "../pages/Logs/SystemLogsPage";
@@ -243,8 +244,20 @@ const RECEIVING_OFFICER_ROUTES: RouteType[] = [
 
 const DIVISION_ROUTE: RouteType[] = [
   {
+    path: "/division/dashboard",
+    element: (
+      <RoleRoute allowedRoles={[4]}>
+        <DivisionDashboard />
+      </RoleRoute>
+    ),
+  },
+  {
     path: "/division/routed-documents",
-    element: <DivisionIncomingDocumentsPage />,
+    element: (
+      <RoleRoute allowedRoles={[4]}>
+        <DivisionIncomingDocumentsPage />,
+      </RoleRoute>
+    ),
   },
 
   {

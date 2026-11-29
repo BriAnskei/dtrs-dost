@@ -1,6 +1,6 @@
 import { Test, type TestingModule } from "@nestjs/testing";
 import { PaginatedResponse } from "../../../../../common/pagination/paginated-response";
-import { IncomingDocumentStatusHistoryRepository } from "../../../repository/incoming-document-status-history.repository";
+import { IncomingDocumentStatusRepository } from "../../../repository/incoming-document-status-history.repository";
 import { FindIncomingDocumentStatusHistoriesHandler } from "../find-incoming-document-status-histories.handler";
 import { FindIncomingDocumentStatusHistoriesQuery } from "../find-incoming-document-status-histories.query";
 

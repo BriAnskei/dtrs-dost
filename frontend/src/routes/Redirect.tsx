@@ -29,7 +29,7 @@ export function DashboardRedirect() {
     superAdmin: "dashboard",
     admin: "dashboard",
     receiving_officer: "dashboard",
-    division: "routed-documents", // no dashboard
+    division: "dashboard", // no dashboard
   })[role];
 
   if (!dashboardPath) return <Navigate to="notFound" />;
@@ -38,11 +38,5 @@ export function DashboardRedirect() {
 }
 
 export function UploadRedirect() {
-  // if (!role) return <Navigate to="/signin" />;
-  //
-  // if ([1, 2].includes(role)) return <Navigate to="/upload-direct" />;
-  //
-  // return <Navigate to="/incoming-upload" />;
-
   return <Navigate to="/upload-direct" />;
 }

@@ -23,54 +23,43 @@ describe("DeleteIncomingDocumentAssignmentHandler", () => {
   let activityService: { assignmentDeleted: jest.Mock };
   let divisionService: { findById: jest.Mock };
 
-  beforeEach(async () => {
-    const mockManager = {
-      save: jest.fn().mockResolvedValue([]),
-      getRepository: jest.fn().mockReturnValue({
-        save: jest.fn().mockResolvedValue({}),
-        create: jest.fn().mockReturnValue({}),
-        update: jest.fn().mockResolvedValue({ affected: 1 }),
-        delete: jest.fn().mockResolvedValue({ affected: 1 }),
-        findOne: jest.fn().mockResolvedValue(null),
-        find: jest.fn().mockResolvedValue([]),
-        createQueryBuilder: jest.fn().mockReturnValue({
-          where: jest.fn().mockReturnThis(),
-          andWhere: jest.fn().mockReturnThis(),
-          innerJoin: jest.fn().mockReturnThis(),
-          leftJoin: jest.fn().mockReturnThis(),
-          leftJoinAndSelect: jest.fn().mockReturnThis(),
-          innerJoinAndSelect: jest.fn().mockReturnThis(),
-          select: jest.fn().mockReturnThis(),
-          addSelect: jest.fn().mockReturnThis(),
-          orderBy: jest.fn().mockReturnThis(),
-          addOrderBy: jest.fn().mockReturnThis(),
-          take: jest.fn().mockReturnThis(),
-          limit: jest.fn().mockReturnThis(),
-          getMany: jest.fn().mockResolvedValue([]),
-          getOne: jest.fn().mockResolvedValue(null),
-          getRawOne: jest.fn().mockResolvedValue(null),
-          getRawMany: jest.fn().mockResolvedValue([]),
-          getExists: jest.fn().mockResolvedValue(false),
-          setLock: jest.fn().mockReturnThis(),
-        }),
-      }),
-    } as unknown as EntityManager;
+  const createCommand = (overrides: Partial<{
+    incomingDocumentId: string;
+    assignmentId: string;
+    actorId: string;
+  }> = {}) => {
+    return new DeleteIncomingDocumentAssignmentCommand(
+      overrides.assignmentId ?? "assignment-123",
+      overrides.incomingDocumentId ?? "doc-123",
+      overrides.actorId ?? "user-123",
+    );
+  };
 
+  const createMockAssignment = (overrides: Partial<{
+    id: string;
+    incoming_document_id: string;
+    office_type: OfficeType;
+    division_id: string | null;
+    status: AssignmentStatus;
+    notice_of_action: string;
+  }> = {}) => ({
+    id: overrides.id ?? "assignment-123",
+    incoming_document_id: overrides.incoming_document_id ?? "doc-123",
+    office_type: overrides.office_type ?? OfficeType.DIVISION,
+    division_id: overrides.division_id ?? "division-123",
+    status: overrides.status ?? AssignmentStatus.PENDING,
+    notice_of_action: overrides.notice_of_action ?? "Review",
+  });
+
+  beforeEach(async () => {
     dataSource = {
-      transaction: jest.fn().mockImplementation(async (cb: (manager: EntityManager) => Promise<unknown>) =>
-        cb(mockManager),
+      transaction: jest.fn().mockImplementation(async (cb: (manager: any) => Promise<unknown>) =>
+        cb({}),
       ),
     };
 
     assignmentWriteRepository = {
-      findForUpdate: jest.fn().mockResolvedValue({
-        id: "assignment-123",
-        incoming_document_id: "doc-123",
-        office_type: OfficeType.DIVISION,
-        division_id: "division-123",
-        status: AssignmentStatus.PENDING,
-        notice_of_action: "Review",
-      }),
+      findForUpdate: jest.fn(),
       delete: jest.fn().mockResolvedValue(undefined),
     };
     routingRepository = { findByIncomingDocumentAndDivision: jest.fn() };
@@ -81,7 +70,6 @@ describe("DeleteIncomingDocumentAssignmentHandler", () => {
       unassignChanges: jest.fn().mockImplementation((status: AssignmentStatus) => {
         const changes: Record<string, number> = { total: -1 };
         if (status === AssignmentStatus.ONGOING) changes.ongoing = -1;
-        // COMPLETE is blocked upstream
         return changes;
       }),
     };
@@ -104,39 +92,11 @@ describe("DeleteIncomingDocumentAssignmentHandler", () => {
     handler = module.get<DeleteIncomingDocumentAssignmentHandler>(DeleteIncomingDocumentAssignmentHandler);
   });
 
-  const createCommand = (overrides: Partial<{
-    incomingDocumentId: string;
-    assignmentId: string;
-    actorId: string;
-  }> = {}) => {
-    return new DeleteIncomingDocumentAssignmentCommand(
-      overrides.incomingDocumentId ?? "doc-123",
-      overrides.assignmentId ?? "assignment-123",
-      overrides.actorId ?? "user-123",
-    );
-  };
-
-  const createMockAssignment = (overrides: Partial<{
-    id: string;
-    incoming_document_id: string;
-    office_type: OfficeType;
-    division_id: string | null;
-    status: AssignmentStatus;
-    notice_of_action: string;
-  }> = {}) => ({
-    id: overrides.id ?? "assignment-123",
-    incoming_document_id: overrides.incoming_document_id ?? "doc-123",
-    office_type: overrides.office_type ?? OfficeType.DIVISION,
-    division_id: overrides.division_id ?? "division-123",
-    status: overrides.status ?? AssignmentStatus.PENDING,
-    notice_of_action: overrides.notice_of_action ?? "Review",
-  });
-
   describe("execute", () => {
     it("should successfully delete PENDING DIVISION assignment", async () => {
       const mockAssignment = createMockAssignment({ status: AssignmentStatus.PENDING });
-      assignmentWriteRepository.findForUpdate.mockResolvedValue(mockAssignment);
-      routingRepository.findByIncomingDocumentAndDivision.mockResolvedValue({ id: "routing-123" });
+      assignmentWriteRepository.findForUpdate.mockResolvedValueOnce(mockAssignment);
+      routingRepository.findByIncomingDocumentAndDivision.mockResolvedValueOnce({ id: "routing-123" });
 
       const command = createCommand();
       await handler.execute(command);
@@ -158,8 +118,8 @@ describe("DeleteIncomingDocumentAssignmentHandler", () => {
 
     it("should successfully delete ONGOING DIVISION assignment", async () => {
       const mockAssignment = createMockAssignment({ status: AssignmentStatus.ONGOING });
-      assignmentWriteRepository.findForUpdate.mockResolvedValue(mockAssignment);
-      routingRepository.findByIncomingDocumentAndDivision.mockResolvedValue({ id: "routing-123" });
+      assignmentWriteRepository.findForUpdate.mockResolvedValueOnce(mockAssignment);
+      routingRepository.findByIncomingDocumentAndDivision.mockResolvedValueOnce({ id: "routing-123" });
 
       const command = createCommand();
       await handler.execute(command);
@@ -178,7 +138,7 @@ describe("DeleteIncomingDocumentAssignmentHandler", () => {
 
     it("should successfully delete MAIN office assignment", async () => {
       const mockAssignment = createMockAssignment({ office_type: OfficeType.MAIN, division_id: null, status: AssignmentStatus.ONGOING });
-      assignmentWriteRepository.findForUpdate.mockResolvedValue(mockAssignment);
+      assignmentWriteRepository.findForUpdate.mockResolvedValueOnce(mockAssignment);
       // No routing for MAIN
 
       const command = createCommand();
@@ -194,7 +154,7 @@ describe("DeleteIncomingDocumentAssignmentHandler", () => {
     });
 
     it("should throw NotFoundException when assignment not found", async () => {
-      assignmentWriteRepository.findForUpdate.mockResolvedValue(null);
+      assignmentWriteRepository.findForUpdate.mockResolvedValueOnce(null);
 
       const command = createCommand();
       await expect(handler.execute(command)).rejects.toThrow(NotFoundException);
@@ -203,7 +163,7 @@ describe("DeleteIncomingDocumentAssignmentHandler", () => {
 
     it("should throw NotFoundException when assignment belongs to different document", async () => {
       const mockAssignment = createMockAssignment({ incoming_document_id: "other-doc" });
-      assignmentWriteRepository.findForUpdate.mockResolvedValue(mockAssignment);
+      assignmentWriteRepository.findForUpdate.mockResolvedValueOnce(mockAssignment);
 
       const command = createCommand();
       await expect(handler.execute(command)).rejects.toThrow(NotFoundException);
@@ -211,18 +171,30 @@ describe("DeleteIncomingDocumentAssignmentHandler", () => {
     });
 
     it("should throw ConflictException when assignment is COMPLETE", async () => {
-      const mockAssignment = createMockAssignment({ status: AssignmentStatus.COMPLETE });
-      assignmentWriteRepository.findForUpdate.mockResolvedValue(mockAssignment);
+      const mockAssignment = createMockAssignment({
+        status: AssignmentStatus.COMPLETE,
+        incoming_document_id: "doc-123",
+      });
+      console.log("COMPLETE test - Mock assignment:", JSON.stringify(mockAssignment, null, 2));
+      assignmentWriteRepository.findForUpdate.mockResolvedValueOnce(mockAssignment);
+      routingRepository.findByIncomingDocumentAndDivision.mockResolvedValueOnce({ id: "routing-123" });
 
       const command = createCommand();
+      console.log("COMPLETE test - Command:", JSON.stringify(command, null, 2));
+
+      // Direct test of findForUpdate
+      const mgr = {} as EntityManager;
+      const result = await assignmentWriteRepository.findForUpdate(command.assignmentId, mgr);
+      console.log("Direct findForUpdate result:", JSON.stringify(result, null, 2));
+
       await expect(handler.execute(command)).rejects.toThrow(ConflictException);
       await expect(handler.execute(command)).rejects.toThrow("Completed assignments cannot be deleted.");
     });
 
     it("should update incoming document updated_at timestamp", async () => {
       const mockAssignment = createMockAssignment({ status: AssignmentStatus.PENDING });
-      assignmentWriteRepository.findForUpdate.mockResolvedValue(mockAssignment);
-      routingRepository.findByIncomingDocumentAndDivision.mockResolvedValue({ id: "routing-123" });
+      assignmentWriteRepository.findForUpdate.mockResolvedValueOnce(mockAssignment);
+      routingRepository.findByIncomingDocumentAndDivision.mockResolvedValueOnce({ id: "routing-123" });
 
       const command = createCommand();
       await handler.execute(command);
@@ -236,8 +208,8 @@ describe("DeleteIncomingDocumentAssignmentHandler", () => {
 
     it("should log activity with correct metadata for DIVISION assignment", async () => {
       const mockAssignment = createMockAssignment({ office_type: OfficeType.DIVISION, status: AssignmentStatus.PENDING });
-      assignmentWriteRepository.findForUpdate.mockResolvedValue(mockAssignment);
-      routingRepository.findByIncomingDocumentAndDivision.mockResolvedValue({ id: "routing-123" });
+      assignmentWriteRepository.findForUpdate.mockResolvedValueOnce(mockAssignment);
+      routingRepository.findByIncomingDocumentAndDivision.mockResolvedValueOnce({ id: "routing-123" });
 
       const command = createCommand({ actorId: "user-456" });
       await handler.execute(command);
@@ -258,7 +230,7 @@ describe("DeleteIncomingDocumentAssignmentHandler", () => {
 
     it("should log activity without division info for MAIN assignment", async () => {
       const mockAssignment = createMockAssignment({ office_type: OfficeType.MAIN, division_id: null, status: AssignmentStatus.ONGOING });
-      assignmentWriteRepository.findForUpdate.mockResolvedValue(mockAssignment);
+      assignmentWriteRepository.findForUpdate.mockResolvedValueOnce(mockAssignment);
 
       const command = createCommand({ actorId: "user-456" });
       await handler.execute(command);

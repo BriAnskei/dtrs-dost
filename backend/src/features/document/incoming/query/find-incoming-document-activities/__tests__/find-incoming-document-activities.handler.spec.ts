@@ -2,7 +2,7 @@ import { Test, type TestingModule } from "@nestjs/testing";
 import { PaginatedResponse } from "../../../../../common/pagination/paginated-response";
 import { IncomingDocumentActivityResponseDto } from "../../dto/incoming-document-activity-response.dto";
 import { IncomingDocumentActivityEntity } from "../../../entities/incoming-document-activity.entity";
-import { IncomingDocumentActivityRepository } from "../../repository/incoming-document-activity.repository";
+import { IncomingDocumentActivityRepository } from "../../../repository/incoming-document-activity.repository";
 import { FindIncomingDocumentActivitiesHandler } from "../find-incoming-documtn-activities.handler";
 import { FindIncomingDocumentActivitiesQuery } from "../find-incoming-documtn-activities.query";
 
@@ -48,7 +48,7 @@ describe("FindIncomingDocumentActivitiesHandler", () => {
     id: string;
     incomingDocumentId: string;
     actorId: string;
-    actor: { full_name: string } | null;
+    actor: { full_name: string } | null | undefined;
     activityType: string;
     description: string;
     metadata: Record<string, any>;
@@ -57,7 +57,7 @@ describe("FindIncomingDocumentActivitiesHandler", () => {
     id: overrides.id ?? "activity-123",
     incomingDocumentId: overrides.incomingDocumentId ?? "doc-123",
     actorId: overrides.actorId ?? "user-123",
-    actor: overrides.actor ?? { full_name: "Test User" },
+    actor: overrides.actor !== undefined ? overrides.actor : { full_name: "Test User" },
     activityType: overrides.activityType ?? "STATUS_UPDATED",
     description: overrides.description ?? "Status changed",
     metadata: overrides.metadata ?? {},
