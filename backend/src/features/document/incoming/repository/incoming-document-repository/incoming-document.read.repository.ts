@@ -491,4 +491,34 @@ export class IncomingDocumentsReadRepository {
       })),
     };
   }
+
+  async findSummaryById(incomingDocumentId: string) {
+    return this.repository
+      .createQueryBuilder("incoming")
+      .leftJoin("incoming.document_file", "file")
+      .leftJoin(
+        "incoming.status_histories",
+        "history",
+        `history.id = (
+          SELECT sub.id
+          FROM incoming_document_status_histories sub
+          WHERE sub.incoming_document_id = incoming.id
+          ORDER BY sub.created_at DESC, sub.id DESC
+          LIMIT 1
+        )`,
+      )
+      .select("file.code", "document_file_code")
+      .addSelect("incoming.subject", "subject")
+      .addSelect("incoming.recipient", "to")
+      .addSelect("incoming.date_received", "date_received")
+      .addSelect("incoming.updated_at", "updated_at")
+      .addSelect("history.id", "latest_status_history_id")
+      .addSelect("history.status_from", "status_from")
+      .addSelect("history.status_to", "status_to")
+      .addSelect("history.remarks", "remarks")
+      .where("incoming.id = :incomingDocumentId", {
+        incomingDocumentId,
+      })
+      .getRawOne();
+  }
 }

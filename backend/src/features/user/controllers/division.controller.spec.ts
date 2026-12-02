@@ -166,7 +166,7 @@ describe("DivisionController", () => {
    * ==================================================================
    */
   describe("guard configuration", () => {
-    it("findByName requires SuperAdmin role", () => {
+    it("findByName requires SuperAdmin or Admin role", () => {
       const handler = DivisionController.prototype.findByName;
 
       expect(getRoles(handler)).toEqual([Role.SuperAdmin, Role.Admin]);
@@ -174,13 +174,16 @@ describe("DivisionController", () => {
 
       const rolesGuard = new RolesGuard(reflector);
 
-      // Admin (role 2) is NOT SuperAdmin → forbidden.
-      expect(() =>
-        rolesGuard.canActivate(createContext(handler, ADMIN_USER_FULL_PERMISSIONS)),
-      ).toThrow(ForbiddenException);
+      // Admin (role 2) is allowed (Admin is in @Roles).
+      expect(rolesGuard.canActivate(createContext(handler, ADMIN_USER_FULL_PERMISSIONS))).toBe(true);
 
       // SuperAdmin passes.
       expect(rolesGuard.canActivate(createContext(handler, SUPER_ADMIN_USER))).toBe(true);
+
+      // ReceiverOfficer → ForbiddenException from RolesGuard.
+      expect(() =>
+        rolesGuard.canActivate(createContext(handler, RECEIVER_USER)),
+      ).toThrow(ForbiddenException);
     });
 
     /*

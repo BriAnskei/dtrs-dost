@@ -3,7 +3,7 @@ import { DataSource } from "typeorm";
 import { DocumentFileService } from "../../../../document-file/service/document-file.service";
 import { ExtractedDocumentQueueService } from "../../../../extracted-document-queue/service/extracted-document-queue.service";
 import { generateDocumentCode } from "../../../../../document/utils/document-code.util";
-import { IncomingDocumentsWriteRepository } from "../../../../repository/incoming-document-repository/incoming-document.write.repository";
+import { IncomingDocumentsWriteRepository } from "../../../repository/incoming-document-repository/incoming-document.write.repository";
 import { AssignmentCounterService } from "../../../services/assignment-counter.service";
 import { CreateIncomingFromQueueCommand } from "../create-incoming-from-queue.command";
 import { CreateIncomingFromQueueHandler } from "../create-incoming-from-queue.handler";

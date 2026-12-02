@@ -1,6 +1,6 @@
 import { type ComponentProps, useCallback, useMemo, useState } from "react";
 import { useNavigate } from "react-router";
-import type SaveIncomingModal from "../../../extraction/admins/components/modal/SaveIncomingModel";
+import type SaveIncomingModal from "../../../extraction/admins/components/modal/SaveIncomingModal";
 import { buildIncomingDraft } from "../../../extraction/helpers/incoming-helpers";
 import type {
   ExtractionOutcome,

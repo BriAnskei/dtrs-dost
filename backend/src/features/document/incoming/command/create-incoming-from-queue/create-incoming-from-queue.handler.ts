@@ -2,6 +2,7 @@ import { Injectable } from "@nestjs/common";
 import { CommandHandler, ICommandHandler } from "@nestjs/cqrs";
 import { DataSource } from "typeorm";
 import { capitalizeWords } from "../../../../../util/capitalizer";
+import { DocumentTrackingTokenRepository } from "../../../document-file/repository/document-tracking-token.repository";
 import { DocumentFileService } from "../../../document-file/service/document-file.service";
 import { ExtractedDocumentQueueService } from "../../../extracted-document-queue/service/extracted-document-queue.service";
 import { generateDocumentCode } from "../../../utils/document-code.util";
@@ -50,10 +51,10 @@ export class CreateIncomingFromQueueHandler
 
       // create assignment counter matrix (global counter only; routing
       // counters are created when a division is routed to the document)
-      await this.counterService.createIncomingDocumentCount(
-        savedDocument.id,
-        manager,
-      );
+      await this.counterService.createIncomingDocumentCount(savedDocument.id, manager);
+
+
+
 
       return {
         id: savedDocument.id,

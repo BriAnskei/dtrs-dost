@@ -33,6 +33,10 @@ import { InvalidateExtractedDocumentQueueUseCase } from "./use-cases/invalidate-
 
     DeleteExtractedDocumentQueueUseCase,
   ],
-  exports: [ExtractedDocumentQueueService, InvalidationResponseRepository],
+  exports: [
+    ExtractedDocumentQueueService,
+    InvalidationResponseRepository,
+    ExtractedDocumentQueueRepository,
+  ],
 })
 export class ExtractedDocumentQueueModule {}

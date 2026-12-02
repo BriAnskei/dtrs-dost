@@ -23,6 +23,7 @@ import IncomingDocumentDetailsPage from "../features/documents/incoming/detials-
 import DivisionIncomingDocumentDetailsPage from "../features/documents/incoming/division-details-page/components/DivisionIncomingDocumentPage";
 import DivisionIncomingDocumentsPage from "../features/documents/incoming/division-list/component/DivisionIncomingDocumentPage";
 import IncomingDocumentsPage from "../features/documents/incoming/list/components/IncomingDocumentsPage";
+import PublicTrackingPage from "../features/documents/incoming/public-tracking/component/PublicTrackingPage";
 import OutgoingDocumentsPage from "../features/documents/outgoing/components/OutgoingDocumentPage";
 import UserManagementPage from "../features/user-management/components/UserManagementPage";
 import AppLayout from "../layout/AppLayout";
@@ -34,7 +35,6 @@ import SystemLogsPage from "../pages/Logs/SystemLogsPage";
 import NotificationPage from "../pages/notification/NotificationPage";
 import NotFound from "../pages/OtherPage/NotFound";
 import Unauthorized from "../pages/OtherPage/Unauthorized";
-import PublicTrackingPage from "../pages/Public/PublicTrackingPage";
 import { DashboardRedirect, UploadRedirect } from "./Redirect";
 
 type RouteType = {
@@ -290,7 +290,7 @@ export const router = createBrowserRouter([
   },
 
   {
-    path: "/document/track",
+    path: "/docuwiment/track/:token",
     element: <PublicTrackingPage />,
   },
 

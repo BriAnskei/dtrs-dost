@@ -138,4 +138,22 @@ export class IncomingDocumentStatusRepository {
       },
     );
   }
+
+  async findFirstStatusHistory(incomingDocumentId: string) {
+    return this.repository.findOne({
+      where: {
+        incoming_document_id: incomingDocumentId,
+      },
+      select: {
+        status_from: true,
+        status_to: true,
+        remarks: true,
+        created_at: true,
+      },
+      order: {
+        created_at: "ASC",
+        id: "ASC",
+      },
+    });
+  }
 }

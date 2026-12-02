@@ -175,17 +175,11 @@ describe("DeleteIncomingDocumentAssignmentHandler", () => {
         status: AssignmentStatus.COMPLETE,
         incoming_document_id: "doc-123",
       });
-      console.log("COMPLETE test - Mock assignment:", JSON.stringify(mockAssignment, null, 2));
-      assignmentWriteRepository.findForUpdate.mockResolvedValueOnce(mockAssignment);
-      routingRepository.findByIncomingDocumentAndDivision.mockResolvedValueOnce({ id: "routing-123" });
+      // Use mockResolvedValue to allow multiple calls (each expect calls execute)
+      assignmentWriteRepository.findForUpdate.mockResolvedValue(mockAssignment);
+      routingRepository.findByIncomingDocumentAndDivision.mockResolvedValue({ id: "routing-123" });
 
       const command = createCommand();
-      console.log("COMPLETE test - Command:", JSON.stringify(command, null, 2));
-
-      // Direct test of findForUpdate
-      const mgr = {} as EntityManager;
-      const result = await assignmentWriteRepository.findForUpdate(command.assignmentId, mgr);
-      console.log("Direct findForUpdate result:", JSON.stringify(result, null, 2));
 
       await expect(handler.execute(command)).rejects.toThrow(ConflictException);
       await expect(handler.execute(command)).rejects.toThrow("Completed assignments cannot be deleted.");

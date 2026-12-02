@@ -44,7 +44,7 @@ export default function SuperAdminUserStats() {
       iconBg: "bg-[#d1fae5]",
     },
     {
-      label: "Deactivated Users",
+      label: "Disabled Users",
       value: 5,
       icon: <DeactivatedUsers className="size-5" />,
       iconBg: "bg-[#fee2e2]",

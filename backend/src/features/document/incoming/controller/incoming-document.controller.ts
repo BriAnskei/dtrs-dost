@@ -20,6 +20,7 @@ import { Idempotent } from "@nestjs/idempotency";
 import { FileInterceptor } from "@nestjs/platform-express";
 import { create } from "content-disposition";
 import { memoryStorage } from "multer";
+import { Public } from "../../../../auth/authentication/decorators/public.decorator";
 import type { AuthenticatedRequest } from "../../../../auth/authentication/types/authenticated-request";
 import { Roles } from "../../../../auth/authorization/decorator/roles.decorator";
 import { Role } from "../../../../auth/authorization/enum/roles.enum";
@@ -47,6 +48,7 @@ import { GetAssignedDivisionNoticeCountsQuery } from "../query/get-assigned-divi
 import { GetIncomingDocumentAssignmentsQuery } from "../query/get-incoming-document-assignments/get-incoming-document-assignments.query";
 import { GetIncomingDocumentAssignmentsByRoutingIdQuery } from "../query/get-incoming-document-assignments-by-routing-id/get-incoming-document-assignments-by-routing-id.query";
 import { GetIncomingDocumentDetailsQuery } from "../query/get-incoming-document-detials/get-incoming-document-details.query";
+import { GetIncomingDocumentTrackingQuery } from "../query/get-incoming-document-tracking/get-incoming-document-tracking.query";
 import { GetIncomingDocumentFileStreamQuery } from "../query/get-incoming-file-stream/get-incoming-document-file-stream.query";
 import { GetReceiverQueueDetailsQuery } from "../query/get-receiver-queue-details/get-receiver-queue-details.query";
 import { SearchRoutedDivisionQuery } from "../query/search-routed-division/search-routed-division.query";
@@ -238,6 +240,13 @@ export class IncomingDocumentController {
     @Query() query: FindIncomingDocumentStatusHistoriesQueryDto,
   ) {
     return this.queryBus.execute(new FindIncomingDocumentStatusHistoriesQuery(id, query));
+  }
+
+  // Client tracking for incoming document
+  @Public()
+  @Get(":token/tracking")
+  async getTracking(@Param("token") token: string) {
+    return this.queryBus.execute(new GetIncomingDocumentTrackingQuery(token));
   }
 
   @Delete(":incomingDocumentId/assignments/:assignmentId")

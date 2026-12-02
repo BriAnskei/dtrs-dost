@@ -3,12 +3,20 @@ import { DataSource } from "typeorm";
 import { buildDocumentKey } from "../../../../storage/s3/buildDocumentKey";
 import { S3Service } from "../../../../storage/s3/s3.service";
 import { DocumentFileService } from "../../document-file/service/document-file.service";
+import { DocumentTrackingTokenService } from "../../document-file/service/document-tracking-token.service";
 import { ExtractionService } from "../../extraction/extraction.service";
 import { resolveExtraction } from "../domain/resolve-extraction";
 import { CreateExtractedDocumentDto } from "../dto/create-extracted-document-dto";
 import { ExtractedDocumentQueueStatus } from "../entities/extracted-document-queue.entity";
+import { Decision } from "../extration-queue.constant";
 import { ExtractedDocumentQueueService } from "../service/extracted-document-queue.service";
-import { ExtractedChunk, ReceiveDocumentResponse } from "../types/extracted-types";
+import { ExtractedChunk, ExtractedDocumentField } from "../types/extracted-types";
+
+export type QueueCreationResponse = {
+  decision: Decision;
+  fields: ExtractedDocumentField[];
+  trackingToken: string;
+};
 
 @Injectable()
 export class CreateExtractedDocumentQueueUseCase {
@@ -19,6 +27,7 @@ export class CreateExtractedDocumentQueueUseCase {
     private readonly extractionService: ExtractionService,
     private readonly documentFileService: DocumentFileService,
     private readonly extractedDocumentQueueService: ExtractedDocumentQueueService,
+    private readonly documentTrackingTokenService: DocumentTrackingTokenService,
     private readonly s3Service: S3Service,
   ) {}
 
@@ -34,7 +43,7 @@ export class CreateExtractedDocumentQueueUseCase {
     file: Express.Multer.File,
     dto: CreateExtractedDocumentDto,
     user_id: string,
-  ): Promise<ReceiveDocumentResponse> {
+  ): Promise<QueueCreationResponse> {
     /*
      * Dedupe chunks once up front (keep first occurrence per chunkId) so the
      * same array reaches the LLM, the resolution logic, and the stored entity.
@@ -79,7 +88,12 @@ export class CreateExtractedDocumentQueueUseCase {
           manager,
         );
 
-        return resolved;
+        const trackingToken = await this.documentTrackingTokenService.create(
+          documentFile.id,
+          manager,
+        );
+
+        return { ...resolved, trackingToken };
       });
     } catch (error) {
       await this.cleanupUploadedFile(objectKey, error);

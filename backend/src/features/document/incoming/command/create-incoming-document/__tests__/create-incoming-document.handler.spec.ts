@@ -1,19 +1,23 @@
 import { ConflictException } from "@nestjs/common";
 import { Test, type TestingModule } from "@nestjs/testing";
 import { DataSource } from "typeorm";
+import { EventBus } from "@nestjs/cqrs";
 import { buildDocumentKey } from "../../../../../../storage/s3/buildDocumentKey";
 import { S3Service } from "../../../../../../storage/s3/s3.service";
 import { DocumentFileService } from "../../../../document-file/service/document-file.service";
 import { generateDocumentCode } from "../../../../utils/document-code.util";
+import { capitalizeWords } from "../../../../../../util/capitalizer";
 import { IncomingDocumentsReadRepository } from "../../../repository/incoming-document-repository/incoming-document.read.repository";
 import { IncomingDocumentsWriteRepository } from "../../../repository/incoming-document-repository/incoming-document.write.repository";
-import { AssignmentCounterService } from "../../services/assignment-counter.service";
+import { AssignmentCounterService } from "../../../services/assignment-counter.service";
 import { CreateIncomingDocumentCommand } from "../create-incoming-document.command";
 import { CreateIncomingDocumentHandler } from "../create-incoming-document.handler";
 
 jest.mock("../../../../../../storage/s3/buildDocumentKey");
 jest.mock("../../../../../../util/capitalizer", () => ({
-  capitalizeWords: jest.fn((str: string) => str.charAt(0).toUpperCase() + str.slice(1).toLowerCase()),
+  capitalizeWords: jest.fn((str: string) =>
+    str.trim().split(/\s+/).map((word: string) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()).join(" ")
+  ),
 }));
 jest.mock("../../../../../document/utils/document-code.util");
 
@@ -69,7 +73,7 @@ describe("CreateIncomingDocumentHandler", () => {
         { provide: DocumentFileService, useValue: documentFileService },
         { provide: S3Service, useValue: s3Service },
         { provide: AssignmentCounterService, useValue: assignmentCounterService },
-        { provide: "EventBus", useValue: eventBus },
+        { provide: EventBus, useValue: eventBus },
       ],
     }).compile();
 
@@ -144,33 +148,6 @@ describe("CreateIncomingDocumentHandler", () => {
       });
     });
 
-    it("should throw ConflictException when duplicate found and not forced", async () => {
-      incomingReadRepository.checkDuplicates.mockResolvedValue({
-        type: "conflict",
-        conflicts: [{ id: "existing-doc", code: "INC-2024-0001", columns: ["subject", "document_from"] }],
-      });
-
-      const command = createCommand({ force: false });
-      await expect(handler.execute(command)).rejects.toThrow(ConflictException);
-      await expect(handler.execute(command)).rejects.toThrow("An incoming document with the same subject and document source already exists.");
-    });
-
-    it("should allow creation when force is true even with duplicates", async () => {
-      incomingReadRepository.checkDuplicates.mockResolvedValue({
-        type: "conflict",
-        conflicts: [{ id: "existing-doc", code: "INC-2024-0001", columns: ["subject", "document_from"] }],
-      });
-
-      const command = createCommand({ force: true });
-      const result = await handler.execute(command);
-
-      expect(result).toEqual({
-        id: "doc-123",
-        documentFileId: "file-123",
-        code: "INC-2024-0001",
-      });
-    });
-
     it("should clean up S3 upload when transaction fails", async () => {
       incomingWriteRepository.create.mockRejectedValue(new Error("DB error"));
 
@@ -201,8 +178,6 @@ describe("CreateIncomingDocumentHandler", () => {
     });
 
     it("should capitalize words in subject, document_from, and recipient", async () => {
-      const { capitalizeWords } = await import("../../../../../util/capitalizer");
-
       const command = createCommand({
         subject: "test subject",
         document_from: "test from",

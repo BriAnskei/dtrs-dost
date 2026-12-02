@@ -1,5 +1,6 @@
-import { AlertTriangle, Check, Loader2 } from "lucide-react";
-import { useEffect, useId, useRef, useState } from "react";
+import { AlertTriangle, Check, Download, Loader2 } from "lucide-react";
+import { QRCodeSVG } from "qrcode.react";
+import { type RefObject, useEffect, useId, useRef, useState } from "react";
 import Modal from "../../../../../../components/Modal";
 import type { IncomingDocumentConflict } from "../../../../../../lib/is-incoming-document-conflict-error";
 import { formatDate } from "../../../../../../utils/dateFormatter";
@@ -21,6 +22,8 @@ interface Props {
   isSaving: boolean;
   /** null = confirmation view; set = the document was created (success view). */
   savedCode: string | null;
+  /** Client tracking link (QR + copy + download). Only set in the success view. */
+  trackingUrl?: string | null;
   /** 409: same subject AND sender as existing records. Nothing was saved. */
   conflicts?: IncomingDocumentConflict[] | null;
   /** Any other save failure (network, validation, idempotency...). */
@@ -78,7 +81,7 @@ function CopyButton({ text }: { text: string }) {
       window.clearTimeout(timer.current);
       timer.current = window.setTimeout(() => setCopied(false), 2000);
     } catch {
-      /* Clipboard unavailable (e.g. insecure context): the code is still selectable. */
+      /* Clipboard unavailable (e.g. insecure context): the text is still selectable. */
     }
   };
 
@@ -89,11 +92,90 @@ function CopyButton({ text }: { text: string }) {
   );
 }
 
+/** Renders the QR's <svg> to a high-res PNG (white background + quiet zone) and downloads it. */
+function QrDownloadButton({
+  containerRef,
+  filename,
+}: {
+  containerRef: RefObject<HTMLDivElement | null>;
+  filename: string;
+}) {
+  const [busy, setBusy] = useState(false);
+
+  const download = () => {
+    const source = containerRef.current?.querySelector("svg");
+    if (!source || busy) return;
+
+    setBusy(true);
+
+    const QR_SIZE = 1024;
+    const PADDING = 64; // quiet zone so scanners still read the saved image
+
+    // Clone and resize so the browser rasterizes the vector at full size.
+    const svg = source.cloneNode(true) as SVGSVGElement;
+    svg.setAttribute("width", String(QR_SIZE));
+    svg.setAttribute("height", String(QR_SIZE));
+
+    const svgUrl = URL.createObjectURL(
+      new Blob([new XMLSerializer().serializeToString(svg)], {
+        type: "image/svg+xml;charset=utf-8",
+      }),
+    );
+
+    const done = () => {
+      URL.revokeObjectURL(svgUrl);
+      setBusy(false);
+    };
+
+    const img = new Image();
+    img.onload = () => {
+      const canvas = document.createElement("canvas");
+      canvas.width = canvas.height = QR_SIZE + PADDING * 2;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) {
+        done();
+        return;
+      }
+
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.imageSmoothingEnabled = false; // keep QR modules crisp
+      ctx.drawImage(img, PADDING, PADDING, QR_SIZE, QR_SIZE);
+
+      canvas.toBlob((blob) => {
+        if (blob) {
+          const a = document.createElement("a");
+          a.href = URL.createObjectURL(blob);
+          a.download = filename;
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+        }
+        done();
+      }, "image/png");
+    };
+    img.onerror = done;
+    img.src = svgUrl;
+  };
+
+  return (
+    <button
+      type="button"
+      className={`${secondaryBtn} inline-flex items-center justify-center gap-2`}
+      onClick={download}
+      disabled={busy}
+    >
+      <Download className="h-4 w-4" aria-hidden="true" />
+      {busy ? "Preparing..." : "Download QR"}
+    </button>
+  );
+}
+
 export default function SaveIncomingModal({
   draft,
   editedCount,
   isSaving,
   savedCode,
+  trackingUrl = null,
   conflicts = null,
   errorMessage = null,
   onCancel,
@@ -105,8 +187,10 @@ export default function SaveIncomingModal({
 }: Props) {
   const titleId = useId();
   const descId = useId();
+  const qrRef = useRef<HTMLDivElement>(null);
 
   const saved = savedCode !== null;
+  const qrFilename = `tracking-${(savedCode ?? "document").replace(/[^\w-]+/g, "_")}.png`;
   const hasConflict = !saved && conflicts !== null && conflicts.length > 0;
   const activeMatches = hasConflict ? conflicts : [];
   const conflictCount = conflicts?.length ?? 0;
@@ -196,6 +280,48 @@ export default function SaveIncomingModal({
                 </div>
                 <CopyButton text={savedCode ?? ""} />
               </div>
+
+              {trackingUrl && (
+                <div className="flex flex-col items-center gap-3 rounded-xl border border-gray-200 p-4 dark:border-white/8">
+                  <div className="text-center">
+                    <p className="text-theme-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">
+                      Client tracking link
+                    </p>
+                    <p className="mt-0.5 text-theme-xs text-gray-500 dark:text-gray-400">
+                      Give this QR code or link to the client so they can follow the
+                      status of their document. It can&apos;t be shown again after you
+                      close this window, so download or copy it now.
+                    </p>
+                  </div>
+
+                  {/* Always white: QR codes need a light background to scan in dark mode. */}
+                  <div
+                    ref={qrRef}
+                    className="rounded-xl border border-gray-200 bg-white p-3"
+                  >
+                    <QRCodeSVG
+                      value={trackingUrl}
+                      size={160}
+                      level="M"
+                      role="img"
+                      aria-label="QR code for the client document tracking link"
+                    />
+                  </div>
+
+                  <QrDownloadButton containerRef={qrRef} filename={qrFilename} />
+
+                  <div className="flex w-full items-center gap-2">
+                    <input
+                      readOnly
+                      value={trackingUrl}
+                      aria-label="Client tracking link"
+                      onFocus={(e) => e.currentTarget.select()}
+                      className="min-w-0 flex-1 truncate rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-theme-xs text-gray-500 dark:border-white/8 dark:bg-white/3 dark:text-gray-400"
+                    />
+                    <CopyButton text={trackingUrl} />
+                  </div>
+                </div>
+              )}
 
               <dl className="space-y-3 rounded-xl border border-gray-200 p-3 dark:border-white/8">
                 <SummaryRow label="From" value={draft.documentFrom} />

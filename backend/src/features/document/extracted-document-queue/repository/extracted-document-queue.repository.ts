@@ -294,6 +294,25 @@ export class ExtractedDocumentQueueRepository {
     });
   }
 
+  async findQueueByDocumentFileId(
+    documentFileId: string,
+  ): Promise<{
+    id: string;
+    status: ExtractedDocumentQueueStatus;
+    created_at: Date;
+  } | null> {
+    return this.repository.findOne({
+      where: {
+        document_file_id: documentFileId,
+      },
+      select: {
+        id: true,
+        status: true,
+        created_at: true,
+      },
+    });
+  }
+
   async updateStatus(
     id: string,
     status: ExtractedDocumentQueueEntity["status"],

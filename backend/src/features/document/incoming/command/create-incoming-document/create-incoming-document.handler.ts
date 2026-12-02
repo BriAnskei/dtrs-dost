@@ -5,6 +5,7 @@ import { buildDocumentKey } from "../../../../../storage/s3/buildDocumentKey";
 import { S3Service } from "../../../../../storage/s3/s3.service";
 import { capitalizeWords } from "../../../../../util/capitalizer";
 import { DocumentFileService } from "../../../document-file/service/document-file.service";
+import { DocumentTrackingTokenService } from "../../../document-file/service/document-tracking-token.service";
 import { generateDocumentCode } from "../../../utils/document-code.util";
 import { IncomingDocumentsReadRepository } from "../../repository/incoming-document-repository/incoming-document.read.repository";
 import { IncomingDocumentsWriteRepository } from "../../repository/incoming-document-repository/incoming-document.write.repository";
@@ -25,6 +26,7 @@ export class CreateIncomingDocumentHandler
     private readonly documentFileService: DocumentFileService,
     private readonly s3Service: S3Service,
     private readonly assignmentCounterService: AssignmentCounterService,
+    private readonly trackingService: DocumentTrackingTokenService,
     private readonly eventBus: EventBus,
   ) {}
 
@@ -93,10 +95,13 @@ export class CreateIncomingDocumentHandler
           manager,
         );
 
+        const trackingToken = await this.trackingService.create(documentFile.id, manager);
+
         return {
           id: savedDocument.id,
           documentFileId: documentFile.id,
           code,
+          trackingToken,
         };
       });
 

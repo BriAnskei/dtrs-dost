@@ -8,10 +8,18 @@ import {
 } from "../../../../../lib/is-incoming-document-conflict-error";
 import { buildIncomingDraft } from "../../helpers/incoming-helpers";
 import type { ExtractionOutcome, FieldKey } from "../../types/extraction-types";
-import type SaveIncomingModal from "../components/modal/SaveIncomingModel";
+import type SaveIncomingModal from "../components/modal/SaveIncomingModal";
 import { useCreateIncomingDocument } from "./api/use-create-incoming-document";
 
 const INCOMING_LIST_PATH = "/incoming";
+// Public client tracking page. Must match the route: /docuwiment/track/:token
+const TRACKING_PATH = "/docuwiment/track";
+
+/** Public link the client opens (or scans) to follow their document. */
+function buildTrackingUrl(token: string) {
+  const base: string = import.meta.env.VITE_PUBLIC_APP_URL ?? window.location.origin;
+  return `${base.replace(/\/$/, "")}${TRACKING_PATH}/${encodeURIComponent(token)}`;
+}
 
 interface Options {
   /** Only true when the wizard is on the "incoming" direction. */
@@ -26,7 +34,7 @@ interface Options {
 /**
  * Everything the incoming "Save File" flow needs: final values, blockers,
  * the modal's open state, the create call (with 409 conflict handling), and
- * the post-save success state (document code + navigation).
+ * the post-save success state (document code, client tracking link, navigation).
  */
 export function useIncomingSave({ enabled, file, outcome, edits, onSaved }: Options) {
   const navigate = useNavigate();
@@ -34,6 +42,9 @@ export function useIncomingSave({ enabled, file, outcome, edits, onSaved }: Opti
   const [isOpen, setIsOpen] = useState(false);
   // Set once the server has created the document. Switches the modal to its success view.
   const [savedCode, setSavedCode] = useState<string | null>(null);
+  // Raw tracking token from the create response. The server keeps only its hash,
+  // so this is the one chance to show it. Cleared together with savedCode.
+  const [trackingToken, setTrackingToken] = useState<string | null>(null);
   // 409: an existing record has the same subject AND document_from. Nothing was saved;
   // the user decides to go back or force the save.
   const [conflicts, setConflicts] = useState<IncomingDocumentConflict[] | null>(null);
@@ -47,6 +58,11 @@ export function useIncomingSave({ enabled, file, outcome, edits, onSaved }: Opti
 
   /** Reasons Save is blocked (empty = ready). */
   const issues = draft?.issues ?? [];
+
+  const trackingUrl = useMemo(
+    () => (trackingToken ? buildTrackingUrl(trackingToken) : null),
+    [trackingToken],
+  );
 
   const clearFeedback = useCallback(() => {
     setConflicts(null);
@@ -89,6 +105,7 @@ export function useIncomingSave({ enabled, file, outcome, edits, onSaved }: Opti
           onSuccess: (result) => {
             setConflicts(null);
             setSavedCode(result.code);
+            setTrackingToken(result.trackingToken);
           },
           onError: (error) => {
             // Duplicate 409: show the conflict view. Only when we actually got
@@ -121,6 +138,7 @@ export function useIncomingSave({ enabled, file, outcome, edits, onSaved }: Opti
   const saveAnother = useCallback(() => {
     setIsOpen(false);
     setSavedCode(null);
+    setTrackingToken(null);
     clearFeedback();
     onSaved();
   }, [onSaved, clearFeedback]);
@@ -129,6 +147,7 @@ export function useIncomingSave({ enabled, file, outcome, edits, onSaved }: Opti
   const goToIncoming = useCallback(() => {
     setIsOpen(false);
     setSavedCode(null);
+    setTrackingToken(null);
     clearFeedback();
     onSaved();
     navigate(INCOMING_LIST_PATH);
@@ -142,6 +161,7 @@ export function useIncomingSave({ enabled, file, outcome, edits, onSaved }: Opti
           editedCount: Object.keys(edits).length,
           isSaving: createIncoming.isPending,
           savedCode,
+          trackingUrl,
           conflicts,
           errorMessage,
           onCancel: cancel,

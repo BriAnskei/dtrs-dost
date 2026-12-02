@@ -1,5 +1,5 @@
 import { formatDisplayName } from "../../../../../utils/formant-display-name";
-import SaveIncomingModal from "../../../extraction/admins/components/modal/SaveIncomingModel";
+import SaveIncomingModal from "../../../extraction/admins/components/modal/SaveIncomingModal";
 import ReviewSplitView from "../../../extraction/admins/components/ReviewSplitView";
 import { useExtractedQueueReview } from "../hooks/use-extracted-queue-review";
 import { useQueueIncomingSaveModal } from "../hooks/use-queue-incoming-save-modal";

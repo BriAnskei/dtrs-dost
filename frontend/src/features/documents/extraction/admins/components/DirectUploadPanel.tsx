@@ -7,7 +7,7 @@ import { useIncomingSave } from "../hooks/use-incoming-save";
 import { useOutgoingSave } from "../hooks/use-outgoing-save";
 import DocumentTypeSelector from "./DocumentTypeSelelector";
 import ExtractionConsole from "./ExtractionConsole";
-import SaveIncomingModal from "./modal/SaveIncomingModel";
+import SaveIncomingModal from "./modal/SaveIncomingModal";
 import SaveOutgoingModal from "./modal/SaveOutgoingModal";
 import PdfDropzone from "./PDFDropzone";
 import ReviewSplitView from "./ReviewSplitView";
