@@ -159,6 +159,7 @@ const DOC_A: IncomingDocumentRow = {
   summary: "Please review and approve the Q1 budget.",
   uploaderName: "John Doe",
   fileName: "budget.pdf",
+  documentFileId: "file-1",
 };
 
 const DOC_B: IncomingDocumentRow = {
@@ -173,6 +174,7 @@ const DOC_B: IncomingDocumentRow = {
   summary: "Updated timeline for Phase 2.",
   uploaderName: "Jane Smith",
   fileName: "timeline.xlsx",
+  documentFileId: "file-2",
 };
 
 const DOC_C: IncomingDocumentRow = {
@@ -187,6 +189,7 @@ const DOC_C: IncomingDocumentRow = {
   summary: "Quarterly compliance report submitted.",
   uploaderName: "Bob Wilson",
   fileName: "compliance.docx",
+  documentFileId: "file-3",
 };
 
 // ─── Hook display-state overrides ─────────────────────────────────────────────

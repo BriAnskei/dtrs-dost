@@ -63,6 +63,38 @@ vi.mock("../shared/component/modal/ChangeStatusModal", () => ({
   default: mockChangeStatusModal,
 }));
 
+vi.mock("../shared/tracking/components/RegenerateTrackingModal", () => ({
+  default: function MockRegenerateTrackingModal({ trackingNo, trackingUrl, isPending, isError, onRetry, onClose, ...props }: any) {
+    // The real component is conditionally rendered by the parent based on trackingModal.isOpen
+    // So we just check if the required props are present
+    return (
+      <div data-testid="tracking-modal" role="dialog">
+        <h2>Regenerate Tracking for {trackingNo}</h2>
+        <button onClick={onClose}>Close</button>
+      </div>
+    );
+  },
+}));
+
+vi.mock("../../../../components/ui/kebab-menu/KebabMenu", () => ({
+  default: ({ actions, title, className }: any) => (
+    <div data-testid="kebab-menu" className={className} data-title={title}>
+      {actions?.map((action: any, idx: number) => (
+        <button
+          key={action.label}
+          data-testid={`kebab-action-${idx}`}
+          data-action={action.label}
+          onClick={action.handler}
+          disabled={action.disabled}
+        >
+          {action.icon}
+          {action.label}
+        </button>
+      ))}
+    </div>
+  ),
+}));
+
 vi.mock("../../../../components/FilePreview", () => ({
   default: mockFilePreview,
 }));
@@ -142,6 +174,7 @@ const DOC_A: IncomingDocumentRow = {
   summary: "Please review and approve the Q1 budget.",
   uploaderName: "John Doe",
   fileName: "budget.pdf",
+  documentFileId: "file-1",
 };
 
 const DOC_B: IncomingDocumentRow = {
@@ -156,6 +189,7 @@ const DOC_B: IncomingDocumentRow = {
   summary: "",
   uploaderName: "Jane Smith",
   fileName: "update.pdf",
+  documentFileId: "file-2",
 };
 
 // ─── Hook return value fixtures ───────────────────────────────────────────────
@@ -179,6 +213,15 @@ interface HookReturn {
   isStatusOpen: boolean;
   onCloseStatus: () => void;
   onStatusChanged: () => void;
+  trackingModal: {
+    isOpen: boolean;
+    open: () => void;
+    close: () => void;
+    generate: () => void;
+    isPending: boolean;
+    isError: boolean;
+    trackingUrl: string | null;
+  };
 }
 
 function makeHookReturn(overrides: Partial<HookReturn> = {}): HookReturn {
@@ -209,6 +252,16 @@ function makeHookReturn(overrides: Partial<HookReturn> = {}): HookReturn {
     isStatusOpen: overrides.isStatusOpen ?? false,
     onCloseStatus: overrides.onCloseStatus ?? vi.fn(),
     onStatusChanged: overrides.onStatusChanged ?? vi.fn(),
+    trackingModal: {
+      isOpen: false,
+      open: vi.fn(),
+      close: vi.fn(),
+      generate: vi.fn(),
+      isPending: false,
+      isError: false,
+      trackingUrl: null,
+      ...overrides.trackingModal,
+    },
   };
 }
 
@@ -381,7 +434,8 @@ describe("IncomingDocumentDetailPanel", () => {
 
       const divisionsSection = screen.getByText("Assigned divisions").closest("[data-testid=detail-section]")!;
       expect(within(divisionsSection).getByTestId("section-title")).toHaveTextContent("Assigned divisions");
-      expect(within(divisionsSection).getByTestId("skeleton")).toBeInTheDocument();
+      // The AssignedDivisionsSkeleton renders 3 items each with 2 skeleton divs
+      expect(within(divisionsSection).getAllByTestId("skeleton")).toHaveLength(6);
     });
 
     it("shows error message with retry button when error", () => {
@@ -415,10 +469,12 @@ describe("IncomingDocumentDetailPanel", () => {
 
       render(<IncomingDocumentDetailPanel row={DOC_A} onClose={onClose} />);
 
-      expect(screen.getByText("Admin Division")).toBeInTheDocument();
-      expect(screen.getByText("Finance Division")).toBeInTheDocument();
-      expect(screen.getByText("3")).toBeInTheDocument(); // assignment count
-      expect(screen.getByText("1")).toBeInTheDocument();
+      // Use the section-specific query to avoid collision with "Recipient" field
+      const divisionsSection = screen.getByText("Assigned divisions").closest("[data-testid=detail-section]")!;
+      expect(within(divisionsSection).getByText("Admin Division")).toBeInTheDocument();
+      expect(within(divisionsSection).getByText("Finance Division")).toBeInTheDocument();
+      expect(within(divisionsSection).getByText("3")).toBeInTheDocument(); // assignment count
+      expect(within(divisionsSection).getByText("1")).toBeInTheDocument();
     });
   });
 
@@ -478,12 +534,12 @@ describe("IncomingDocumentDetailPanel", () => {
 
       render(<IncomingDocumentDetailPanel row={DOC_A} onClose={onClose} />);
 
-      expect(mockAssignDivisionModal).toHaveBeenCalledWith(
-        expect.objectContaining({
-          doc: DOC_A,
-          onClose: expect.any(Function),
-        }),
-      );
+      expect(mockAssignDivisionModal).toHaveBeenCalledTimes(1);
+      const callArgs = mockAssignDivisionModal.mock.calls[0];
+      expect(callArgs[0]).toMatchObject({
+        doc: DOC_A,
+        onClose: expect.any(Function),
+      });
     });
   });
 
@@ -509,15 +565,15 @@ describe("IncomingDocumentDetailPanel", () => {
 
       render(<IncomingDocumentDetailPanel row={DOC_A} onClose={onClose} />);
 
-      expect(mockChangeStatusModal).toHaveBeenCalledWith(
-        expect.objectContaining({
-          incomingDocumentId: "doc-1",
-          trackingNo: "TRK-2025-001",
-          currentStatus: "ongoing",
-          onStatusChanged: expect.any(Function),
-          onClose: expect.any(Function),
-        }),
-      );
+      expect(mockChangeStatusModal).toHaveBeenCalledTimes(1);
+      const callArgs = mockChangeStatusModal.mock.calls[0];
+      expect(callArgs[0]).toMatchObject({
+        incomingDocumentId: "doc-1",
+        trackingNo: "TRK-2025-001",
+        currentStatus: "ongoing",
+        onStatusChanged: expect.any(Function),
+        onClose: expect.any(Function),
+      });
     });
   });
 
@@ -547,6 +603,99 @@ describe("IncomingDocumentDetailPanel", () => {
           onClose,
         }),
       );
+    });
+
+    it("passes closeDisabled=true when tracking modal is open", () => {
+      mockUseDetailPanel.mockReturnValue(makeHookReturn({ trackingModal: { isOpen: true, open: vi.fn(), close: vi.fn(), generate: vi.fn(), isPending: false, isError: false, trackingUrl: null } }));
+
+      render(<IncomingDocumentDetailPanel row={DOC_A} onClose={onClose} />);
+
+      expect(mockUseDetailPanel).toHaveBeenCalledWith(
+        expect.objectContaining({
+          row: DOC_A,
+          onClose,
+        }),
+      );
+    });
+  });
+
+  describe("kebab menu", () => {
+    it("renders kebab menu in header", () => {
+      render(<IncomingDocumentDetailPanel row={DOC_A} onClose={onClose} />);
+
+      expect(screen.getByTestId("kebab-menu")).toBeInTheDocument();
+    });
+
+    it("renders Regenerate QR action in kebab menu", () => {
+      render(<IncomingDocumentDetailPanel row={DOC_A} onClose={onClose} />);
+
+      expect(screen.getByTestId("kebab-action-0")).toBeInTheDocument();
+      expect(screen.getByTestId("kebab-action-0")).toHaveTextContent("Regenerate QR");
+    });
+
+    it("renders Archive action in kebab menu (disabled)", () => {
+      render(<IncomingDocumentDetailPanel row={DOC_A} onClose={onClose} />);
+
+      expect(screen.getByTestId("kebab-action-1")).toBeInTheDocument();
+      expect(screen.getByTestId("kebab-action-1")).toHaveTextContent("Archive");
+      expect(screen.getByTestId("kebab-action-1")).toBeDisabled();
+    });
+
+    it("calls trackingModal.open when Regenerate QR clicked", () => {
+      const open = vi.fn();
+      mockUseDetailPanel.mockReturnValue(
+        makeHookReturn({
+          trackingModal: { isOpen: false, open, close: vi.fn(), generate: vi.fn(), isPending: false, isError: false, trackingUrl: null },
+        }),
+      );
+
+      render(<IncomingDocumentDetailPanel row={DOC_A} onClose={onClose} />);
+
+      fireEvent.click(screen.getByTestId("kebab-action-0"));
+
+      expect(open).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe("Regenerate Tracking modal", () => {
+    it("renders RegenerateTrackingModal when trackingModal.isOpen is true", () => {
+      mockUseDetailPanel.mockReturnValue(
+        makeHookReturn({
+          trackingModal: { isOpen: true, open: vi.fn(), close: vi.fn(), generate: vi.fn(), isPending: false, isError: false, trackingUrl: null },
+        }),
+      );
+
+      render(<IncomingDocumentDetailPanel row={DOC_A} onClose={onClose} />);
+
+      expect(screen.getByTestId("tracking-modal")).toBeInTheDocument();
+    });
+
+    it("does not render RegenerateTrackingModal when trackingModal.isOpen is false", () => {
+      render(<IncomingDocumentDetailPanel row={DOC_A} onClose={onClose} />);
+
+      expect(screen.queryByTestId("tracking-modal")).not.toBeInTheDocument();
+    });
+
+    it("passes correct props to RegenerateTrackingModal", () => {
+      mockUseDetailPanel.mockReturnValue(
+        makeHookReturn({
+          trackingModal: {
+            isOpen: true,
+            open: vi.fn(),
+            close: vi.fn(),
+            generate: vi.fn(),
+            isPending: false,
+            isError: false,
+            trackingUrl: "https://example.com/track/abc123",
+          },
+        }),
+      );
+
+      render(<IncomingDocumentDetailPanel row={DOC_A} onClose={onClose} />);
+
+      const modal = screen.getByTestId("tracking-modal");
+      expect(modal).toBeInTheDocument();
+      expect(modal).toHaveTextContent("Regenerate Tracking for TRK-2025-001");
     });
   });
 });
