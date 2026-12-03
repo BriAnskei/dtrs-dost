@@ -17,5 +17,6 @@ export function mapIncomingDocumentsResponse(
     summary: item.summary,
     uploaderName: item.uploader_name ?? "—",
     fileName: item.file_name,
+    documentFileId: item.document_file_id,
   }));
 }

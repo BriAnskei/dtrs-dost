@@ -37,10 +37,6 @@ export class CreateIncomingDocumentHandler
     let uploadCompleted = false;
 
     try {
-      await this.s3Service.upload(objectKey, file.buffer, file.mimetype);
-
-      uploadCompleted = true;
-
       const result = await this.dataSource.transaction(async (manager) => {
         await this.incomingWriteRepository.acquireLock(
           manager,
@@ -64,6 +60,10 @@ export class CreateIncomingDocumentHandler
               "An incoming document with the same subject and document source already exists.",
             conflicts: duplicateResult.conflicts,
           });
+
+        await this.s3Service.upload(objectKey, file.buffer, file.mimetype);
+
+        uploadCompleted = true;
 
         const documentFile = await this.documentFileService.create(
           {

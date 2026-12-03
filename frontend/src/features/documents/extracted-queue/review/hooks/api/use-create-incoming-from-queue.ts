@@ -1,7 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
-import { getApiErrorMessage } from "../../../../../../lib/api-error";
 import { ExtractedQueueService } from "../../../service/extracted-queue.service";
 import type { CreateIncomingFromQueueVariables } from "../../../types/create-incoming-from-queue.types";
 
@@ -23,10 +22,6 @@ export function useCreateIncomingFromQueue() {
           queryKey: ["extracted-document-queues"],
         }),
       ]);
-    },
-
-    onError: (error) => {
-      toast.error(getApiErrorMessage(error, "Failed to create incoming document."));
     },
   });
 }

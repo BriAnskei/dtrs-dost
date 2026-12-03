@@ -12,4 +12,5 @@ export interface IncomingDocumentRow {
   summary: string;
   uploaderName: string;
   fileName: string;
+  documentFileId: string;
 }

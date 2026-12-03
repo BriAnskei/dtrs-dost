@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router";
 import { useAssignedDivisionNoticeCounts } from "../../shared/hooks/api/use-assigned-division-notice-count";
 import { useIncomingDocumentFile } from "../../shared/hooks/api/use-incoming-document-file";
+import { useRegenerateTrackingModal } from "../../shared/tracking/hooks/use-regenerate-tracking-modal";
 import type { IncomingDocumentStatus } from "../../types/incoming-document.type";
 import type { IncomingDocumentRow } from "../../types/incoming-document-row.type";
 
@@ -49,6 +50,9 @@ export function useIncomingDocumentDetailPanel({ row, onClose }: Options) {
   const [isStatusOpen, setIsStatusOpen] = useState(false);
   const onChangeStatus = () => setIsStatusOpen(true);
   const onCloseStatus = () => setIsStatusOpen(false);
+
+  // Regenerate tracking QR/link modal.
+  const trackingModal = useRegenerateTrackingModal(doc?.documentFileId);
 
   // Show the new status immediately after a successful change, without
   // waiting for the parent to hand down a fresh row.
@@ -102,5 +106,8 @@ export function useIncomingDocumentDetailPanel({ row, onClose }: Options) {
     isStatusOpen,
     onCloseStatus,
     onStatusChanged,
+
+    // Regenerate tracking
+    trackingModal,
   };
 }

@@ -5,7 +5,6 @@ import StatusBadge, {
   INCOMING_STATUS_BADGE,
 } from "../../../../../../components/ui/badge/StatusBadge";
 import type { IncomingDocumentStatus } from "../../../types/incoming-document.type";
-import { secondaryButton } from "../../detial-panel-form-style-constant";
 import { STATUS_LABEL, useChangeStatusModal } from "../../hooks/use-change-status-modal";
 
 interface ChangeStatusModalProps {
@@ -25,9 +24,6 @@ const STATUS_HINT: Record<IncomingDocumentStatus, string> = {
 
 const fieldFocus =
   "focus:outline-none focus-visible:ring-2 focus-visible:ring-secondary/40";
-
-const submitBase =
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg px-4 py-2.5 text-theme-sm font-medium text-white transition focus:outline-none focus-visible:ring-2 focus-visible:ring-secondary/40 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 dark:ring-offset-gray-900";
 
 export default function ChangeStatusModal({
   incomingDocumentId,
@@ -90,17 +86,16 @@ export default function ChangeStatusModal({
 
   return (
     <Modal
-      size="md"
       onClose={onClose}
       onSubmit={submit}
       closeDisabled={isSubmitting}
       header={
         <>
           <div className="min-w-0">
-            <h2 className="text-lg font-semibold text-gray-800 dark:text-white/90">
+            <h2 className="text-theme-sm font-semibold text-gray-800 dark:text-white/90">
               Change status
             </h2>
-            <p className="mt-0.5 truncate text-theme-xs text-gray-500 dark:text-gray-400">
+            <p className="text-theme-xs text-gray-400 dark:text-gray-500 mt-0.5 truncate">
               <span className="font-medium text-primary dark:text-secondary">
                 {trackingNo}
               </span>
@@ -110,15 +105,15 @@ export default function ChangeStatusModal({
             type="button"
             onClick={onClose}
             disabled={isSubmitting}
-            aria-label="Close"
-            className={`ml-4 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-gray-500 transition hover:text-gray-700 disabled:cursor-not-allowed disabled:opacity-50 dark:text-gray-400 dark:hover:text-gray-200 ${fieldFocus}`}
+            aria-label="Close modal"
+            className={`p-1.5 rounded-md text-gray-400 hover:text-gray-600 hover:bg-gray-100 dark:hover:bg-white/5 dark:hover:text-gray-200 transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${fieldFocus}`}
           >
-            <X className="h-4 w-4" aria-hidden="true" />
+            <X className="w-4 h-4" aria-hidden="true" />
           </button>
         </>
       }
       body={
-        <div className="space-y-5">
+        <div className="space-y-4">
           {submitError && (
             <div
               ref={errorBannerRef}
@@ -149,7 +144,7 @@ export default function ChangeStatusModal({
           )}
 
           {/* Current -> new, restated so the user can double-check the move. */}
-          <div className="flex flex-wrap items-center gap-2 text-theme-sm text-gray-500 dark:text-gray-400">
+          <div className="flex flex-wrap items-center gap-2 text-theme-xs text-gray-400 dark:text-gray-500">
             <span>Currently</span>
             <StatusBadge config={INCOMING_STATUS_BADGE[currentStatus]} />
             {target && (
@@ -171,7 +166,7 @@ export default function ChangeStatusModal({
             disabled={isSubmitting}
             className="min-w-0 space-y-2"
           >
-            <legend className="mb-2 text-theme-sm font-semibold text-gray-800 dark:text-white/90">
+            <legend className="mb-1 text-theme-xs font-medium text-gray-600 dark:text-gray-400">
               Change to
             </legend>
 
@@ -186,12 +181,12 @@ export default function ChangeStatusModal({
                   onChange={() => setTarget(status)}
                   className="peer sr-only"
                 />
-                <span className="flex items-center justify-between gap-3 rounded-xl border border-gray-200 px-4 py-3 transition peer-checked:border-primary peer-checked:bg-primary/5 peer-focus-visible:ring-2 peer-focus-visible:ring-secondary/40 peer-disabled:cursor-not-allowed peer-disabled:opacity-60 hover:bg-gray-50 dark:border-white/8 dark:hover:bg-white/5 dark:peer-checked:border-secondary dark:peer-checked:bg-secondary/10">
+                <span className="flex items-center justify-between gap-3 rounded-lg border border-gray-200 px-3 py-2.5 transition peer-checked:border-primary peer-checked:bg-primary/5 peer-focus-visible:ring-2 peer-focus-visible:ring-secondary/40 peer-disabled:cursor-not-allowed peer-disabled:opacity-60 hover:bg-gray-50 dark:border-white/8 dark:hover:bg-white/5 dark:peer-checked:border-secondary dark:peer-checked:bg-secondary/10">
                   <span className="min-w-0">
-                    <span className="block text-theme-sm font-medium text-gray-800 dark:text-white/90">
+                    <span className="block text-theme-sm font-medium text-gray-700 dark:text-gray-200">
                       {STATUS_LABEL[status]}
                     </span>
-                    <span className="mt-0.5 block text-theme-xs text-gray-500 dark:text-gray-400">
+                    <span className="mt-0.5 block text-theme-xs text-gray-400 dark:text-gray-500">
                       {STATUS_HINT[status]}
                     </span>
                   </span>
@@ -201,31 +196,27 @@ export default function ChangeStatusModal({
             ))}
 
             {targetError && (
-              <p
-                id={groupErrorId}
-                role="alert"
-                className="text-theme-xs text-error-600 dark:text-error-400"
-              >
+              <p id={groupErrorId} role="alert" className="text-theme-xs text-danger">
                 {targetError}
               </p>
             )}
           </fieldset>
 
           {currentStatus === "complete" && target && (
-            <p className="text-theme-xs text-gray-500 dark:text-gray-400">
+            <p className="text-theme-xs text-gray-400 dark:text-gray-500">
               Reopening this document makes routing to divisions available again.
             </p>
           )}
 
           {/* Remarks only exist for rollbacks, where they are required. */}
           {isRollback && (
-            <div className="space-y-1.5">
+            <div className="flex flex-col gap-1">
               <label
                 htmlFor={remarksId}
-                className="block text-theme-sm font-semibold text-gray-800 dark:text-white/90"
+                className="text-theme-xs font-medium text-gray-600 dark:text-gray-400"
               >
                 Remarks{" "}
-                <span className="text-error-500" aria-hidden="true">
+                <span className="text-danger" aria-hidden="true">
                   *
                 </span>
               </label>
@@ -242,24 +233,20 @@ export default function ChangeStatusModal({
                   remarksError ? `${remarksHintId} ${remarksErrorId}` : remarksHintId
                 }
                 placeholder="Why is this being rolled back?"
-                className={`w-full resize-y rounded-lg border bg-transparent px-3 py-2 text-base text-gray-800 placeholder:text-gray-400 disabled:opacity-60 dark:text-white/90 sm:text-theme-sm ${fieldFocus} ${
+                className={`w-full resize-y px-3 py-2 text-theme-sm rounded-lg border bg-white text-gray-700 placeholder:text-gray-400 focus:outline-none focus:ring-2 transition disabled:opacity-60 dark:bg-white/5 dark:text-gray-200 ${
                   remarksError
-                    ? "border-error-500"
-                    : "border-gray-200 dark:border-white/8"
+                    ? "border-danger focus:ring-danger/30"
+                    : "border-gray-200 focus:ring-secondary/40 focus:border-secondary dark:border-white/8"
                 }`}
               />
               <p
                 id={remarksHintId}
-                className="text-theme-xs text-gray-500 dark:text-gray-400"
+                className="text-theme-xs text-gray-400 dark:text-gray-500"
               >
                 Saved to the document's status history.
               </p>
               {remarksError && (
-                <p
-                  id={remarksErrorId}
-                  role="alert"
-                  className="text-theme-xs text-error-600 dark:text-error-400"
-                >
+                <p id={remarksErrorId} role="alert" className="text-theme-xs text-danger">
                   {remarksError}
                 </p>
               )}
@@ -273,14 +260,14 @@ export default function ChangeStatusModal({
             type="button"
             onClick={onClose}
             disabled={isSubmitting}
-            className={secondaryButton}
+            className="px-4 py-2 text-theme-sm text-gray-500 hover:text-gray-700 border border-gray-200 rounded-lg hover:border-gray-300 dark:border-white/8 dark:text-gray-400 dark:hover:text-gray-200 transition-colors disabled:opacity-50"
           >
             Cancel
           </button>
           <button
             type="submit"
             disabled={isSubmitting || target === null}
-            className={`${submitBase} ${
+            className={`px-4 py-2 text-theme-sm font-medium text-white rounded-lg transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
               isRollback
                 ? "bg-warning-500 hover:bg-warning-600"
                 : "bg-primary hover:bg-primary/90"

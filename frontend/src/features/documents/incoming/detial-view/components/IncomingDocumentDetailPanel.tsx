@@ -1,4 +1,4 @@
-import { ArrowRight, GitBranch, Pencil } from "lucide-react";
+import { Archive, ArrowRight, GitBranch, Pencil, QrCode } from "lucide-react";
 import Skeleton, { SkeletonTheme } from "react-loading-skeleton";
 import FilePreview from "../../../../../components/FilePreview";
 import DetailPanel, {
@@ -6,12 +6,14 @@ import DetailPanel, {
   DetailFieldGrid,
   DetailSection,
 } from "../../../../../components/master-detail/DetailPanel";
+import KebabMenu, { type KebabAction } from "../../../../../components/ui/kebab-menu/KebabMenu";
 import StatusBadge, {
   INCOMING_STATUS_BADGE,
 } from "../../../../../components/ui/badge/StatusBadge";
 import { formatDisplayName } from "../../../../../utils/formant-display-name";
 import AssignDivisionModal from "../../shared/component/modal/AssignDivisionModal";
 import ChangeStatusModal from "../../shared/component/modal/ChangeStatusModal";
+import RegenerateTrackingModal from "../../shared/tracking/components/RegenerateTrackingModal";
 import { STATUS_LABEL } from "../../shared/hooks/use-change-status-modal";
 import type { IncomingDocumentRow } from "../../types/incoming-document-row.type";
 import { useIncomingDocumentDetailPanel } from "../hooks/use-incoming-document-detials-panel";
@@ -77,9 +79,26 @@ export default function IncomingDocumentDetailPanel({
     isStatusOpen,
     onCloseStatus,
     onStatusChanged,
+    trackingModal,
   } = useIncomingDocumentDetailPanel({ row, onClose });
 
   if (!doc || !status) return null;
+
+  // Kebab menu actions for the header
+  const headerActions: KebabAction[] = [
+    {
+      label: "Regenerate QR",
+      icon: <QrCode className="h-4 w-4" aria-hidden="true" />,
+      handler: trackingModal.open,
+    },
+    {
+      label: "Archive",
+      icon: <Archive className="h-4 w-4" aria-hidden="true" />,
+      handler: () => {},
+      disabled: true,
+      disabledReason: "Coming soon",
+    },
+  ];
 
   return (
     <>
@@ -88,7 +107,7 @@ export default function IncomingDocumentDetailPanel({
         onClose={onClose}
         // While a modal is up, block the panel's own Esc / backdrop / X so a
         // single Escape closes only the modal, not the panel underneath it.
-        closeDisabled={isAssignOpen || isStatusOpen}
+        closeDisabled={isAssignOpen || isStatusOpen || trackingModal.isOpen}
         eyebrow="Document details"
         title={doc.trackingNo}
         footer={
@@ -123,7 +142,7 @@ export default function IncomingDocumentDetailPanel({
                       {!doc.uploaderName ? null : formatDisplayName(doc.uploaderName)}
                     </span>
                   </p>
-                  <div className="shrink-0">
+                  <div className="shrink-0 flex items-center gap-2">
                     {/* The status text is the control: badge + pencil icon, one button.
                         The negative margin grows the tap target without moving the layout. */}
                     <button
@@ -140,6 +159,7 @@ export default function IncomingDocumentDetailPanel({
                         aria-hidden="true"
                       />
                     </button>
+                    <KebabMenu actions={headerActions} title="Document actions" className="shrink-0" />
                   </div>
                 </div>
 
@@ -233,6 +253,18 @@ export default function IncomingDocumentDetailPanel({
           currentStatus={status}
           onStatusChanged={onStatusChanged}
           onClose={onCloseStatus}
+        />
+      )}
+
+      {/* Mounted only while open; the token is created by trackingModal.open(). */}
+      {trackingModal.isOpen && (
+        <RegenerateTrackingModal
+          trackingNo={doc.trackingNo}
+          trackingUrl={trackingModal.trackingUrl}
+          isPending={trackingModal.isPending}
+          isError={trackingModal.isError}
+          onRetry={trackingModal.generate}
+          onClose={trackingModal.close}
         />
       )}
     </>
