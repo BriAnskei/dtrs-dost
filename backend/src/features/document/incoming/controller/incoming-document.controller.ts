@@ -13,14 +13,17 @@ import {
   Req,
   StreamableFile,
   UploadedFile,
+  UseGuards,
   UseInterceptors,
 } from "@nestjs/common";
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
 import { Idempotent } from "@nestjs/idempotency";
 import { FileInterceptor } from "@nestjs/platform-express";
+import { SkipThrottle, Throttle } from "@nestjs/throttler";
 import { create } from "content-disposition";
 import { memoryStorage } from "multer";
 import { Public } from "../../../../auth/authentication/decorators/public.decorator";
+import { TrackingThrottlerGuard } from "../../../../auth/authentication/guard/tracking-throttler.guard";
 import type { AuthenticatedRequest } from "../../../../auth/authentication/types/authenticated-request";
 import { Roles } from "../../../../auth/authorization/decorator/roles.decorator";
 import { Role } from "../../../../auth/authorization/enum/roles.enum";
@@ -245,6 +248,9 @@ export class IncomingDocumentController {
   // Client tracking for incoming document
   @Public()
   @Get(":token/tracking")
+  @UseGuards(TrackingThrottlerGuard)
+  @SkipThrottle({ default: true })
+  @Throttle({ tracking: {} })
   async getTracking(@Param("token") token: string) {
     return this.queryBus.execute(new GetIncomingDocumentTrackingQuery(token));
   }

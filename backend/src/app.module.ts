@@ -33,6 +33,11 @@ import { UserModule } from "./features/user/user.module";
           ttl: 60_000,
           limit: 5,
         },
+        {
+          name: "tracking",
+          ttl: 60_000,
+          limit: 20,
+        },
       ],
     }),
     ConfigModule.forRoot({

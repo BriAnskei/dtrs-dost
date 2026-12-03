@@ -33,7 +33,7 @@
  *     → StatusBadge
  */
 
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import React from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { IncomingDocumentRow } from "../types/incoming-document-row.type";
@@ -75,36 +75,43 @@ vi.mock("react-loading-skeleton", () => ({
   SkeletonTheme: ({ children }: { children: React.ReactNode }) => <>{children}</>,
 }));
 
-vi.mock("../../../../components/master-detail/DetailPanel", () => ({
-  DetailPanel: ({ isOpen, onClose, eyebrow, title, footer, body }: any) => (
+vi.mock("../../../../components/master-detail/DetailPanel", () => {
+  const DetailPanel = ({ isOpen, onClose, eyebrow, title, footer, body, closeDisabled }: any) => (
     isOpen ? (
-      <div data-testid="detail-panel" role="dialog">
+      <div data-testid="detail-panel" role="dialog" data-close-disabled={closeDisabled}>
         <div data-testid="panel-header">
           <span data-testid="eyebrow">{eyebrow}</span>
           <span data-testid="title">{title}</span>
         </div>
         <div data-testid="panel-body">{body}</div>
         <div data-testid="panel-footer">{footer}</div>
-        <button onClick={onClose} data-testid="panel-close" aria-label="Close panel">
+        <button onClick={onClose} data-testid="panel-close" aria-label="Close panel" disabled={closeDisabled}>
           Close
         </button>
       </div>
     ) : null
-  ),
-  DetailField: ({ label, children }: any) => (
+  );
+  const DetailField = ({ label, children }: any) => (
     <div data-testid="detail-field">
       <span data-testid="field-label">{label}</span>
       <span data-testid="field-value">{children}</span>
     </div>
-  ),
-  DetailFieldGrid: ({ children }: any) => <div data-testid="field-grid">{children}</div>,
-  DetailSection: ({ title, children }: any) => (
+  );
+  const DetailFieldGrid = ({ children }: any) => <div data-testid="field-grid">{children}</div>;
+  const DetailSection = ({ title, children }: any) => (
     <section data-testid="detail-section">
       <h3 data-testid="section-title">{title}</h3>
       <div data-testid="section-content">{children}</div>
     </section>
-  ),
-}));
+  );
+  return {
+    default: DetailPanel,
+    DetailPanel,
+    DetailField,
+    DetailFieldGrid,
+    DetailSection,
+  };
+});
 
 vi.mock("../../../../components/ui/badge/StatusBadge", () => ({
   default: ({ config, children }: any) => (
@@ -325,14 +332,17 @@ describe("IncomingDocumentDetailPanel", () => {
     it("renders FilePreview with correct props when file loaded", () => {
       render(<IncomingDocumentDetailPanel row={DOC_A} onClose={onClose} />);
 
-      expect(screen.getByTestId("section-title")).toHaveTextContent("Document file");
+      const fileSection = screen.getByText("Document file").closest("[data-testid=detail-section]")!;
+      expect(within(fileSection).getByTestId("section-title")).toHaveTextContent("Document file");
       expect(screen.getByTestId("file-preview")).toHaveTextContent("budget.pdf");
-      expect(mockFilePreview).toHaveBeenCalledWith(
-        expect.objectContaining({
-          fileName: "budget.pdf",
-          isLoading: false,
-        }),
-      );
+      // FilePreview is called with additional props (blob, onRetry) - verify key props in first call
+      const calls = mockFilePreview.mock.calls;
+      expect(calls.length).toBeGreaterThan(0);
+      expect(calls[0][0]).toMatchObject({
+        fileName: "budget.pdf",
+        isLoading: false,
+        isError: false,
+      });
     });
 
     it("shows skeleton while file is loading", () => {
@@ -340,7 +350,8 @@ describe("IncomingDocumentDetailPanel", () => {
 
       render(<IncomingDocumentDetailPanel row={DOC_A} onClose={onClose} />);
 
-      expect(screen.getByTestId("skeleton")).toBeInTheDocument();
+      const fileSection = screen.getByText("Document file").closest("[data-testid=detail-section]")!;
+      expect(within(fileSection).getByTestId("skeleton")).toBeInTheDocument();
     });
 
     it("shows error state when file fails to load", () => {
@@ -351,12 +362,12 @@ describe("IncomingDocumentDetailPanel", () => {
 
       render(<IncomingDocumentDetailPanel row={DOC_A} onClose={onClose} />);
 
-      expect(mockFilePreview).toHaveBeenCalledWith(
-        expect.objectContaining({
-          isError: true,
-          onRetry: retry,
-        }),
-      );
+      const calls = mockFilePreview.mock.calls;
+      expect(calls.length).toBeGreaterThan(0);
+      expect(calls[0][0]).toMatchObject({
+        isError: true,
+        onRetry: retry,
+      });
     });
   });
 
@@ -368,8 +379,9 @@ describe("IncomingDocumentDetailPanel", () => {
 
       render(<IncomingDocumentDetailPanel row={DOC_A} onClose={onClose} />);
 
-      expect(screen.getByTestId("section-title")).toHaveTextContent("Assigned divisions");
-      expect(screen.getByTestId("skeleton")).toBeInTheDocument();
+      const divisionsSection = screen.getByText("Assigned divisions").closest("[data-testid=detail-section]")!;
+      expect(within(divisionsSection).getByTestId("section-title")).toHaveTextContent("Assigned divisions");
+      expect(within(divisionsSection).getByTestId("skeleton")).toBeInTheDocument();
     });
 
     it("shows error message with retry button when error", () => {

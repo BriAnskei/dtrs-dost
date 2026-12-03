@@ -39,6 +39,7 @@ export class ExtractedDocumentQueueService {
 
     dto.id = queue.id;
     dto.file_name = queue.document_file.file_name;
+    dto.document_file_id = queue.document_file.id;
     dto.decision = queue.decision;
     dto.status = queue.status;
     dto.created_at = queue.created_at;

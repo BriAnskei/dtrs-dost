@@ -6,20 +6,13 @@ import {
   type IncomingDocumentConflict,
   isIncomingDocumentConflictError,
 } from "../../../../../lib/is-incoming-document-conflict-error";
+import { buildTrackingUrl } from "../../../../../lib/tracking-url";
 import { buildIncomingDraft } from "../../helpers/incoming-helpers";
 import type { ExtractionOutcome, FieldKey } from "../../types/extraction-types";
 import type SaveIncomingModal from "../components/modal/SaveIncomingModal";
 import { useCreateIncomingDocument } from "./api/use-create-incoming-document";
 
 const INCOMING_LIST_PATH = "/incoming";
-// Public client tracking page. Must match the route: /docuwiment/track/:token
-const TRACKING_PATH = "/docuwiment/track";
-
-/** Public link the client opens (or scans) to follow their document. */
-function buildTrackingUrl(token: string) {
-  const base: string = import.meta.env.VITE_PUBLIC_APP_URL ?? window.location.origin;
-  return `${base.replace(/\/$/, "")}${TRACKING_PATH}/${encodeURIComponent(token)}`;
-}
 
 interface Options {
   /** Only true when the wizard is on the "incoming" direction. */

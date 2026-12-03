@@ -1,4 +1,4 @@
-import { Eye, FileText, Search, Trash2 } from "lucide-react";
+import { Eye, FileText, QrCode, Search, Trash2 } from "lucide-react";
 import { useNavigate } from "react-router";
 import Input from "../../../../components/form/input/InputField";
 import TableShell, {
@@ -12,6 +12,7 @@ import KebabMenu from "../../../../components/ui/kebab-menu/KebabMenu";
 import type { TableShellProp } from "../../../../type/table-shell-prop";
 import { formatDateTime } from "../../../../utils/dateFormatter";
 import type { Decision } from "../../extraction/types/extraction-types";
+import RegenerateTrackingModal from "../../incoming/shared/tracking/components/RegenerateTrackingModal";
 import { useMyExtractedQueueTable } from "../hooks/use-my-extracted-queue-table";
 import DeleteQueueModal from "../modal/DeleteQueueModal";
 import { capitalize, DECISION_OPTIONS, STATUS_OPTIONS } from "../my-queue-helpers";
@@ -51,6 +52,10 @@ export default function MyUploadedDocumentsTable({
     desktopScrollRef,
     desktopSentinelRef,
     deleteModal,
+    trackingModal,
+    trackingTarget,
+    openTracking,
+    closeTracking,
   } = useMyExtractedQueueTable();
 
   // The row is passed through router state so the details page can render
@@ -63,6 +68,11 @@ export default function MyUploadedDocumentsTable({
       label: "View",
       icon: <Eye className="h-4 w-4" />,
       handler: () => openDetails(item),
+    },
+    {
+      label: "Generate QR / Link",
+      icon: <QrCode className="h-4 w-4" />,
+      handler: () => openTracking(item),
     },
     {
       label: "Delete",
@@ -274,6 +284,16 @@ export default function MyUploadedDocumentsTable({
         onClose={deleteModal.close}
         onConfirm={deleteModal.confirm}
       />
+      {trackingModal.isOpen && trackingTarget && (
+        <RegenerateTrackingModal
+          trackingNo={trackingTarget.file_name}
+          trackingUrl={trackingModal.trackingUrl}
+          isPending={trackingModal.isPending}
+          isError={trackingModal.isError}
+          onRetry={trackingModal.generate}
+          onClose={closeTracking}
+        />
+      )}
     </>
   );
 }

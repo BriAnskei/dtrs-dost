@@ -1,7 +1,6 @@
 import type { Decision } from "../extraction/types/extraction-types";
 import type {
   ExtractedDocumentQueueStatus,
-  MyExtractedDocumentQueue,
 } from "./types/extracted-queue-receiver-types";
 
 export const DECISION_OPTIONS: Decision[] = ["ACCEPT", "REVIEW", "INVALID"];

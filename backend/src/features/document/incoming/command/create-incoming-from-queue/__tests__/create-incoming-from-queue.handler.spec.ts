@@ -1,8 +1,8 @@
 import { Test, type TestingModule } from "@nestjs/testing";
 import { DataSource } from "typeorm";
+import { generateDocumentCode } from "../../../../../document/utils/document-code.util";
 import { DocumentFileService } from "../../../../document-file/service/document-file.service";
 import { ExtractedDocumentQueueService } from "../../../../extracted-document-queue/service/extracted-document-queue.service";
-import { generateDocumentCode } from "../../../../../document/utils/document-code.util";
 import { IncomingDocumentsWriteRepository } from "../../../repository/incoming-document-repository/incoming-document.write.repository";
 import { AssignmentCounterService } from "../../../services/assignment-counter.service";
 import { CreateIncomingFromQueueCommand } from "../create-incoming-from-queue.command";
@@ -10,7 +10,10 @@ import { CreateIncomingFromQueueHandler } from "../create-incoming-from-queue.ha
 
 jest.mock("../../../../../../util/capitalizer", () => ({
   capitalizeWords: jest.fn((str: string) =>
-    str.split(' ').map(word => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()).join(' ')
+    str
+      .split(" ")
+      .map((word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
+      .join(" "),
   ),
 }));
 jest.mock("../../../../../document/utils/document-code.util");
@@ -25,9 +28,9 @@ describe("CreateIncomingFromQueueHandler", () => {
 
   beforeEach(async () => {
     dataSource = {
-      transaction: jest.fn().mockImplementation(async (cb: (manager: any) => Promise<unknown>) =>
-        cb({}),
-      ),
+      transaction: jest
+        .fn()
+        .mockImplementation(async (cb: (manager: any) => Promise<unknown>) => cb({})),
     };
 
     extractedDocumentQueueService = {
@@ -55,7 +58,10 @@ describe("CreateIncomingFromQueueHandler", () => {
       providers: [
         CreateIncomingFromQueueHandler,
         { provide: DataSource, useValue: dataSource },
-        { provide: ExtractedDocumentQueueService, useValue: extractedDocumentQueueService },
+        {
+          provide: ExtractedDocumentQueueService,
+          useValue: extractedDocumentQueueService,
+        },
         { provide: IncomingDocumentsWriteRepository, useValue: incomingWriteRepository },
         { provide: DocumentFileService, useValue: documentFileService },
         { provide: AssignmentCounterService, useValue: counterService },
@@ -65,24 +71,23 @@ describe("CreateIncomingFromQueueHandler", () => {
     handler = module.get<CreateIncomingFromQueueHandler>(CreateIncomingFromQueueHandler);
   });
 
-  const createCommand = (overrides: Partial<{
-    queueId: string;
-    subject: string;
-    document_from: string;
-    recipient: string;
-    date_received: string;
-    summary: string;
-  }> = {}) => {
-    return new CreateIncomingFromQueueCommand(
-      overrides.queueId ?? "queue-123",
-      {
-        subject: overrides.subject ?? "Test Subject",
-        document_from: overrides.document_from ?? "Test From",
-        recipient: overrides.recipient ?? "Test To",
-        date_received: overrides.date_received ?? "2024-01-15",
-        summary: overrides.summary ?? "Test summary",
-      },
-    );
+  const createCommand = (
+    overrides: Partial<{
+      queueId: string;
+      subject: string;
+      document_from: string;
+      recipient: string;
+      date_received: string;
+      summary: string;
+    }> = {},
+  ) => {
+    return new CreateIncomingFromQueueCommand(overrides.queueId ?? "queue-123", {
+      subject: overrides.subject ?? "Test Subject",
+      document_from: overrides.document_from ?? "Test From",
+      recipient: overrides.recipient ?? "Test To",
+      date_received: overrides.date_received ?? "2024-01-15",
+      summary: overrides.summary ?? "Test summary",
+    });
   };
 
   describe("execute", () => {
@@ -90,7 +95,10 @@ describe("CreateIncomingFromQueueHandler", () => {
       const command = createCommand();
       const result = await handler.execute(command);
 
-      expect(extractedDocumentQueueService.approveIfPending).toHaveBeenCalledWith("queue-123", expect.any(Object));
+      expect(extractedDocumentQueueService.approveIfPending).toHaveBeenCalledWith(
+        "queue-123",
+        expect.any(Object),
+      );
       expect(incomingWriteRepository.create).toHaveBeenCalledWith(
         expect.objectContaining({
           document_file_id: "file-123",
@@ -102,8 +110,15 @@ describe("CreateIncomingFromQueueHandler", () => {
         }),
         expect.any(Object),
       );
-      expect(documentFileService.updateCode).toHaveBeenCalledWith("file-123", "INC-2024-0001", expect.any(Object));
-      expect(counterService.createIncomingDocumentCount).toHaveBeenCalledWith("doc-123", expect.any(Object));
+      expect(documentFileService.updateCode).toHaveBeenCalledWith(
+        "file-123",
+        "INC-2024-0001",
+        expect.any(Object),
+      );
+      expect(counterService.createIncomingDocumentCount).toHaveBeenCalledWith(
+        "doc-123",
+        expect.any(Object),
+      );
       expect(result).toEqual({
         id: "doc-123",
         documentFileId: "file-123",
@@ -135,7 +150,10 @@ describe("CreateIncomingFromQueueHandler", () => {
       const command = createCommand();
       await handler.execute(command);
 
-      expect(counterService.createIncomingDocumentCount).toHaveBeenCalledWith("doc-123", expect.any(Object));
+      expect(counterService.createIncomingDocumentCount).toHaveBeenCalledWith(
+        "doc-123",
+        expect.any(Object),
+      );
     });
   });
 });

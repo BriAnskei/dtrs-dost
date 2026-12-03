@@ -2,6 +2,7 @@ import { useCallback, useMemo, useState } from "react";
 import { useDebounce } from "use-debounce";
 import { useInfiniteScrollSentinel } from "../../../../hooks/user-infinite-scroll-sentinel";
 import type { Decision } from "../../extraction/types/extraction-types";
+import { useRegenerateTrackingModal } from "../../incoming/shared/tracking/hooks/use-regenerate-tracking-modal";
 import type {
   ExtractedDocumentQueueSort,
   ExtractedDocumentQueueStatus,
@@ -72,6 +73,25 @@ export function useMyExtractedQueueTable() {
 
   const deleteModal = useDeleteQueueModal();
 
+  // Tracking link / QR regeneration for the selected row.
+  const [trackingTarget, setTrackingTarget] = useState<MyExtractedDocumentQueue | null>(
+    null,
+  );
+  const trackingModal = useRegenerateTrackingModal();
+
+  const openTracking = useCallback(
+    (item: MyExtractedDocumentQueue) => {
+      setTrackingTarget(item);
+      trackingModal.open(item.document_file_id);
+    },
+    [trackingModal.open],
+  );
+
+  const closeTracking = useCallback(() => {
+    trackingModal.close();
+    setTrackingTarget(null);
+  }, [trackingModal.close]);
+
   return {
     isLoading,
     isError,
@@ -94,5 +114,9 @@ export function useMyExtractedQueueTable() {
     desktopScrollRef: desktopScroll.rootRef,
     desktopSentinelRef: desktopScroll.sentinelRef,
     deleteModal,
+    trackingModal,
+    trackingTarget,
+    openTracking,
+    closeTracking,
   };
 }

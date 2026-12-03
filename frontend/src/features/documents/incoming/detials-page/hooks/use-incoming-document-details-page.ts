@@ -9,6 +9,7 @@ import {
 import { useCallback, useState } from "react";
 import { useParams, useSearchParams } from "react-router";
 import { useIncomingDocumentFile } from "../../shared/hooks/api/use-incoming-document-file";
+import { useRegenerateTrackingModal } from "../../shared/tracking/hooks/use-regenerate-tracking-modal";
 import { useIncomingDocumentDetails } from "./api/use-incoming-document-detials";
 
 export const DETAIL_TABS = [
@@ -57,6 +58,10 @@ export function useIncomingDocumentDetailsPage() {
   const detailsQuery = useIncomingDocumentDetails(id ?? "");
   const doc = detailsQuery.data;
 
+  // Regenerate client tracking QR/link. Needs the document FILE id, not the
+  // incoming document id.
+  const trackingModal = useRegenerateTrackingModal(doc?.document_file_id);
+
   // The PDF is only shown on Overview. The 5-minute cache means switching
   // back to it doesn't refetch.
   const fileQuery = useIncomingDocumentFile({
@@ -89,5 +94,6 @@ export function useIncomingDocumentDetailsPage() {
       open: openStatusModal,
       close: closeStatusModal,
     },
+    trackingModal,
   };
 }

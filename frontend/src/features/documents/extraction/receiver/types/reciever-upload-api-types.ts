@@ -20,6 +20,8 @@ export interface ReceiverChunk {
 export interface ReceiverUploadRequest {
   file: File;
   chunks: ReceiverChunk[];
+  /** Raw client tracking token. The server keeps only its hash, so this is shown once. */
+  trackingToken: string;
 }
 
 export interface ReceiverExtractedField {

@@ -1,11 +1,11 @@
-import { Injectable } from "@nestjs/common";
+import { ConflictException, Injectable } from "@nestjs/common";
 import { CommandHandler, ICommandHandler } from "@nestjs/cqrs";
 import { DataSource } from "typeorm";
 import { capitalizeWords } from "../../../../../util/capitalizer";
-import { DocumentTrackingTokenRepository } from "../../../document-file/repository/document-tracking-token.repository";
 import { DocumentFileService } from "../../../document-file/service/document-file.service";
 import { ExtractedDocumentQueueService } from "../../../extracted-document-queue/service/extracted-document-queue.service";
 import { generateDocumentCode } from "../../../utils/document-code.util";
+import { IncomingDocumentsReadRepository } from "../../repository/incoming-document-repository/incoming-document.read.repository";
 import { IncomingDocumentsWriteRepository } from "../../repository/incoming-document-repository/incoming-document.write.repository";
 import { AssignmentCounterService } from "../../services/assignment-counter.service";
 import { CreateIncomingFromQueueCommand } from "./create-incoming-from-queue.command";
@@ -19,6 +19,7 @@ export class CreateIncomingFromQueueHandler
     private readonly dataSource: DataSource,
     private readonly extractedDocumentQueueService: ExtractedDocumentQueueService,
     private readonly incomingWriteRepository: IncomingDocumentsWriteRepository,
+    private readonly incomingReadRepository: IncomingDocumentsReadRepository,
     private readonly documentFileService: DocumentFileService,
     private readonly counterService: AssignmentCounterService,
   ) {}
@@ -27,6 +28,26 @@ export class CreateIncomingFromQueueHandler
     const { queueId, dto } = command;
 
     return this.dataSource.transaction(async (manager) => {
+      await this.incomingWriteRepository.acquireLock(
+        manager,
+        capitalizeWords(dto.subject),
+        capitalizeWords(dto.document_from),
+      );
+
+      const duplicateResult = await this.incomingReadRepository.checkDuplicates(manager, {
+        subject: dto.subject,
+        documentFrom: dto.document_from,
+        force: dto.force,
+      });
+
+      if (duplicateResult.type === "conflict")
+        throw new ConflictException({
+          code: "INCOMING_DOCUMENT_DUPLICATE_CONFLICT",
+          message:
+            "An incoming document with the same subject and document source already exists.",
+          conflicts: duplicateResult.conflicts,
+        });
+
       const queue = await this.extractedDocumentQueueService.approveIfPending(
         queueId,
         manager,
@@ -52,9 +73,6 @@ export class CreateIncomingFromQueueHandler
       // create assignment counter matrix (global counter only; routing
       // counters are created when a division is routed to the document)
       await this.counterService.createIncomingDocumentCount(savedDocument.id, manager);
-
-
-
 
       return {
         id: savedDocument.id,

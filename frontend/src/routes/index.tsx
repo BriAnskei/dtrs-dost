@@ -290,7 +290,7 @@ export const router = createBrowserRouter([
   },
 
   {
-    path: "/docuwiment/track/:token",
+    path: "/document/track/:token",
     element: <PublicTrackingPage />,
   },
 
