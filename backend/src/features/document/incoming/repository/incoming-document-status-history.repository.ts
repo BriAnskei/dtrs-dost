@@ -31,6 +31,46 @@ export class IncomingDocumentStatusRepository {
     await repository.save(history);
   }
 
+  async findAllForTracking(
+    incomingDocumentId: string,
+    limit: number,
+    cursor?: string,
+  ): Promise<PaginatedResponse<IncomingDocumentStatusHistoryEntity>> {
+    const queryBuilder = this.repository
+      .createQueryBuilder("history")
+      .where("history.incoming_document_id = :incomingDocumentId", {
+        incomingDocumentId,
+      });
+
+    if (cursor) {
+      this.applyCursor(queryBuilder, cursor);
+    }
+
+    queryBuilder.orderBy("history.created_at", "DESC").addOrderBy("history.id", "DESC");
+
+    const histories = await queryBuilder.limit(limit + 1).getMany();
+
+    const hasNextPage = histories.length > limit;
+
+    if (hasNextPage) {
+      histories.pop();
+    }
+
+    const lastHistory = histories.at(-1);
+
+    const nextCursor =
+      hasNextPage && lastHistory
+        ? encodeCursor<IncomingDocumentStatusHistoryCursor>({
+            id: lastHistory.id,
+          })
+        : null;
+
+    return {
+      data: histories,
+      nextCursor,
+    };
+  }
+
   async findAllByIncomingDocumentId(
     incomingDocumentId: string,
     query: FindIncomingDocumentStatusHistoriesQueryDto,
@@ -151,8 +191,8 @@ export class IncomingDocumentStatusRepository {
         created_at: true,
       },
       order: {
-        created_at: "ASC",
-        id: "ASC",
+        created_at: "DESC",
+        id: "DESC",
       },
     });
   }

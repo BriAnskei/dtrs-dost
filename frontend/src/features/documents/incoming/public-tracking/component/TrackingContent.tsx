@@ -8,6 +8,7 @@ import RefreshBar from "./RefresherBar";
 import StatusBanner from "./StatusBanner";
 
 interface Props {
+  token: string;
   data: IncomingDocumentTrackingResponse;
   info: StatusInfo;
   lastCheckedAt: string | null;
@@ -16,6 +17,7 @@ interface Props {
 }
 
 export default function TrackingContent({
+  token,
   data,
   info,
   lastCheckedAt,
@@ -32,7 +34,7 @@ export default function TrackingContent({
 
       {data.status === "queue" && <QueueView data={data} />}
       {data.status === "invalidated" && <InvalidatedView data={data} />}
-      {data.status === "incoming" && <IncomingView data={data} />}
+      {data.status === "incoming" && <IncomingView data={data} token={token} />}
 
       <RefreshBar
         lastCheckedAt={lastCheckedAt}

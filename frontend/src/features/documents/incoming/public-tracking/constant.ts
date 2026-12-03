@@ -107,3 +107,8 @@ export function getStatusInfo(data: IncomingDocumentTrackingResponse): StatusInf
       return INCOMING_INFO[data.incoming_document.status] ?? FALLBACK_INFO;
   }
 }
+
+/** Client-friendly label for a document status (used by the updates timeline). */
+export function getStatusLabel(status: IncomingStatus): string {
+  return (INCOMING_INFO[status] ?? FALLBACK_INFO).label;
+}

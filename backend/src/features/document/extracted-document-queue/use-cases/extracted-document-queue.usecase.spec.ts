@@ -48,6 +48,7 @@ jest.mock("uuid", () => ({
 
 import { S3Service } from "../../../../storage/s3/s3.service";
 import { DocumentFileService } from "../../document-file/service/document-file.service";
+import { DocumentTrackingTokenService } from "../../document-file/service/document-tracking-token.service";
 import { ExtractionService } from "../../extraction/extraction.service";
 import type { CreateExtractedDocumentDto } from "../dto/create-extracted-document-dto";
 import { ExtractedDocumentQueueService } from "../service/extracted-document-queue.service";
@@ -150,6 +151,10 @@ async function buildUseCase(
     create: jest.fn().mockResolvedValue({ id: "queue-id" }),
   };
 
+  const mockTrackingTokenService = {
+    create: jest.fn().mockResolvedValue("tracking-token-123"),
+  };
+
   const mockS3Service: Partial<S3Service> = {
     upload: jest.fn().mockResolvedValue(undefined),
     delete: opts.s3DeleteShouldFail
@@ -178,6 +183,7 @@ async function buildUseCase(
         provide: ExtractedDocumentQueueService,
         useValue: mockExtractedDocumentQueueService,
       },
+      { provide: DocumentTrackingTokenService, useValue: mockTrackingTokenService },
       { provide: S3Service, useValue: mockS3Service },
     ],
   }).compile();
@@ -189,6 +195,7 @@ async function buildUseCase(
     mockExtractionService,
     mockDocumentFileService,
     mockExtractedDocumentQueueService,
+    mockTrackingTokenService,
     mockS3Service,
     mockDataSource,
     mockExtractedFields,

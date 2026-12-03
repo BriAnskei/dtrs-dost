@@ -34,6 +34,7 @@ import { GetIncomingDocumentAssignmentsHandler } from "./query/get-incoming-docu
 import { GetIncomingDocumentAssignmentsByRoutingIdHandler } from "./query/get-incoming-document-assignments-by-routing-id/get-incoming-document-assignments-by-routing-id.handler";
 import { GetIncomingDocumentDetailsHandler } from "./query/get-incoming-document-detials/get-incoming-document-detials.handler";
 import { GetIncomingDocumentTrackingHandler } from "./query/get-incoming-document-tracking/get-incoming-document-tracking.handler";
+import { GetIncomingDocumentTrackingStatusHistoriesHandler } from "./query/get-incoming-document-tracking-status-history/get-incoming-document-tracking-status-history.handler";
 import { GetIncomingDocumentFileStreamHandler } from "./query/get-incoming-file-stream/get-incoming-document-file-stream.handler";
 import { GetReceiverQueueDetailsHandler } from "./query/get-receiver-queue-details/get-incoming-document-by-queue.handler";
 import { SearchRoutedDivisionHandler } from "./query/search-routed-division/search-routed-division.handler";
@@ -114,6 +115,7 @@ import { IncomingDocumentActivityService } from "./services/incoming-document-ac
     FindIncomingDocumentStatusHistoriesHandler,
     FindIncomingDocumentActivitiesHandler,
     GetIncomingDocumentTrackingHandler,
+    GetIncomingDocumentTrackingStatusHistoriesHandler,
   ],
 })
 export class IncomingDocumentModule {}

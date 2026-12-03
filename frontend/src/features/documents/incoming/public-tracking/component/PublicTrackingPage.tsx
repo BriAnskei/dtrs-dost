@@ -19,13 +19,18 @@ export default function PublicTrackingPage() {
       <div className="min-h-screen bg-background">
         <TrackingHeader />
 
-        <main className="mx-auto w-full max-w-xl px-4 py-6 sm:py-10">
+        <main className="mx-auto w-full max-w-5xl px-4 py-6 sm:px-6 sm:py-10 lg:px-8">
           {page.isLoading ? (
             <TrackingSkeleton />
           ) : page.errorKind ? (
-            <TrackingError kind={page.errorKind} onRetry={page.refresh} />
+            <TrackingError
+              kind={page.errorKind}
+              message={page.errorMessage}
+              onRetry={page.refresh}
+            />
           ) : page.data && page.statusInfo ? (
             <TrackingContent
+              token={page.token}
               data={page.data}
               info={page.statusInfo}
               lastCheckedAt={page.lastCheckedAt}

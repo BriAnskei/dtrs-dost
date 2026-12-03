@@ -1,8 +1,10 @@
+import { ConflictException } from "@nestjs/common";
 import { Test, type TestingModule } from "@nestjs/testing";
 import { DataSource } from "typeorm";
 import { generateDocumentCode } from "../../../../../document/utils/document-code.util";
 import { DocumentFileService } from "../../../../document-file/service/document-file.service";
 import { ExtractedDocumentQueueService } from "../../../../extracted-document-queue/service/extracted-document-queue.service";
+import { IncomingDocumentsReadRepository } from "../../../repository/incoming-document-repository/incoming-document.read.repository";
 import { IncomingDocumentsWriteRepository } from "../../../repository/incoming-document-repository/incoming-document.write.repository";
 import { AssignmentCounterService } from "../../../services/assignment-counter.service";
 import { CreateIncomingFromQueueCommand } from "../create-incoming-from-queue.command";
@@ -22,7 +24,8 @@ describe("CreateIncomingFromQueueHandler", () => {
   let handler: CreateIncomingFromQueueHandler;
   let dataSource: { transaction: jest.Mock };
   let extractedDocumentQueueService: { approveIfPending: jest.Mock };
-  let incomingWriteRepository: { create: jest.Mock };
+  let incomingWriteRepository: { create: jest.Mock; acquireLock: jest.Mock };
+  let incomingReadRepository: { checkDuplicates: jest.Mock };
   let documentFileService: { updateCode: jest.Mock };
   let counterService: { createIncomingDocumentCount: jest.Mock };
 
@@ -44,6 +47,10 @@ describe("CreateIncomingFromQueueHandler", () => {
         id: "doc-123",
         tracking_sequence: 1,
       }),
+      acquireLock: jest.fn().mockResolvedValue(undefined),
+    };
+    incomingReadRepository = {
+      checkDuplicates: jest.fn().mockResolvedValue({ type: "none" }),
     };
     documentFileService = {
       updateCode: jest.fn().mockResolvedValue(undefined),
@@ -63,6 +70,7 @@ describe("CreateIncomingFromQueueHandler", () => {
           useValue: extractedDocumentQueueService,
         },
         { provide: IncomingDocumentsWriteRepository, useValue: incomingWriteRepository },
+        { provide: IncomingDocumentsReadRepository, useValue: incomingReadRepository },
         { provide: DocumentFileService, useValue: documentFileService },
         { provide: AssignmentCounterService, useValue: counterService },
       ],
@@ -79,6 +87,7 @@ describe("CreateIncomingFromQueueHandler", () => {
       recipient: string;
       date_received: string;
       summary: string;
+      force: boolean;
     }> = {},
   ) => {
     return new CreateIncomingFromQueueCommand(overrides.queueId ?? "queue-123", {
@@ -87,6 +96,7 @@ describe("CreateIncomingFromQueueHandler", () => {
       recipient: overrides.recipient ?? "Test To",
       date_received: overrides.date_received ?? "2024-01-15",
       summary: overrides.summary ?? "Test summary",
+      force: overrides.force ?? false,
     });
   };
 
@@ -154,6 +164,45 @@ describe("CreateIncomingFromQueueHandler", () => {
         "doc-123",
         expect.any(Object),
       );
+    });
+
+    it("should throw ConflictException when duplicate document exists", async () => {
+      incomingReadRepository.checkDuplicates.mockResolvedValue({
+        type: "conflict",
+        conflicts: [
+          { id: "existing-doc-1", code: "INC-2024-0001", columns: ["subject", "document_from"] },
+        ],
+      });
+
+      const command = createCommand();
+      await expect(handler.execute(command)).rejects.toThrow(ConflictException);
+      await expect(handler.execute(command)).rejects.toMatchObject({
+        response: {
+          code: "INCOMING_DOCUMENT_DUPLICATE_CONFLICT",
+          message: "An incoming document with the same subject and document source already exists.",
+          conflicts: [
+            { id: "existing-doc-1", code: "INC-2024-0001", columns: ["subject", "document_from"] },
+          ],
+        },
+      });
+
+      // Should not proceed to queue approval or DB operations when duplicate detected
+      expect(extractedDocumentQueueService.approveIfPending).not.toHaveBeenCalled();
+      expect(incomingWriteRepository.create).not.toHaveBeenCalled();
+    });
+
+    it("should skip duplicate check when force is true", async () => {
+      const command = createCommand({ force: true });
+
+      await handler.execute(command);
+
+      expect(incomingReadRepository.checkDuplicates).toHaveBeenCalledWith(
+        expect.any(Object),
+        expect.objectContaining({ force: true }),
+      );
+      // Should proceed with creation when force is true
+      expect(extractedDocumentQueueService.approveIfPending).toHaveBeenCalled();
+      expect(incomingWriteRepository.create).toHaveBeenCalled();
     });
   });
 });

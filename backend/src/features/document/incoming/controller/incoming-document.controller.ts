@@ -41,6 +41,7 @@ import { CompleteIncomingDocumentAssignmentDto } from "../dto/complete-incoming-
 import { CreateIncomingDocumentDto } from "../dto/create-incoming-document.dto";
 import { CreateIncomingDocumentAssignmentsDto } from "../dto/create-incoming-document-assignments-dto";
 import { FindIncomingDocumentStatusHistoriesQueryDto } from "../dto/find-incoming-document-status-histories-query.dto";
+import { FindIncomingDocumentTrackingStatusHistoriesQueryDto } from "../dto/find-incoming-document-tracking-status-history-query.dto";
 import { FindIncomingDocumentsQueryDto } from "../dto/find-incoming-documents-query.dto";
 import { GetIncomingDocumentAssignmentsDto } from "../dto/get-incoming-document-assignments-dto";
 import { IncomingDocumentDetailsDto } from "../dto/incoming-document-details.dto";
@@ -52,6 +53,7 @@ import { GetIncomingDocumentAssignmentsQuery } from "../query/get-incoming-docum
 import { GetIncomingDocumentAssignmentsByRoutingIdQuery } from "../query/get-incoming-document-assignments-by-routing-id/get-incoming-document-assignments-by-routing-id.query";
 import { GetIncomingDocumentDetailsQuery } from "../query/get-incoming-document-detials/get-incoming-document-details.query";
 import { GetIncomingDocumentTrackingQuery } from "../query/get-incoming-document-tracking/get-incoming-document-tracking.query";
+import { GetIncomingDocumentTrackingStatusHistoriesQuery } from "../query/get-incoming-document-tracking-status-history/get-incoming-document-tracking-status-history.query";
 import { GetIncomingDocumentFileStreamQuery } from "../query/get-incoming-file-stream/get-incoming-document-file-stream.query";
 import { GetReceiverQueueDetailsQuery } from "../query/get-receiver-queue-details/get-receiver-queue-details.query";
 import { SearchRoutedDivisionQuery } from "../query/search-routed-division/search-routed-division.query";
@@ -253,6 +255,21 @@ export class IncomingDocumentController {
   @Throttle({ tracking: {} })
   async getTracking(@Param("token") token: string) {
     return this.queryBus.execute(new GetIncomingDocumentTrackingQuery(token));
+  }
+
+  // Client tracking: incoming document status histories
+  @Public()
+  @Get(":token/tracking/status-histories")
+  @UseGuards(TrackingThrottlerGuard)
+  @SkipThrottle({ default: true })
+  @Throttle({ tracking: {} })
+  async getTrackingStatusHistories(
+    @Param("token") token: string,
+    @Query() query: FindIncomingDocumentTrackingStatusHistoriesQueryDto,
+  ) {
+    return this.queryBus.execute(
+      new GetIncomingDocumentTrackingStatusHistoriesQuery(token, query),
+    );
   }
 
   @Delete(":incomingDocumentId/assignments/:assignmentId")

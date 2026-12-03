@@ -5,6 +5,7 @@ import { EventBus } from "@nestjs/cqrs";
 import { buildDocumentKey } from "../../../../../../storage/s3/buildDocumentKey";
 import { S3Service } from "../../../../../../storage/s3/s3.service";
 import { DocumentFileService } from "../../../../document-file/service/document-file.service";
+import { DocumentTrackingTokenService } from "../../../../document-file/service/document-tracking-token.service";
 import { generateDocumentCode } from "../../../../utils/document-code.util";
 import { capitalizeWords } from "../../../../../../util/capitalizer";
 import { IncomingDocumentsReadRepository } from "../../../repository/incoming-document-repository/incoming-document.read.repository";
@@ -29,6 +30,7 @@ describe("CreateIncomingDocumentHandler", () => {
   let documentFileService: { create: jest.Mock; updateCode: jest.Mock };
   let s3Service: { upload: jest.Mock; delete: jest.Mock };
   let assignmentCounterService: { createIncomingDocumentCount: jest.Mock };
+  let trackingService: { create: jest.Mock };
   let eventBus: { publish: jest.Mock };
 
   beforeEach(async () => {
@@ -59,6 +61,9 @@ describe("CreateIncomingDocumentHandler", () => {
     assignmentCounterService = {
       createIncomingDocumentCount: jest.fn().mockResolvedValue(undefined),
     };
+    trackingService = {
+      create: jest.fn().mockResolvedValue("tracking-token-123"),
+    };
     eventBus = { publish: jest.fn() };
 
     (buildDocumentKey as jest.Mock).mockReturnValue("incoming/2024/01/test-key");
@@ -73,6 +78,7 @@ describe("CreateIncomingDocumentHandler", () => {
         { provide: DocumentFileService, useValue: documentFileService },
         { provide: S3Service, useValue: s3Service },
         { provide: AssignmentCounterService, useValue: assignmentCounterService },
+        { provide: DocumentTrackingTokenService, useValue: trackingService },
         { provide: EventBus, useValue: eventBus },
       ],
     }).compile();
@@ -141,10 +147,12 @@ describe("CreateIncomingDocumentHandler", () => {
       );
       expect(documentFileService.updateCode).toHaveBeenCalledWith("file-123", "INC-2024-0001", expect.any(Object));
       expect(assignmentCounterService.createIncomingDocumentCount).toHaveBeenCalledWith("doc-123", expect.any(Object));
+      expect(trackingService.create).toHaveBeenCalledWith("file-123", expect.any(Object));
       expect(result).toEqual({
         id: "doc-123",
         documentFileId: "file-123",
         code: "INC-2024-0001",
+        trackingToken: "tracking-token-123",
       });
     });
 
@@ -189,6 +197,46 @@ describe("CreateIncomingDocumentHandler", () => {
       expect(capitalizeWords).toHaveBeenCalledWith("test subject");
       expect(capitalizeWords).toHaveBeenCalledWith("test from");
       expect(capitalizeWords).toHaveBeenCalledWith("test to");
+    });
+
+    it("should throw ConflictException when duplicate document exists", async () => {
+      incomingReadRepository.checkDuplicates.mockResolvedValue({
+        type: "conflict",
+        conflicts: [
+          { id: "existing-doc-1", code: "INC-2024-0001", columns: ["subject", "document_from"] },
+        ],
+      });
+
+      const command = createCommand();
+      await expect(handler.execute(command)).rejects.toThrow(ConflictException);
+      await expect(handler.execute(command)).rejects.toMatchObject({
+        response: {
+          code: "INCOMING_DOCUMENT_DUPLICATE_CONFLICT",
+          message: "An incoming document with the same subject and document source already exists.",
+          conflicts: [
+            { id: "existing-doc-1", code: "INC-2024-0001", columns: ["subject", "document_from"] },
+          ],
+        },
+      });
+
+      // Should not proceed to S3 upload or DB operations when duplicate detected
+      expect(s3Service.upload).not.toHaveBeenCalled();
+      expect(incomingWriteRepository.create).not.toHaveBeenCalled();
+      expect(documentFileService.create).not.toHaveBeenCalled();
+    });
+
+    it("should skip duplicate check when force is true", async () => {
+      const command = createCommand({ force: true });
+
+      await handler.execute(command);
+
+      expect(incomingReadRepository.checkDuplicates).toHaveBeenCalledWith(
+        expect.any(Object),
+        expect.objectContaining({ force: true }),
+      );
+      // Should proceed with creation when force is true
+      expect(s3Service.upload).toHaveBeenCalled();
+      expect(incomingWriteRepository.create).toHaveBeenCalled();
     });
   });
 });

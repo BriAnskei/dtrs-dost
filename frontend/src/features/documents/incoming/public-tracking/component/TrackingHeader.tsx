@@ -3,7 +3,8 @@ import CompanyLogo from "../../../../../components/logo/CompanyLogo";
 export default function TrackingHeader() {
   return (
     <header className="border-b border-gray-100 bg-white">
-      <div className="flex w-full items-center gap-3 px-4 py-3 sm:px-6 lg:px-8">
+      {/* Same max width and padding as <main> so the logo lines up with the content. */}
+      <div className="mx-auto flex w-full max-w-5xl items-center gap-3 px-4 py-3 sm:px-6 lg:px-8">
         <CompanyLogo forceLight size={36} />
         <div className="leading-tight">
           <p className="text-theme-sm font-semibold text-gray-800">

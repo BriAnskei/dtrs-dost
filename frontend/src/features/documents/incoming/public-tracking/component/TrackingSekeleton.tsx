@@ -26,19 +26,42 @@ export default function TrackingSkeleton() {
         ))}
       </div>
 
-      {/* Document + details */}
-      <div className={card}>
-        <Skeleton width={60} height={10} />
-        <Skeleton width="85%" height={18} className="mt-1" />
-        <Skeleton width="45%" height={12} className="mt-2" />
-      </div>
-      <div className={`${card} space-y-4`}>
-        {[0, 1, 2, 3].map((i) => (
-          <div key={i}>
-            <Skeleton width={80} height={10} />
-            <Skeleton width="65%" height={14} className="mt-1" />
+      {/* Same two-column grid as the real content */}
+      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-12">
+        <div className="space-y-4 lg:col-span-7">
+          {/* Document */}
+          <div className={card}>
+            <Skeleton width={60} height={10} />
+            <Skeleton width="85%" height={18} className="mt-1" />
+            <Skeleton width="45%" height={12} className="mt-2" />
           </div>
-        ))}
+
+          {/* Details */}
+          <div className={`${card} space-y-4`}>
+            {[0, 1, 2, 3].map((i) => (
+              <div key={i}>
+                <Skeleton width={80} height={10} />
+                <Skeleton width="65%" height={14} className="mt-1" />
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="space-y-4 lg:col-span-5">
+          {/* Updates */}
+          <div className={card}>
+            <Skeleton width={140} height={14} />
+            <div className="mt-4 flex gap-3">
+              <Skeleton circle width={16} height={16} />
+              <div className="flex-1">
+                <Skeleton width={110} height={14} />
+                <Skeleton width="80%" height={12} className="mt-2" />
+                <Skeleton width={90} height={10} className="mt-2" />
+              </div>
+            </div>
+            <Skeleton height={36} className="mt-4" borderRadius={8} />
+          </div>
+        </div>
       </div>
     </div>
   );
