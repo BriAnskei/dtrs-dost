@@ -108,6 +108,18 @@ function makeHookReturn(overrides: Partial<TableHookReturn> = {}): TableHookRetu
       close: vi.fn(),
       confirm: vi.fn(),
     },
+    trackingModal: {
+      isOpen: false,
+      open: vi.fn(),
+      close: vi.fn(),
+      generate: vi.fn(),
+      isPending: false,
+      isError: false,
+      trackingUrl: null,
+    },
+    trackingTarget: null,
+    openTracking: vi.fn(),
+    closeTracking: vi.fn(),
     ...overrides,
   };
 }

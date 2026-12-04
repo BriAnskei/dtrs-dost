@@ -479,10 +479,10 @@ describe("IncomingDocumentDetailPanel", () => {
   });
 
   describe("footer actions", () => {
-    it("renders Assign Divisions button", () => {
+    it("renders Assign Division button", () => {
       render(<IncomingDocumentDetailPanel row={DOC_A} onClose={onClose} />);
 
-      expect(screen.getByText("Assign Divisions")).toBeInTheDocument();
+      expect(screen.getByText("Assign Division")).toBeInTheDocument();
     });
 
     it("renders View Full Details button", () => {
@@ -491,13 +491,13 @@ describe("IncomingDocumentDetailPanel", () => {
       expect(screen.getByText("View Full Details")).toBeInTheDocument();
     });
 
-    it("calls onAssignDivisions when Assign Divisions clicked", () => {
+    it("calls onAssignDivisions when Assign Division clicked", () => {
       const onAssignDivisions = vi.fn();
       mockUseDetailPanel.mockReturnValue(makeHookReturn({ onAssignDivisions }));
 
       render(<IncomingDocumentDetailPanel row={DOC_A} onClose={onClose} />);
 
-      fireEvent.click(screen.getByText("Assign Divisions"));
+      fireEvent.click(screen.getByText("Assign Division"));
 
       expect(onAssignDivisions).toHaveBeenCalledTimes(1);
     });

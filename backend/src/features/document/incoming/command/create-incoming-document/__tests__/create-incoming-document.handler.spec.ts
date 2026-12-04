@@ -1,13 +1,13 @@
 import { ConflictException } from "@nestjs/common";
+import { EventBus } from "@nestjs/cqrs";
 import { Test, type TestingModule } from "@nestjs/testing";
 import { DataSource } from "typeorm";
-import { EventBus } from "@nestjs/cqrs";
 import { buildDocumentKey } from "../../../../../../storage/s3/buildDocumentKey";
 import { S3Service } from "../../../../../../storage/s3/s3.service";
+import { capitalizeWords } from "../../../../../../util/capitalizer";
 import { DocumentFileService } from "../../../../document-file/service/document-file.service";
 import { DocumentTrackingTokenService } from "../../../../document-file/service/document-tracking-token.service";
 import { generateDocumentCode } from "../../../../utils/document-code.util";
-import { capitalizeWords } from "../../../../../../util/capitalizer";
 import { IncomingDocumentsReadRepository } from "../../../repository/incoming-document-repository/incoming-document.read.repository";
 import { IncomingDocumentsWriteRepository } from "../../../repository/incoming-document-repository/incoming-document.write.repository";
 import { AssignmentCounterService } from "../../../services/assignment-counter.service";
@@ -17,7 +17,11 @@ import { CreateIncomingDocumentHandler } from "../create-incoming-document.handl
 jest.mock("../../../../../../storage/s3/buildDocumentKey");
 jest.mock("../../../../../../util/capitalizer", () => ({
   capitalizeWords: jest.fn((str: string) =>
-    str.trim().split(/\s+/).map((word: string) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()).join(" ")
+    str
+      .trim()
+      .split(/\s+/)
+      .map((word: string) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
+      .join(" "),
   ),
 }));
 jest.mock("../../../../../document/utils/document-code.util");
@@ -35,9 +39,9 @@ describe("CreateIncomingDocumentHandler", () => {
 
   beforeEach(async () => {
     dataSource = {
-      transaction: jest.fn().mockImplementation(async (cb: (manager: any) => Promise<unknown>) =>
-        cb({}),
-      ),
+      transaction: jest
+        .fn()
+        .mockImplementation(async (cb: (manager: any) => Promise<unknown>) => cb({})),
     };
 
     incomingWriteRepository = {
@@ -51,7 +55,12 @@ describe("CreateIncomingDocumentHandler", () => {
       checkDuplicates: jest.fn().mockResolvedValue({ type: "none" }),
     };
     documentFileService = {
-      create: jest.fn().mockResolvedValue({ id: "file-123", file_name: "test.pdf", object_key: "incoming/2024/01/test.pdf", uploader_id: "user-123" }),
+      create: jest.fn().mockResolvedValue({
+        id: "file-123",
+        file_name: "test.pdf",
+        object_key: "incoming/2024/01/test.pdf",
+        uploader_id: "user-123",
+      }),
       updateCode: jest.fn().mockResolvedValue(undefined),
     };
     s3Service = {
@@ -86,16 +95,18 @@ describe("CreateIncomingDocumentHandler", () => {
     handler = module.get<CreateIncomingDocumentHandler>(CreateIncomingDocumentHandler);
   });
 
-  const createCommand = (overrides: Partial<{
-    subject: string;
-    document_from: string;
-    recipient: string;
-    date_received: string;
-    summary: string;
-    force: boolean;
-    file: Express.Multer.File;
-    uploaderId: string;
-  }> = {}) => {
+  const createCommand = (
+    overrides: Partial<{
+      subject: string;
+      document_from: string;
+      recipient: string;
+      date_received: string;
+      summary: string;
+      force: boolean;
+      file: Express.Multer.File;
+      uploaderId: string;
+    }> = {},
+  ) => {
     return new CreateIncomingDocumentCommand(
       {
         subject: overrides.subject ?? "Test Subject",
@@ -105,11 +116,12 @@ describe("CreateIncomingDocumentHandler", () => {
         summary: overrides.summary ?? "Test summary",
         force: overrides.force ?? false,
       },
-      overrides.file ?? {
-        originalname: "test.pdf",
-        buffer: Buffer.from("test content"),
-        mimetype: "application/pdf",
-      } as Express.Multer.File,
+      overrides.file ??
+        ({
+          originalname: "test.pdf",
+          buffer: Buffer.from("test content"),
+          mimetype: "application/pdf",
+        } as Express.Multer.File),
       overrides.uploaderId ?? "user-123",
     );
   };
@@ -119,13 +131,24 @@ describe("CreateIncomingDocumentHandler", () => {
       const command = createCommand();
       const result = await handler.execute(command);
 
-      expect(s3Service.upload).toHaveBeenCalledWith("incoming/2024/01/test-key", expect.any(Buffer), "application/pdf");
-      expect(incomingWriteRepository.acquireLock).toHaveBeenCalledWith(expect.any(Object), "Test Subject", "Test From");
-      expect(incomingReadRepository.checkDuplicates).toHaveBeenCalledWith(expect.any(Object), {
-        subject: "Test Subject",
-        documentFrom: "Test From",
-        force: false,
-      });
+      expect(s3Service.upload).toHaveBeenCalledWith(
+        "incoming/2024/01/test-key",
+        expect.any(Buffer),
+        "application/pdf",
+      );
+      expect(incomingWriteRepository.acquireLock).toHaveBeenCalledWith(
+        expect.any(Object),
+        "Test Subject",
+        "Test From",
+      );
+      expect(incomingReadRepository.checkDuplicates).toHaveBeenCalledWith(
+        expect.any(Object),
+        {
+          subject: "Test Subject",
+          documentFrom: "Test From",
+          force: false,
+        },
+      );
       expect(documentFileService.create).toHaveBeenCalledWith(
         expect.objectContaining({
           file_name: "test.pdf",
@@ -145,8 +168,15 @@ describe("CreateIncomingDocumentHandler", () => {
         }),
         expect.any(Object),
       );
-      expect(documentFileService.updateCode).toHaveBeenCalledWith("file-123", "INC-2024-0001", expect.any(Object));
-      expect(assignmentCounterService.createIncomingDocumentCount).toHaveBeenCalledWith("doc-123", expect.any(Object));
+      expect(documentFileService.updateCode).toHaveBeenCalledWith(
+        "file-123",
+        "INC-2024-0001",
+        expect.any(Object),
+      );
+      expect(assignmentCounterService.createIncomingDocumentCount).toHaveBeenCalledWith(
+        "doc-123",
+        expect.any(Object),
+      );
       expect(trackingService.create).toHaveBeenCalledWith("file-123", expect.any(Object));
       expect(result).toEqual({
         id: "doc-123",
@@ -203,7 +233,11 @@ describe("CreateIncomingDocumentHandler", () => {
       incomingReadRepository.checkDuplicates.mockResolvedValue({
         type: "conflict",
         conflicts: [
-          { id: "existing-doc-1", code: "INC-2024-0001", columns: ["subject", "document_from"] },
+          {
+            id: "existing-doc-1",
+            code: "INC-2024-0001",
+            columns: ["subject", "document_from"],
+          },
         ],
       });
 
@@ -212,9 +246,14 @@ describe("CreateIncomingDocumentHandler", () => {
       await expect(handler.execute(command)).rejects.toMatchObject({
         response: {
           code: "INCOMING_DOCUMENT_DUPLICATE_CONFLICT",
-          message: "An incoming document with the same subject and document source already exists.",
+          message:
+            "An incoming document with the same subject and document source already exists.",
           conflicts: [
-            { id: "existing-doc-1", code: "INC-2024-0001", columns: ["subject", "document_from"] },
+            {
+              id: "existing-doc-1",
+              code: "INC-2024-0001",
+              columns: ["subject", "document_from"],
+            },
           ],
         },
       });

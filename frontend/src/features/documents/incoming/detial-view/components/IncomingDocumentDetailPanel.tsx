@@ -6,15 +6,17 @@ import DetailPanel, {
   DetailFieldGrid,
   DetailSection,
 } from "../../../../../components/master-detail/DetailPanel";
-import KebabMenu, { type KebabAction } from "../../../../../components/ui/kebab-menu/KebabMenu";
 import StatusBadge, {
   INCOMING_STATUS_BADGE,
 } from "../../../../../components/ui/badge/StatusBadge";
+import KebabMenu, {
+  type KebabAction,
+} from "../../../../../components/ui/kebab-menu/KebabMenu";
 import { formatDisplayName } from "../../../../../utils/formant-display-name";
 import AssignDivisionModal from "../../shared/component/modal/AssignDivisionModal";
 import ChangeStatusModal from "../../shared/component/modal/ChangeStatusModal";
-import RegenerateTrackingModal from "../../shared/tracking/components/RegenerateTrackingModal";
 import { STATUS_LABEL } from "../../shared/hooks/use-change-status-modal";
+import RegenerateTrackingModal from "../../shared/tracking/components/RegenerateTrackingModal";
 import type { IncomingDocumentRow } from "../../types/incoming-document-row.type";
 import { useIncomingDocumentDetailPanel } from "../hooks/use-incoming-document-detials-panel";
 
@@ -119,7 +121,7 @@ export default function IncomingDocumentDetailPanel({
               className="inline-flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-gray-200 bg-white px-4 py-2.5 text-theme-sm font-medium text-gray-700 transition hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-secondary/40 dark:border-white/8 dark:bg-white/3 dark:text-gray-200 dark:hover:bg-white/5 sm:flex-none"
             >
               <GitBranch className="h-4 w-4" aria-hidden="true" />
-              Assign Divisions
+              Assign Division
             </button>
             <button
               type="button"
@@ -159,7 +161,11 @@ export default function IncomingDocumentDetailPanel({
                         aria-hidden="true"
                       />
                     </button>
-                    <KebabMenu actions={headerActions} title="Document actions" className="shrink-0" />
+                    <KebabMenu
+                      actions={headerActions}
+                      title="Document actions"
+                      className="shrink-0"
+                    />
                   </div>
                 </div>
 

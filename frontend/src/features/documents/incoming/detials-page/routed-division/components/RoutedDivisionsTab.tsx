@@ -1,4 +1,4 @@
-import { ChevronRight, Plus } from "lucide-react";
+import { ChevronRight, GitBranch } from "lucide-react";
 import Skeleton, { SkeletonTheme } from "react-loading-skeleton";
 import TableShell, {
   type TableShellColumn,
@@ -20,7 +20,6 @@ const primaryButton =
 
 // TableShell applies this as a fixed height (not a max-height), so the table
 // keeps the same size regardless of how many rows load.
-const TABLE_HEIGHT = "560px";
 
 /* -------------------------------------------------------------------------- */
 /*  Summary stat                                                              */
@@ -150,8 +149,8 @@ export default function RoutedDivisionsTab({ doc }: RoutedDivisionsTabProps) {
               title={isComplete ? completeHint : undefined}
               className={primaryButton}
             >
-              <Plus className="h-4 w-4" aria-hidden="true" />
-              Route to division
+              <GitBranch className="h-4 w-4" aria-hidden="true" />
+              Assign division
             </button>
           </div>
 
