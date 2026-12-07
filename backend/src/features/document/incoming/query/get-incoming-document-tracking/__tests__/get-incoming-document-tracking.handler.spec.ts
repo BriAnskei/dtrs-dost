@@ -128,7 +128,9 @@ describe("GetIncomingDocumentTrackingHandler", () => {
         const query = createQuery();
 
         await expect(handler.execute(query)).rejects.toThrow(NotFoundException);
-        await expect(handler.execute(query)).rejects.toThrow("Document file not found.");
+        await expect(handler.execute(query)).rejects.toThrow(
+          "This document is no longer available for tracking. Please contact the Provincial Engineering Office for assistance.",
+        );
       });
 
       it("should not check incoming document when queue is PENDING", async () => {
@@ -203,7 +205,9 @@ describe("GetIncomingDocumentTrackingHandler", () => {
         const query = createQuery();
 
         await expect(handler.execute(query)).rejects.toThrow(NotFoundException);
-        await expect(handler.execute(query)).rejects.toThrow("Document file not found.");
+        await expect(handler.execute(query)).rejects.toThrow(
+          "This document is no longer available for tracking. Please contact the Provincial Engineering Office for assistance.",
+        );
       });
     });
 
@@ -278,7 +282,9 @@ describe("GetIncomingDocumentTrackingHandler", () => {
         const query = createQuery();
 
         await expect(handler.execute(query)).rejects.toThrow(NotFoundException);
-        await expect(handler.execute(query)).rejects.toThrow("Document file not found.");
+        await expect(handler.execute(query)).rejects.toThrow(
+          "This document is no longer available for tracking. Please contact the Provincial Engineering Office for assistance.",
+        );
       });
     });
 
@@ -314,7 +320,9 @@ describe("GetIncomingDocumentTrackingHandler", () => {
         const query = createQuery();
 
         await expect(handler.execute(query)).rejects.toThrow(NotFoundException);
-        await expect(handler.execute(query)).rejects.toThrow("Document file not found.");
+        await expect(handler.execute(query)).rejects.toThrow(
+          "This document is no longer available for tracking. Please contact the Provincial Engineering Office for assistance.",
+        );
       });
     });
 

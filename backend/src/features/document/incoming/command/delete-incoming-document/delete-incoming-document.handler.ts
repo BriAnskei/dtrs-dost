@@ -5,6 +5,7 @@ import {
 } from "@nestjs/common";
 import { CommandHandler, ICommandHandler } from "@nestjs/cqrs";
 import { DataSource } from "typeorm";
+import { FileDeletionStore } from "../../../../../storage/file-deletion/file-deletion.store";
 import { DocumentFileRepository } from "../../../document-file/repository/document-file.repository";
 import { DocumentTrackingTokenRepository } from "../../../document-file/repository/document-tracking-token.repository";
 import { IncomingDocumentsReadRepository } from "../../repository/incoming-document-repository/active/incoming-document.read.repository";
@@ -21,6 +22,7 @@ export class DeleteIncomingDocumentHandler
     private readonly incomingWriteRepository: IncomingDocumentsWriteRepository,
     private readonly documentTrackingTokenRepository: DocumentTrackingTokenRepository,
     private readonly documentFileRepository: DocumentFileRepository,
+    private readonly fileDeletionStore: FileDeletionStore,
   ) {}
 
   async execute(command: DeleteIncomingDocumentCommand): Promise<void> {
@@ -43,6 +45,17 @@ export class DeleteIncomingDocumentHandler
       }
 
       const documentFileId = incomingDocument.document_file_id;
+
+      const documentFile = await this.documentFileRepository.findById(
+        documentFileId,
+        manager,
+      );
+
+      if (!documentFile) {
+        throw new NotFoundException("Document file not found.");
+      }
+
+      await this.fileDeletionStore.enqueue(manager, documentFile.object_key);
 
       await this.documentTrackingTokenRepository.deleteByDocumentFileId(
         manager,

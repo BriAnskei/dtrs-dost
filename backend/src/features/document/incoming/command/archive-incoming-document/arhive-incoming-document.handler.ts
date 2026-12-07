@@ -1,7 +1,7 @@
 import { ConflictException, Injectable, NotFoundException } from "@nestjs/common";
 import { CommandHandler, ICommandHandler } from "@nestjs/cqrs";
 import { DataSource } from "typeorm";
-import { IncomingDocumentStatus } from "../../enums/incoming-document-status.enum";
+import { IncomingDocumentStatus } from "../../entities/incoming-document-entity";
 import { IncomingDocumentsReadRepository } from "../../repository/incoming-document-repository/active/incoming-document.read.repository";
 import { IncomingDocumentsWriteRepository } from "../../repository/incoming-document-repository/active/incoming-document.write.repository";
 import { ArchiveIncomingDocumentCommand } from "./archive-incoming-document.command";
