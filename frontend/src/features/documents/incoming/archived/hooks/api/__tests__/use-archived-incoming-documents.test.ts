@@ -6,23 +6,12 @@ import { renderHook, act } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { FindArchivedIncomingDocumentsParams } from "../../types/archived-incoming-document.types";
 
-// ─── Hoisted mocks ───────────────────────────────────────────────────────
-const { mockUseInfiniteQuery } = vi.hoisted(() => ({
-  mockUseInfiniteQuery: vi.fn(),
-}));
-
-vi.mock("@tanstack/react-query", () => ({
-  useInfiniteQuery: mockUseInfiniteQuery,
-}));
-
-vi.mock("../../../service/arhived-incoming-document.service", () => ({
-  ArchivedIncomingDocumentService: {
-    findAll: vi.fn(),
-  },
-}));
-
+// Import after mocks are set up (manual mock in __mocks__)
+import { useInfiniteQuery } from "@tanstack/react-query";
+import { ArchivedIncomingDocumentService } from "../../../../service/arhived-incoming-document.service";
 import { useArchivedIncomingDocuments } from "../use-archived-incoming-documents";
-import { ArchivedIncomingDocumentService } from "../../../service/arhived-incoming-document.service";
+
+const mockUseInfiniteQuery = vi.mocked(useInfiniteQuery);
 
 // ─── Fixtures ────────────────────────────────────────────────────────────
 const MOCK_RESPONSE_PAGE_1 = {
@@ -52,7 +41,7 @@ function wireInfiniteQuery(overrides: Partial<{
     { data: MOCK_RESPONSE_PAGE_2.data, nextCursor: MOCK_RESPONSE_PAGE_2.nextCursor },
   ];
 
-  mockUseInfiniteQuery.mockReturnValue({
+  const returnValue = {
     data: {
       pages: pages.map((p) => ({ data: p.data, nextCursor: p.nextCursor })),
       pageParams: [undefined, "cursor-123"],
@@ -63,7 +52,9 @@ function wireInfiniteQuery(overrides: Partial<{
     fetchNextPage: vi.fn(),
     hasNextPage: overrides.nextCursor !== undefined ?? MOCK_RESPONSE_PAGE_1.nextCursor !== undefined,
     isFetchingNextPage: overrides.isFetchingNextPage ?? false,
-  });
+  };
+
+  mockUseInfiniteQuery.mockReturnValue(returnValue);
 }
 
 // ─── Tests ────────────────────────────────────────────────────────────────
@@ -114,6 +105,18 @@ describe("useArchivedIncomingDocuments", () => {
   });
 
   it("returns data from query", () => {
+    const returnValue = {
+      data: { pages: [{ data: [1, 2] }, { data: [3] }], pageParams: [undefined, "cursor-123"] },
+      isLoading: false,
+      isError: false,
+      error: null,
+      fetchNextPage: vi.fn(),
+      hasNextPage: false,
+      isFetchingNextPage: false,
+    };
+
+    mockUseInfiniteQuery.mockReturnValue(returnValue);
+
     const { result } = renderHook(() =>
       useArchivedIncomingDocuments({ search: "", sort: "NEWEST_ARCHIVED" }),
     );

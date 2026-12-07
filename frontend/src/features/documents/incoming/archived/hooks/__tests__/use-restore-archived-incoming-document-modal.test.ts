@@ -20,14 +20,14 @@ vi.mock("@tanstack/react-query", () => ({
   useQueryClient: mockUseQueryClient,
 }));
 
-vi.mock("../../../../../lib/api-error", () => ({
+vi.mock("../../../../../../lib/api-error", () => ({
   getApiErrorMessage: vi.fn(),
   getErrorStatus: vi.fn(),
   isNetworkError: vi.fn(),
 }));
 
 import { useRestoreArchivedIncomingDocumentModal } from "../use-restore-archived-incoming-document-modal";
-import { getApiErrorMessage, getErrorStatus, isNetworkError } from "../../../../../lib/api-error";
+import { getApiErrorMessage, getErrorStatus, isNetworkError } from "../../../../../../lib/api-error";
 
 // ─── Fixtures ────────────────────────────────────────────────────────────
 const TEST_DOC: ArchivedIncomingDocumentRow = {

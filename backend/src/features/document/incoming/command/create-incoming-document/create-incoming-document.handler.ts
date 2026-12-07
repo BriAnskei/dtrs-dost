@@ -5,6 +5,7 @@ import { FileDeletionService } from "../../../../../storage/file-deletion/file-d
 import { buildDocumentKey } from "../../../../../storage/s3/buildDocumentKey";
 import { S3Service } from "../../../../../storage/s3/s3.service";
 import { capitalizeWords } from "../../../../../util/capitalizer";
+import { DocumentAuditService } from "../../../audit/service/document-audit.service";
 import { DocumentFileService } from "../../../document-file/service/document-file.service";
 import { DocumentTrackingTokenService } from "../../../document-file/service/document-tracking-token.service";
 import { generateDocumentCode } from "../../../utils/document-code.util";
@@ -21,13 +22,15 @@ export class CreateIncomingDocumentHandler
   constructor(
     private readonly incomingWriteRepository: IncomingDocumentsWriteRepository,
     private readonly incomingReadRepository: IncomingDocumentsReadRepository,
-    private readonly dataSource: DataSource,
     private readonly documentFileService: DocumentFileService,
-    private readonly s3Service: S3Service,
     private readonly assignmentCounterService: AssignmentCounterService,
     private readonly trackingService: DocumentTrackingTokenService,
+    private readonly documentAuditService: DocumentAuditService,
+
     private readonly fileDeletion: FileDeletionService,
     private readonly eventBus: EventBus,
+    private readonly s3Service: S3Service,
+    private readonly dataSource: DataSource,
   ) {}
 
   async execute(command: CreateIncomingDocumentCommand) {

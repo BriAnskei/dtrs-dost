@@ -3,6 +3,7 @@ import { TypeOrmModule } from "@nestjs/typeorm";
 import { FileDeletionModule } from "../../../storage/file-deletion/file-deletion.module";
 import { StorageModule } from "../../../storage/storage.module";
 import { UserModule } from "../../user/user.module";
+import { DocumentAuditModule } from "../audit/document-audit.module";
 import { DocumentFileModule } from "../document-file/document-file.module";
 import { ExtractedDocumentQueueModule } from "../extracted-document-queue/extracted-document-queue.module";
 import { ArchiveIncomingDocumentHandler } from "./command/archive-incoming-document/arhive-incoming-document.handler";
@@ -70,6 +71,7 @@ import { IncomingDocumentActivityService } from "./services/incoming-document-ac
     ]),
 
     UserModule,
+    DocumentAuditModule,
 
     DocumentFileModule,
     StorageModule,
