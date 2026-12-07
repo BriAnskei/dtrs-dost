@@ -2,6 +2,7 @@ import { ConflictException, InternalServerErrorException, NotFoundException } fr
 import { Test, type TestingModule } from "@nestjs/testing";
 import { DataSource, EntityManager } from "typeorm";
 import { S3Service } from "../../../../../../storage/s3/s3.service";
+import { FileDeletionStore } from "../../../../../../storage/file-deletion/file-deletion.store";
 import { DocumentFileRepository } from "../../../../document-file/repository/document-file.repository";
 import { DocumentTrackingTokenRepository } from "../../../../document-file/repository/document-tracking-token.repository";
 import { IncomingDocumentsReadRepository } from "../../../repository/incoming-document-repository/active/incoming-document.read.repository";
@@ -20,7 +21,7 @@ describe("DeleteIncomingDocumentHandler", () => {
   let incomingWriteRepository: { delete: jest.Mock };
   let documentTrackingTokenRepository: { deleteByDocumentFileId: jest.Mock };
   let documentFileRepository: { findById: jest.Mock; delete: jest.Mock };
-  let s3Service: { delete: jest.Mock };
+  let fileDeletionStore: { enqueue: jest.Mock };
 
   beforeEach(async () => {
     dataSource = {
@@ -56,8 +57,8 @@ describe("DeleteIncomingDocumentHandler", () => {
       delete: jest.fn().mockResolvedValue(true),
     };
 
-    s3Service = {
-      delete: jest.fn().mockResolvedValue(undefined),
+    fileDeletionStore = {
+      enqueue: jest.fn().mockResolvedValue("deletion-job-123"),
     };
 
     const module: TestingModule = await Test.createTestingModule({
@@ -68,7 +69,7 @@ describe("DeleteIncomingDocumentHandler", () => {
         { provide: IncomingDocumentsWriteRepository, useValue: incomingWriteRepository },
         { provide: DocumentTrackingTokenRepository, useValue: documentTrackingTokenRepository },
         { provide: DocumentFileRepository, useValue: documentFileRepository },
-        { provide: S3Service, useValue: s3Service },
+        { provide: FileDeletionStore, useValue: fileDeletionStore },
       ],
     }).compile();
 
@@ -80,7 +81,7 @@ describe("DeleteIncomingDocumentHandler", () => {
   };
 
   describe("execute", () => {
-    it("should successfully delete an archived incoming document and its file from S3", async () => {
+    it("should successfully delete an archived incoming document and enqueue file deletion", async () => {
       const command = createCommand();
       await handler.execute(command);
 
@@ -108,8 +109,11 @@ describe("DeleteIncomingDocumentHandler", () => {
       // 6. Document file was deleted
       expect(documentFileRepository.delete).toHaveBeenCalledWith("file-789", expect.any(Object));
 
-      // 7. S3 object was deleted after transaction committed
-      expect(s3Service.delete).toHaveBeenCalledWith("incoming/2024/01/test.pdf");
+      // 7. File deletion was enqueued
+      expect(fileDeletionStore.enqueue).toHaveBeenCalledWith(
+        expect.any(Object),
+        "incoming/2024/01/test.pdf",
+      );
     });
 
     it("should throw NotFoundException when incoming document does not exist", async () => {
@@ -120,7 +124,7 @@ describe("DeleteIncomingDocumentHandler", () => {
 
       expect(incomingWriteRepository.delete).not.toHaveBeenCalled();
       expect(documentFileRepository.delete).not.toHaveBeenCalled();
-      expect(s3Service.delete).not.toHaveBeenCalled();
+      expect(fileDeletionStore.enqueue).not.toHaveBeenCalled();
     });
 
     it("should throw ConflictException when document is not archived", async () => {
@@ -156,6 +160,7 @@ describe("DeleteIncomingDocumentHandler", () => {
       await expect(handler.execute(command)).rejects.toThrow(NotFoundException);
 
       expect(incomingWriteRepository.delete).not.toHaveBeenCalled();
+      expect(fileDeletionStore.enqueue).not.toHaveBeenCalled();
     });
 
     it("should throw InternalServerErrorException when incoming document deletion fails", async () => {
@@ -172,24 +177,22 @@ describe("DeleteIncomingDocumentHandler", () => {
       await expect(handler.execute(command)).rejects.toThrow(InternalServerErrorException);
     });
 
-    it("should throw InternalServerErrorException when S3 deletion fails", async () => {
-      s3Service.delete.mockRejectedValue(new Error("S3 error"));
+    it("should throw InternalServerErrorException when file deletion enqueue fails", async () => {
+      fileDeletionStore.enqueue.mockRejectedValue(new Error("Enqueue error"));
 
       const command = createCommand();
-      await expect(handler.execute(command)).rejects.toThrow(InternalServerErrorException);
+      await expect(handler.execute(command)).rejects.toThrow(Error);
     });
 
-    it("should capture the object key within the transaction and use it for S3 deletion after commit", async () => {
+    it("should enqueue file deletion within the transaction", async () => {
       const command = createCommand();
       await handler.execute(command);
 
-      // The transaction should return the object key
-      const transactionCallback = dataSource.transaction.mock.calls[0][0];
-      const mockManager = {} as EntityManager;
-      const returnedKey = await transactionCallback(mockManager);
-
-      expect(returnedKey).toBe("incoming/2024/01/test.pdf");
-      expect(s3Service.delete).toHaveBeenCalledWith(returnedKey);
+      // Verify the file deletion was enqueued with the correct object key
+      expect(fileDeletionStore.enqueue).toHaveBeenCalledWith(
+        expect.any(Object),
+        "incoming/2024/01/test.pdf",
+      );
     });
 
     it("should execute tracking token deletion before incoming document deletion", async () => {

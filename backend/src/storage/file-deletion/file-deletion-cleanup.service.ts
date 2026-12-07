@@ -16,7 +16,7 @@ export class FileDeletionCleanupService {
     private readonly s3Service: S3Service,
   ) {}
 
-  @Cron(CronExpression.EVERY_30_SECONDS, { waitForCompletion: true })
+  @Cron(CronExpression.EVERY_DAY_AT_10AM, { waitForCompletion: true })
   async processPendingDeletions(): Promise<void> {
     try {
       let batch: Awaited<ReturnType<FileDeletionStore["claim"]>>;
