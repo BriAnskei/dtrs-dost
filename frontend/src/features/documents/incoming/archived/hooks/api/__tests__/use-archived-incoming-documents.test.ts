@@ -2,13 +2,12 @@
  * Hook tests for `useArchivedIncomingDocuments`.
  */
 
-import { renderHook, act } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { FindArchivedIncomingDocumentsParams } from "../../types/archived-incoming-document.types";
-
 // Import after mocks are set up (manual mock in __mocks__)
 import { useInfiniteQuery } from "@tanstack/react-query";
+import { act, renderHook } from "@testing-library/react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ArchivedIncomingDocumentService } from "../../../../service/arhived-incoming-document.service";
+import type { FindArchivedIncomingDocumentsParams } from "../../types/archived-incoming-document.types";
 import { useArchivedIncomingDocuments } from "../use-archived-incoming-documents";
 
 const mockUseInfiniteQuery = vi.mocked(useInfiniteQuery);
@@ -23,19 +22,19 @@ const MOCK_RESPONSE_PAGE_1 = {
 };
 
 const MOCK_RESPONSE_PAGE_2 = {
-  data: [
-    { id: "3", code: "INC-003", subject: "Doc 3" },
-  ],
+  data: [{ id: "3", code: "INC-003", subject: "Doc 3" }],
   nextCursor: undefined,
 };
 
-function wireInfiniteQuery(overrides: Partial<{
-  pages: typeof MOCK_RESPONSE_PAGE_1["data"][][];
-  nextCursor: string | undefined;
-  isLoading: boolean;
-  isError: boolean;
-  isFetchingNextPage: boolean;
-}> = {}) {
+function wireInfiniteQuery(
+  overrides: Partial<{
+    pages: (typeof MOCK_RESPONSE_PAGE_1)["data"][][];
+    nextCursor: string | undefined;
+    isLoading: boolean;
+    isError: boolean;
+    isFetchingNextPage: boolean;
+  }> = {},
+) {
   const pages = overrides.pages ?? [
     { data: MOCK_RESPONSE_PAGE_1.data, nextCursor: MOCK_RESPONSE_PAGE_1.nextCursor },
     { data: MOCK_RESPONSE_PAGE_2.data, nextCursor: MOCK_RESPONSE_PAGE_2.nextCursor },
@@ -50,7 +49,8 @@ function wireInfiniteQuery(overrides: Partial<{
     isError: overrides.isError ?? false,
     error: overrides.isError ? new Error("Query failed") : null,
     fetchNextPage: vi.fn(),
-    hasNextPage: overrides.nextCursor !== undefined ?? MOCK_RESPONSE_PAGE_1.nextCursor !== undefined,
+    hasNextPage:
+      overrides.nextCursor !== undefined ?? MOCK_RESPONSE_PAGE_1.nextCursor !== undefined,
     isFetchingNextPage: overrides.isFetchingNextPage ?? false,
   };
 
@@ -106,7 +106,10 @@ describe("useArchivedIncomingDocuments", () => {
 
   it("returns data from query", () => {
     const returnValue = {
-      data: { pages: [{ data: [1, 2] }, { data: [3] }], pageParams: [undefined, "cursor-123"] },
+      data: {
+        pages: [{ data: [1, 2] }, { data: [3] }],
+        pageParams: [undefined, "cursor-123"],
+      },
       isLoading: false,
       isError: false,
       error: null,
@@ -170,20 +173,27 @@ describe("useArchivedIncomingDocuments", () => {
   });
 
   it("uses initialPageParam as undefined", () => {
-    renderHook(() => useArchivedIncomingDocuments({ search: "", sort: "NEWEST_ARCHIVED" }));
+    renderHook(() =>
+      useArchivedIncomingDocuments({ search: "", sort: "NEWEST_ARCHIVED" }),
+    );
 
     const call = mockUseInfiniteQuery.mock.calls[0][0];
     expect(call.initialPageParam).toBeUndefined();
   });
 
   it("getNextPageParam returns nextCursor from last page", () => {
-    renderHook(() => useArchivedIncomingDocuments({ search: "", sort: "NEWEST_ARCHIVED" }));
+    renderHook(() =>
+      useArchivedIncomingDocuments({ search: "", sort: "NEWEST_ARCHIVED" }),
+    );
 
     const call = mockUseInfiniteQuery.mock.calls[0][0];
     const lastPage = { data: MOCK_RESPONSE_PAGE_2.data, nextCursor: undefined };
     expect(call.getNextPageParam(lastPage)).toBeUndefined();
 
-    const lastPageWithCursor = { data: MOCK_RESPONSE_PAGE_1.data, nextCursor: "cursor-123" };
+    const lastPageWithCursor = {
+      data: MOCK_RESPONSE_PAGE_1.data,
+      nextCursor: "cursor-123",
+    };
     expect(call.getNextPageParam(lastPageWithCursor)).toBe("cursor-123");
   });
 
