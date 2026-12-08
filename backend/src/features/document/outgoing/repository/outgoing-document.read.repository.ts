@@ -1,8 +1,9 @@
 import { BadRequestException, Injectable } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
-import { Repository, SelectQueryBuilder } from "typeorm";
+import { EntityManager, Repository, SelectQueryBuilder } from "typeorm";
 import { decodeCursor, encodeCursor } from "../../../../common/pagination/cursor";
 import { PaginatedResponse } from "../../../../common/pagination/paginated-response";
+import { capitalizeWords } from "../../../../util/capitalizer";
 import { escapeLike } from "../../../../util/escapeLike";
 import { FindOutgoingDocumentsQueryDto } from "../dto/find-outgoing-documents-query.dto";
 import {
@@ -11,6 +12,10 @@ import {
 } from "../entities/outgoing-document-entity";
 import { OutgoingDocumentDateField } from "../enums/outgoing-document-date-field.enum";
 import { OutgoingDocumentSortOrder } from "../enums/outgoing-document-sort-order.enum";
+import {
+  DuplicateCheckResult,
+  DuplicateQueryResult,
+} from "../types/command/outgoing-document-duplicate.types";
 import { OutgoingDocumentCursor } from "../types/outgoing-document-cursor.type";
 
 type OutgoingQueryBuilder = SelectQueryBuilder<OutgoingDocumentEntity>;
@@ -155,18 +160,13 @@ export class OutgoingDocumentReadRepository {
       return;
     }
 
-    // date_prepared and date_received are DATE columns.
-    const column =
-      dateField === OutgoingDocumentDateField.DatePrepared
-        ? "outgoing.date_prepared"
-        : "outgoing.date_received";
-
+    // DatePrepared: date_prepared is a DATE column.
     if (startDate) {
-      queryBuilder.andWhere(`${column} >= :startDate`, { startDate });
+      queryBuilder.andWhere("outgoing.date_prepared >= :startDate", { startDate });
     }
 
     if (endDate) {
-      queryBuilder.andWhere(`${column} <= :endDate`, { endDate });
+      queryBuilder.andWhere("outgoing.date_prepared <= :endDate", { endDate });
     }
   }
 
@@ -315,5 +315,46 @@ export class OutgoingDocumentReadRepository {
       case OutgoingDocumentSortOrder.SubjectAsc:
         return document.subject;
     }
+  }
+
+  async checkDuplicates(
+    manager: EntityManager,
+    input: {
+      subject: string;
+      to: string;
+      force: boolean;
+    },
+  ): Promise<DuplicateCheckResult> {
+    if (input.force) {
+      return { type: "none" };
+    }
+
+    const subject = capitalizeWords(input.subject);
+    const to = capitalizeWords(input.to);
+
+    const rows = await manager
+      .createQueryBuilder(OutgoingDocumentEntity, "outgoing")
+      .innerJoin("outgoing.document_file", "file")
+      .select("outgoing.id", "id")
+      .addSelect("file.code", "code")
+      .addSelect("(outgoing.subject = :subject)", "subject_match")
+      .addSelect("(outgoing.to = :to)", "to_match")
+      .where("outgoing.subject = :subject", { subject })
+      .andWhere("outgoing.to = :to", { to })
+      .andWhere("outgoing.archived_at IS NULL")
+      .getRawMany<DuplicateQueryResult>();
+
+    if (rows.length === 0) {
+      return { type: "none" };
+    }
+
+    return {
+      type: "conflict",
+      conflicts: rows.map((row) => ({
+        id: row.id,
+        code: row.code,
+        columns: ["subject", "to"],
+      })),
+    };
   }
 }

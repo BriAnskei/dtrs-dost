@@ -6,7 +6,12 @@ import {
   hasRange,
 } from "../../../../components/ui/date/date-constants";
 import { useInfiniteScrollSentinel } from "../../../../hooks/user-infinite-scroll-sentinel";
-import { DEFAULT_DATE_FIELD, DEFAULT_SORT } from "../constants";
+import {
+  DEFAULT_DATE_FIELD,
+  DEFAULT_SORT,
+  DEFAULT_STATUS,
+  type StatusFilter,
+} from "../constants";
 import type {
   OutgoingDocumentDateField,
   OutgoingDocumentSort,
@@ -17,6 +22,7 @@ import { useOutgoingDocuments } from "./api/use-outgoing-documents";
 
 export function useOutgoingDocumentsTable() {
   const [search, setSearch] = useState("");
+  const [status, setStatus] = useState<StatusFilter>(DEFAULT_STATUS);
   const [dateField, setDateField] =
     useState<OutgoingDocumentDateField>(DEFAULT_DATE_FIELD);
   // DateRangeFilter only ever emits a complete range or an empty one, so
@@ -33,12 +39,13 @@ export function useOutgoingDocumentsTable() {
   const filters = useMemo(
     () => ({
       search: debouncedSearch || undefined,
+      status: status || undefined,
       sort,
       dateField: hasDateFilter ? dateField : undefined,
       startDate: dateRange.start || undefined,
       endDate: dateRange.end || undefined,
     }),
-    [debouncedSearch, sort, hasDateFilter, dateField, dateRange],
+    [debouncedSearch, status, sort, hasDateFilter, dateField, dateRange],
   );
 
   const {
@@ -49,6 +56,7 @@ export function useOutgoingDocumentsTable() {
     fetchNextPage,
     hasNextPage,
     isFetchingNextPage,
+    isPlaceholderData,
   } = useOutgoingDocuments(filters);
 
   const documents = useMemo<OutgoingDocumentRow[]>(
@@ -59,13 +67,15 @@ export function useOutgoingDocumentsTable() {
 
   const hasFilters =
     !!search ||
+    status !== DEFAULT_STATUS ||
     hasDateFilter ||
     dateField !== DEFAULT_DATE_FIELD ||
     sort !== DEFAULT_SORT;
 
+  // Don't paginate off placeholder data: its cursor belongs to the previous filters.
   const loadMore = useCallback(() => {
-    if (hasNextPage && !isFetchingNextPage) fetchNextPage();
-  }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
+    if (hasNextPage && !isFetchingNextPage && !isPlaceholderData) fetchNextPage();
+  }, [hasNextPage, isFetchingNextPage, isPlaceholderData, fetchNextPage]);
 
   // Mobile cards and the desktop table are two distinct scroll containers,
   // each needs its own IntersectionObserver + root.
@@ -80,6 +90,7 @@ export function useOutgoingDocumentsTable() {
 
   const clearFilters = useCallback(() => {
     setSearch("");
+    setStatus(DEFAULT_STATUS);
     setDateField(DEFAULT_DATE_FIELD);
     setDateRange(EMPTY_RANGE);
     setSort(DEFAULT_SORT);
@@ -98,6 +109,8 @@ export function useOutgoingDocumentsTable() {
     clearFilters,
     search,
     setSearch,
+    status,
+    setStatus,
     dateField,
     setDateField,
     dateRange,

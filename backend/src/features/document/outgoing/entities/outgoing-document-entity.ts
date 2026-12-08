@@ -77,11 +77,11 @@ export class OutgoingDocumentEntity {
   @Column({ type: "date", nullable: false })
   date_prepared!: string;
 
-  @Column({ type: "date", nullable: false })
-  date_received!: string;
+  @Column({ type: "date", nullable: true })
+  date_received!: string | null;
 
-  @Column({ type: "varchar", length: 255, nullable: false })
-  received_by!: string;
+  @Column({ type: "varchar", length: 255, nullable: true })
+  received_by!: string | null;
 
   @Column({
     type: "enum",

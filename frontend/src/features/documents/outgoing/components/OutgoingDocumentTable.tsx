@@ -2,6 +2,9 @@ import { ChevronRight } from "lucide-react";
 import TableShell, {
   type TableShellColumn,
 } from "../../../../components/tables/TableShell";
+import StatusBadge, {
+  OUTGOING_STATUS_BADGE,
+} from "../../../../components/ui/badge/StatusBadge";
 import type { TableShellProp } from "../../../../type/table-shell-prop";
 import { useOutgoingDocumentsTable } from "../hooks/use-outgoing-documents-table";
 import type { OutgoingDocumentRow } from "../types/outgoing-document-row.type";
@@ -20,6 +23,8 @@ export default function OutgoingDocumentsTable({
     clearFilters,
     search,
     setSearch,
+    status,
+    setStatus,
     dateField,
     setDateField,
     dateRange,
@@ -72,15 +77,6 @@ export default function OutgoingDocumentsTable({
       ),
     },
     {
-      label: "Date Received",
-      width: "w-24",
-      render: (row) => (
-        <span className="text-gray-500 text-theme-sm dark:text-gray-400 whitespace-nowrap">
-          {row.dateReceived}
-        </span>
-      ),
-    },
-    {
       label: "Date Uploaded",
       width: "w-24",
       render: (row) => (
@@ -88,6 +84,11 @@ export default function OutgoingDocumentsTable({
           {row.dateUploaded}
         </span>
       ),
+    },
+    {
+      label: "Status",
+      width: "w-24",
+      render: (row) => <StatusBadge config={OUTGOING_STATUS_BADGE[row.status]} />,
     },
     {
       label: "",
@@ -106,7 +107,9 @@ export default function OutgoingDocumentsTable({
       columns={columns}
       data={documents}
       isLoading={isLoading}
-      isError={isError}
+      // Only a full-page error when there's nothing to show, so a failed
+      // next-page fetch doesn't wipe the rows already loaded.
+      isError={isError && documents.length === 0}
       error={error}
       entityName="documents"
       emptyMessage="No outgoing documents match your filters."
@@ -124,6 +127,8 @@ export default function OutgoingDocumentsTable({
         <OutgoingDocumentsFilters
           search={search}
           onSearchChange={setSearch}
+          status={status}
+          onStatusChange={setStatus}
           dateField={dateField}
           onDateFieldChange={setDateField}
           dateRange={dateRange}
@@ -135,62 +140,50 @@ export default function OutgoingDocumentsTable({
         />
       )}
       renderMobileCard={(row) => (
-        <div
+        <button
           key={row.id}
-          role="button"
-          tabIndex={0}
+          type="button"
           onClick={() => handleViewDetails(row)}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" || e.key === " ") {
-              e.preventDefault();
-              handleViewDetails(row);
-            }
-          }}
           aria-label={`View details for ${row.subject}`}
-          className="cursor-pointer rounded-xl border border-gray-200 bg-white dark:border-white/[0.08] dark:bg-white/[0.03] p-4 space-y-3 transition-colors hover:bg-gray-50 dark:hover:bg-white/5 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
+          className="block w-full cursor-pointer rounded-xl border border-gray-200 bg-white dark:border-white/[0.08] dark:bg-white/[0.03] p-4 text-left space-y-3 transition-colors hover:bg-gray-50 dark:hover:bg-white/5 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
         >
-          <div className="flex items-start justify-between gap-2">
-            <div className="min-w-0">
-              <p className="text-theme-xs font-medium text-primary dark:text-secondary">
+          <span className="flex items-start justify-between gap-2">
+            <span className="block min-w-0">
+              <span className="block text-theme-xs font-medium text-primary dark:text-secondary">
                 {row.trackingNo}
-              </p>
-              <p className="text-theme-sm font-semibold text-gray-800 dark:text-white/90 leading-snug mt-0.5 wrap-break-word">
+              </span>
+              <span className="mt-0.5 block text-theme-sm font-semibold text-gray-800 dark:text-white/90 leading-snug wrap-break-word">
                 {row.subject}
-              </p>
-            </div>
-            <ChevronRight
-              className="h-4 w-4 shrink-0 mt-1 text-gray-400 dark:text-gray-500"
-              aria-hidden="true"
-            />
-          </div>
+              </span>
+            </span>
+            <span className="mt-1 flex shrink-0 items-center gap-2">
+              <StatusBadge config={OUTGOING_STATUS_BADGE[row.status]} />
+              <ChevronRight
+                className="h-4 w-4 text-gray-400 dark:text-gray-500"
+                aria-hidden="true"
+              />
+            </span>
+          </span>
 
-          <div className="grid grid-cols-2 gap-x-4 gap-y-2">
-            <div>
-              <p className="text-theme-xs text-gray-400 dark:text-gray-500 font-medium uppercase tracking-wide">
+          <span className="grid grid-cols-2 gap-x-4 gap-y-2">
+            <span className="block">
+              <span className="block text-theme-xs text-gray-400 dark:text-gray-500 font-medium uppercase tracking-wide">
                 Date Prepared
-              </p>
-              <p className="text-theme-xs text-gray-700 dark:text-gray-300 mt-0.5">
+              </span>
+              <span className="mt-0.5 block text-theme-xs text-gray-700 dark:text-gray-300">
                 {row.datePrepared}
-              </p>
-            </div>
-            <div>
-              <p className="text-theme-xs text-gray-400 dark:text-gray-500 font-medium uppercase tracking-wide">
-                Date Received
-              </p>
-              <p className="text-theme-xs text-gray-700 dark:text-gray-300 mt-0.5">
-                {row.dateReceived}
-              </p>
-            </div>
-            <div>
-              <p className="text-theme-xs text-gray-400 dark:text-gray-500 font-medium uppercase tracking-wide">
+              </span>
+            </span>
+            <span className="block">
+              <span className="block text-theme-xs text-gray-400 dark:text-gray-500 font-medium uppercase tracking-wide">
                 Date Uploaded
-              </p>
-              <p className="text-theme-xs text-gray-700 dark:text-gray-300 mt-0.5">
+              </span>
+              <span className="mt-0.5 block text-theme-xs text-gray-700 dark:text-gray-300">
                 {row.dateUploaded}
-              </p>
-            </div>
-          </div>
-        </div>
+              </span>
+            </span>
+          </span>
+        </button>
       )}
     />
   );

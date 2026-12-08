@@ -1,10 +1,10 @@
-import { useInfiniteQuery } from "@tanstack/react-query";
+import { keepPreviousData, useInfiniteQuery } from "@tanstack/react-query";
 import { outgoingDocumentService } from "../../service/outgoing-document.service";
 import type { FindOutgoingDocumentsParams } from "../../types/outgoing-document.type";
 
 type OutgoingDocumentFilters = Pick<
   FindOutgoingDocumentsParams,
-  "search" | "dateField" | "startDate" | "endDate" | "sort"
+  "search" | "status" | "dateField" | "startDate" | "endDate" | "sort"
 >;
 
 export function useOutgoingDocuments(filters: OutgoingDocumentFilters) {
@@ -18,5 +18,6 @@ export function useOutgoingDocuments(filters: OutgoingDocumentFilters) {
       }),
     initialPageParam: undefined as string | undefined,
     getNextPageParam: (lastPage) => lastPage.nextCursor ?? undefined,
+    placeholderData: keepPreviousData,
   });
 }

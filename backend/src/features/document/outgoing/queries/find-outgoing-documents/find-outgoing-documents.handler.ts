@@ -1,13 +1,9 @@
 import { IQueryHandler, QueryHandler } from "@nestjs/cqrs";
+import { PaginatedResponse } from "../../../../../common/pagination/paginated-response";
 import { OutgoingDocumentResponseDto } from "../../dto/outgoing-document-response.dto";
 import { OutgoingDocumentEntity } from "../../entities/outgoing-document-entity";
 import { OutgoingDocumentReadRepository } from "../../repository/outgoing-document.read.repository";
 import { FindOutgoingDocumentsQuery } from "./find-outgoing-documents.query";
-
-interface PaginatedResponse<T> {
-  data: T[];
-  nextCursor: string | null;
-}
 
 @QueryHandler(FindOutgoingDocumentsQuery)
 export class FindOutgoingDocumentsHandler
@@ -38,9 +34,8 @@ export class FindOutgoingDocumentsHandler
     dto.subject = document.subject;
     dto.to = document.to;
     dto.summary = document.summary;
+    dto.status = document.status;
     dto.date_prepared = document.date_prepared;
-    dto.date_received = document.date_received;
-    dto.received_by = document.received_by;
     dto.created_at = document.created_at;
     dto.uploader_id = document.document_file.uploader_id;
     dto.uploader_name = document.document_file.uploader?.full_name ?? null;

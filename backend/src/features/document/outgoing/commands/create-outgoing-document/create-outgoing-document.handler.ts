@@ -1,4 +1,4 @@
-import { Injectable, Logger } from "@nestjs/common";
+import { ConflictException, Injectable, Logger } from "@nestjs/common";
 import { CommandHandler, EventBus, ICommandHandler } from "@nestjs/cqrs";
 import { DataSource } from "typeorm";
 import { FileDeletionJobService } from "../../../../../storage/file-deletion/file-deletion.service";
@@ -8,6 +8,7 @@ import { capitalizeWords } from "../../../../../util/capitalizer";
 import { DocumentAuditService } from "../../../audit/service/document-audit.service";
 import { DocumentFileService } from "../../../document-file/service/document-file.service";
 import { generateDocumentCode } from "../../../utils/document-code.util";
+import { OutgoingDocumentReadRepository } from "../../repository/outgoing-document.read.repository";
 import { OutgoingDocumentWriteRepository } from "../../repository/outgoing-documents.write.repository";
 import { CreateOutgoingDocumentCommand } from "./create-outgoing-document.command";
 
@@ -19,7 +20,8 @@ export class CreateOutgoingDocumentHandler
   private readonly logger = new Logger(CreateOutgoingDocumentHandler.name);
 
   constructor(
-    private readonly repository: OutgoingDocumentWriteRepository,
+    private readonly writeRepository: OutgoingDocumentWriteRepository,
+    private readonly readRepository: OutgoingDocumentReadRepository,
     private readonly dataSource: DataSource,
     private readonly documentFileService: DocumentFileService,
     private readonly s3Service: S3Service,
@@ -44,6 +46,26 @@ export class CreateOutgoingDocumentHandler
       uploadCompleted = true;
 
       const result = await this.dataSource.transaction(async (manager) => {
+        await this.writeRepository.acquireLock(
+          manager,
+          capitalizeWords(dto.subject),
+          capitalizeWords(dto.to),
+        );
+
+        const duplicateResult = await this.readRepository.checkDuplicates(manager, {
+          subject: dto.subject,
+          to: dto.to,
+          force: dto.force,
+        });
+
+        if (duplicateResult.type === "conflict")
+          throw new ConflictException({
+            code: "OUTGOING_DOCUMENT_DUPLICATE_CONFLICT",
+            message:
+              "An incoming document with the same subject and document source already exists.",
+            conflicts: duplicateResult.conflicts,
+          });
+
         const documentFile = await this.documentFileService.create(
           {
             file_name: file.originalname,
@@ -52,7 +74,7 @@ export class CreateOutgoingDocumentHandler
           },
           manager,
         );
-        const savedDocument = await this.repository.create(
+        const savedDocument = await this.writeRepository.create(
           {
             document_file_id: documentFile.id,
             subject: capitalizeWords(dto.subject),

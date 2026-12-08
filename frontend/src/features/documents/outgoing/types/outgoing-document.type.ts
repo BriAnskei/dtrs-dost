@@ -4,11 +4,14 @@ export type OutgoingDocumentSort =
   | "latest_prepared"
   | "subject_asc";
 
-export type OutgoingDocumentDateField = "uploadDate" | "datePrepared" | "dateReceived";
+export type OutgoingDocumentDateField = "uploadDate" | "datePrepared";
+
+export type OutgoingDocumentStatus = "for_release" | "released" | "completed";
 
 export interface FindOutgoingDocumentsParams {
   limit?: number;
   search?: string;
+  status?: OutgoingDocumentStatus;
   dateField?: OutgoingDocumentDateField;
   startDate?: string;
   endDate?: string;
@@ -26,9 +29,8 @@ export interface OutgoingDocumentResponse {
   subject: string;
   to: string;
   summary: string;
-  date_prepared: string | null;
-  date_received: string | null;
-  received_by: string | null;
+  status: OutgoingDocumentStatus;
+  date_prepared: string;
   created_at: string;
   uploader_id: string | null;
   uploader_name: string | null;

@@ -12,4 +12,10 @@ export class OutgoingDocumentWriteRepository {
 
     return repository.save(repository.create(data));
   }
+
+  async acquireLock(manager: EntityManager, subject: string, to: string) {
+    await manager.query(`SELECT pg_advisory_xact_lock(hashtextextended($1, 0))`, [
+      `outgoing-document:${JSON.stringify([subject, to])}`,
+    ]);
+  }
 }

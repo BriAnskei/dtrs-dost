@@ -10,8 +10,8 @@ export function mapOutgoingDocumentsResponse(
     trackingNo: item.code ?? "—",
     subject: item.subject,
     recipient: item.to,
-    datePrepared: item.date_prepared ? formatDate(item.date_prepared) : "-",
+    status: item.status,
+    datePrepared: formatDate(item.date_prepared),
     dateUploaded: formatDateTime(item.created_at),
-    dateReceived: item.date_received ? formatDate(item.date_received) : "—",
   }));
 }
