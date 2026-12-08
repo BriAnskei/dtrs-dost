@@ -1,15 +1,15 @@
 import { Test, TestingModule } from "@nestjs/testing";
 import { DataSource, EntityManager } from "typeorm";
 import { S3Service } from "../s3/s3.service";
+import { FileDeletionJobService } from "./file-deletion.service";
 import { FileDeletionStore } from "./file-deletion.store";
-import { FileDeletionService } from "./file-deletion.service";
 
 jest.mock("uuid", () => ({
   v4: jest.fn(() => `uuid-${Math.random().toString(36).slice(2)}`),
 }));
 
 describe("FileDeletionService", () => {
-  let service: FileDeletionService;
+  let service: FileDeletionJobService;
   let dataSource: { manager: EntityManager; transaction: jest.Mock };
   let store: { enqueue: jest.Mock; cancel: jest.Mock };
   let s3Service: { delete: jest.Mock };
@@ -17,7 +17,11 @@ describe("FileDeletionService", () => {
   beforeEach(async () => {
     dataSource = {
       manager: {} as EntityManager,
-      transaction: jest.fn().mockImplementation(async (cb: (manager: EntityManager) => Promise<unknown>) => cb({} as EntityManager)),
+      transaction: jest
+        .fn()
+        .mockImplementation(async (cb: (manager: EntityManager) => Promise<unknown>) =>
+          cb({} as EntityManager),
+        ),
     };
 
     store = {
@@ -31,14 +35,14 @@ describe("FileDeletionService", () => {
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
-        FileDeletionService,
+        FileDeletionJobService,
         { provide: DataSource, useValue: dataSource },
         { provide: FileDeletionStore, useValue: store },
         { provide: S3Service, useValue: s3Service },
       ],
     }).compile();
 
-    service = module.get<FileDeletionService>(FileDeletionService);
+    service = module.get<FileDeletionJobService>(FileDeletionJobService);
   });
 
   describe("protectUpload", () => {
@@ -46,7 +50,11 @@ describe("FileDeletionService", () => {
       const objectKey = "incoming/2024/01/test.pdf";
       const jobId = await service.protectUpload(objectKey);
 
-      expect(store.enqueue).toHaveBeenCalledWith(dataSource.manager, objectKey, FileDeletionService.ORPHAN_GRACE_MS);
+      expect(store.enqueue).toHaveBeenCalledWith(
+        dataSource.manager,
+        objectKey,
+        FileDeletionJobService.ORPHAN_GRACE_MS,
+      );
       expect(jobId).toBe("job-123");
     });
 
@@ -71,7 +79,9 @@ describe("FileDeletionService", () => {
       const mockManager = {} as EntityManager;
       store.cancel.mockRejectedValue(new Error("Cancel failed"));
 
-      await expect(service.confirmUpload(mockManager, "job-123")).rejects.toThrow("Cancel failed");
+      await expect(service.confirmUpload(mockManager, "job-123")).rejects.toThrow(
+        "Cancel failed",
+      );
     });
   });
 
@@ -137,7 +147,9 @@ describe("FileDeletionService", () => {
       s3Service.delete.mockRejectedValue(new Error("S3 error"));
       store.cancel.mockRejectedValue(new Error("Store error"));
 
-      await expect(service.cleanupFailedUpload("test.pdf", "job-123")).resolves.not.toThrow();
+      await expect(
+        service.cleanupFailedUpload("test.pdf", "job-123"),
+      ).resolves.not.toThrow();
     });
   });
 });

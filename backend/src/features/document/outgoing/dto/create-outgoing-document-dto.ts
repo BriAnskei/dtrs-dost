@@ -14,11 +14,4 @@ export class CreateOutgoingDocumentDto {
 
   @IsDateString()
   date_prepared!: string;
-
-  @IsDateString()
-  date_received!: string;
-
-  @IsString()
-  @MaxLength(255)
-  received_by!: string;
 }

@@ -7,14 +7,12 @@ import {
 } from "../entity/document-audit.entity";
 import { DocumentAuditRepository } from "../repository/document-audit.repository";
 
-interface DocumentAuditInput {
-  document_id: string;
+export interface DocumentAuditInput {
+  document_id: string | null;
   tracking_code: string;
   direction: DocumentAuditDirection;
   subject: string;
   actor_id: string | null;
-  actor_name: string;
-  actor_role: string;
 }
 
 @Injectable()
@@ -56,7 +54,11 @@ export class DocumentAuditService {
   ): Promise<DocumentAuditEntity> {
     return this.documentAuditRepository.create(
       {
-        ...data,
+        document_id: data.document_id,
+        tracking_code: data.tracking_code,
+        direction: data.direction,
+        subject: data.subject,
+        actor_id: data.actor_id,
         event,
       },
       manager,

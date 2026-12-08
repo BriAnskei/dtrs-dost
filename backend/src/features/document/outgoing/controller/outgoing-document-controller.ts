@@ -19,7 +19,7 @@ import { ParsePdfFilePipe } from "../../../../common/pipes/parse-pdf-file-pipe";
 import { CreateOutgoingDocumentCommand } from "../commands/create-outgoing-document/create-outgoing-document.command";
 import { CreateOutgoingDocumentDto } from "../dto/create-outgoing-document-dto";
 import { FindOutgoingDocumentsQueryDto } from "../dto/find-outgoing-documents-query.dto";
-import { FindOutgoingDocumentsQuery } from "../queries/handlers/find-outgoing-documents.query";
+import { FindOutgoingDocumentsQuery } from "../queries/find-outgoing-documents/find-outgoing-documents.query";
 
 @Controller("outgoing-documents")
 export class OutgoingDocumentController {

@@ -1,13 +1,14 @@
 import { Injectable, Logger } from "@nestjs/common";
 import { CommandHandler, EventBus, ICommandHandler } from "@nestjs/cqrs";
 import { DataSource } from "typeorm";
-import { OutgoingDocumentCreatedEvent } from "../../../../../common/events/outgoing-document-create.event";
+import { FileDeletionJobService } from "../../../../../storage/file-deletion/file-deletion.service";
 import { buildDocumentKey } from "../../../../../storage/s3/buildDocumentKey";
 import { S3Service } from "../../../../../storage/s3/s3.service";
 import { capitalizeWords } from "../../../../../util/capitalizer";
+import { DocumentAuditService } from "../../../audit/service/document-audit.service";
 import { DocumentFileService } from "../../../document-file/service/document-file.service";
 import { generateDocumentCode } from "../../../utils/document-code.util";
-import { OutgoingDocumentRepository } from "../../repository/outgoing-documents-repository";
+import { OutgoingDocumentWriteRepository } from "../../repository/outgoing-documents.write.repository";
 import { CreateOutgoingDocumentCommand } from "./create-outgoing-document.command";
 
 @CommandHandler(CreateOutgoingDocumentCommand)
@@ -18,11 +19,14 @@ export class CreateOutgoingDocumentHandler
   private readonly logger = new Logger(CreateOutgoingDocumentHandler.name);
 
   constructor(
-    private readonly repository: OutgoingDocumentRepository,
+    private readonly repository: OutgoingDocumentWriteRepository,
     private readonly dataSource: DataSource,
     private readonly documentFileService: DocumentFileService,
     private readonly s3Service: S3Service,
     private readonly eventBus: EventBus,
+    private readonly documentAudit: DocumentAuditService,
+
+    private readonly fileDeletion: FileDeletionJobService,
   ) {}
 
   async execute(command: CreateOutgoingDocumentCommand) {
@@ -30,6 +34,10 @@ export class CreateOutgoingDocumentHandler
 
     const objectKey = buildDocumentKey("outgoing");
     let uploadCompleted = false;
+
+    // Safety net, committed on its own connection BEFORE the upload.
+    // If the process dies or the transaction rolls back, this job deletes the orphan.
+    const cleanupJobId = await this.fileDeletion.protectUpload(objectKey);
 
     try {
       await this.s3Service.upload(objectKey, file.buffer, file.mimetype);
@@ -50,8 +58,6 @@ export class CreateOutgoingDocumentHandler
             subject: capitalizeWords(dto.subject),
             to: capitalizeWords(dto.to),
             date_prepared: dto.date_prepared,
-            date_received: dto.date_received,
-            received_by: capitalizeWords(dto.received_by),
             summary: dto.summary,
           },
           manager,
@@ -60,6 +66,10 @@ export class CreateOutgoingDocumentHandler
         const code = generateDocumentCode("outgoing", savedDocument.tracking_sequence);
         await this.documentFileService.updateCode(documentFile.id, code, manager);
 
+        // The file is now referenced by committed rows: cancel the safety net
+        // in the same transaction, so both commit (or roll back) together.
+        await this.fileDeletion.confirmUpload(manager, cleanupJobId);
+
         return {
           id: savedDocument.id,
           documentFileId: documentFile.id,
@@ -67,30 +77,23 @@ export class CreateOutgoingDocumentHandler
         };
       });
 
-      this.eventBus.publish(
-        new OutgoingDocumentCreatedEvent(
-          result.id,
-          result.documentFileId,
-          uploaderId,
-          dto.subject,
-          dto.to,
-        ),
-      );
+      // this.eventBus.publish(
+      //   new OutgoingDocumentCreatedEvent(
+      //     result.id,
+      //     result.documentFileId,
+      //     uploaderId,
+      //     dto.subject,
+      //     dto.to,
+      //   ),
+      // );
 
       return result;
     } catch (error) {
-      if (uploadCompleted) {
-        try {
-          await this.s3Service.delete(objectKey);
-        } catch (cleanupError) {
-          this.logger.error(
-            `Failed to clean up S3 object ${objectKey}. ` +
-              "Manual or scheduled cleanup may be required.",
-            cleanupError instanceof Error ? cleanupError.stack : String(cleanupError),
-          );
-        }
-      }
-
+      await this.fileDeletion.cleanupFailedUpload(
+        objectKey,
+        cleanupJobId,
+        uploadCompleted,
+      );
       throw error;
     }
   }

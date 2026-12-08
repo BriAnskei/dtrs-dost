@@ -1,7 +1,7 @@
 import { IQueryHandler, QueryHandler } from "@nestjs/cqrs";
 import { OutgoingDocumentResponseDto } from "../../dto/outgoing-document-response.dto";
 import { OutgoingDocumentEntity } from "../../entities/outgoing-document-entity";
-import { OutgoingDocumentRepository } from "../../repository/outgoing-documents-repository";
+import { OutgoingDocumentReadRepository } from "../../repository/outgoing-document.read.repository";
 import { FindOutgoingDocumentsQuery } from "./find-outgoing-documents.query";
 
 interface PaginatedResponse<T> {
@@ -13,7 +13,7 @@ interface PaginatedResponse<T> {
 export class FindOutgoingDocumentsHandler
   implements IQueryHandler<FindOutgoingDocumentsQuery>
 {
-  constructor(private readonly repository: OutgoingDocumentRepository) {}
+  constructor(private readonly repository: OutgoingDocumentReadRepository) {}
 
   async execute(
     query: FindOutgoingDocumentsQuery,

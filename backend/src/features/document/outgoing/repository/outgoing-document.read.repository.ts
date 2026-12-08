@@ -1,11 +1,14 @@
 import { BadRequestException, Injectable } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
-import { EntityManager, Repository, SelectQueryBuilder } from "typeorm";
+import { Repository, SelectQueryBuilder } from "typeorm";
 import { decodeCursor, encodeCursor } from "../../../../common/pagination/cursor";
 import { PaginatedResponse } from "../../../../common/pagination/paginated-response";
 import { escapeLike } from "../../../../util/escapeLike";
 import { FindOutgoingDocumentsQueryDto } from "../dto/find-outgoing-documents-query.dto";
-import { OutgoingDocumentEntity } from "../entities/outgoing-document-entity";
+import {
+  OutgoingDocumentEntity,
+  OutgoingDocumentStatus,
+} from "../entities/outgoing-document-entity";
 import { OutgoingDocumentDateField } from "../enums/outgoing-document-date-field.enum";
 import { OutgoingDocumentSortOrder } from "../enums/outgoing-document-sort-order.enum";
 import { OutgoingDocumentCursor } from "../types/outgoing-document-cursor.type";
@@ -13,7 +16,7 @@ import { OutgoingDocumentCursor } from "../types/outgoing-document-cursor.type";
 type OutgoingQueryBuilder = SelectQueryBuilder<OutgoingDocumentEntity>;
 
 @Injectable()
-export class OutgoingDocumentRepository {
+export class OutgoingDocumentReadRepository {
   private static readonly APP_TIME_ZONE = "Asia/Manila";
 
   constructor(
@@ -21,20 +24,13 @@ export class OutgoingDocumentRepository {
     private readonly repository: Repository<OutgoingDocumentEntity>,
   ) {}
 
-  async create(
-    data: Partial<OutgoingDocumentEntity>,
-    manager: EntityManager,
-  ): Promise<OutgoingDocumentEntity> {
-    const repository = manager.getRepository(OutgoingDocumentEntity);
-    return repository.save(repository.create(data));
-  }
-
   async findAllWithRelation(
     query: FindOutgoingDocumentsQueryDto,
   ): Promise<PaginatedResponse<OutgoingDocumentEntity>> {
     const {
       limit,
       search,
+      status,
       dateField,
       startDate,
       endDate,
@@ -46,14 +42,14 @@ export class OutgoingDocumentRepository {
       throw new BadRequestException("startDate must not be later than endDate");
     }
 
-    // document_file_id is NOT NULL, so INNER JOIN is equivalent to a LEFT JOIN
-    // but lets the planner choose the join order freely.
     const queryBuilder = this.repository
       .createQueryBuilder("outgoing")
       .innerJoinAndSelect("outgoing.document_file", "documentFile")
-      .leftJoinAndSelect("documentFile.uploader", "uploader");
+      .leftJoinAndSelect("documentFile.uploader", "uploader")
+      .where("outgoing.archived_at IS NULL");
 
     this.applySearchFilter(queryBuilder, search);
+    this.applyStatusFilter(queryBuilder, status);
     this.applyDateFilter(queryBuilder, dateField, startDate, endDate);
 
     if (cursor) {
@@ -62,8 +58,8 @@ export class OutgoingDocumentRepository {
 
     this.applySorting(queryBuilder, sort);
 
-    // Fetch one extra row to detect whether another page exists.
-    // limit() is safe here: every join is one-to-one or many-to-one.
+    // Fetch one extra row to determine whether another page exists.
+    // Every join is one-to-one or many-to-one, so limit() is safe.
     const documents = await queryBuilder.limit(limit + 1).getMany();
     const hasNextPage = documents.length > limit;
 
@@ -94,15 +90,19 @@ export class OutgoingDocumentRepository {
 
     const escaped = escapeLike(term);
 
-    // Two independent subqueries so each side can use its own trigram GIN index
-    // (idx_outgoing_documents_subject_trgm, idx_document_files_code_trgm).
-    // A plain OR across two tables cannot be answered by a BitmapOr.
-    // UNION ALL: duplicates are harmless inside IN (...) and it skips the dedupe step.
+    // Two independent branches so each can use its own trigram GIN index:
+    //   - outgoing_documents.subject -> idx_outgoing_documents_active_subject_trgm
+    //   - document_files.code        -> idx_document_files_code_trgm
+    //
+    // Both branches exclude archived outgoing documents.
+    // UNION ALL avoids the deduplication step.
+
     queryBuilder.andWhere(
       `outgoing.id IN (
         SELECT subject_match.id
         FROM outgoing_documents subject_match
-        WHERE subject_match.subject ILIKE :search
+        WHERE subject_match.archived_at IS NULL
+          AND subject_match.subject ILIKE :search
 
         UNION ALL
 
@@ -110,10 +110,20 @@ export class OutgoingDocumentRepository {
         FROM document_files code_file
         INNER JOIN outgoing_documents code_match
           ON code_match.document_file_id = code_file.id
-        WHERE code_file.code ILIKE :search
+        WHERE code_match.archived_at IS NULL
+          AND code_file.code ILIKE :search
       )`,
       { search: `%${escaped}%` },
     );
+  }
+
+  private applyStatusFilter(
+    queryBuilder: OutgoingQueryBuilder,
+    status?: OutgoingDocumentStatus,
+  ): void {
+    if (status) {
+      queryBuilder.andWhere("outgoing.status = :status", { status });
+    }
   }
 
   private applyDateFilter(
@@ -123,10 +133,9 @@ export class OutgoingDocumentRepository {
     endDate?: string,
   ): void {
     if (dateField === OutgoingDocumentDateField.UploadDate) {
-      // created_at is timestamptz. Convert the date-only bounds to
-      // Manila-midnight instants, so the filter doesn't depend on the
-      // DB session timezone. The column stays untouched, so the index is used.
-      const tz = OutgoingDocumentRepository.APP_TIME_ZONE;
+      // Convert date-only bounds to Manila-midnight instants.
+      // The created_at column remains untouched, allowing index usage.
+      const tz = OutgoingDocumentReadRepository.APP_TIME_ZONE;
 
       if (startDate) {
         queryBuilder.andWhere(
@@ -136,7 +145,7 @@ export class OutgoingDocumentRepository {
       }
 
       if (endDate) {
-        // Exclusive upper bound: midnight at the start of the day after endDate.
+        // Exclusive upper bound: midnight at the start of the following day.
         queryBuilder.andWhere(
           `outgoing.created_at < ((CAST(:endDate AS date) + 1)::timestamp AT TIME ZONE :tz)`,
           { endDate, tz },
@@ -146,7 +155,7 @@ export class OutgoingDocumentRepository {
       return;
     }
 
-    // date_prepared and date_received are plain DATE columns: no timezone involved.
+    // date_prepared and date_received are DATE columns.
     const column =
       dateField === OutgoingDocumentDateField.DatePrepared
         ? "outgoing.date_prepared"
@@ -166,12 +175,15 @@ export class OutgoingDocumentRepository {
     cursor: string,
     sort: OutgoingDocumentSortOrder,
   ): void {
-    // Structural validation is performed by @IsValidCursor() in the DTO.
     const decoded = decodeCursor<OutgoingDocumentCursor>(cursor);
 
-    // The cursor must match the currently selected sort order.
-    if (decoded.sort !== sort) {
-      throw new BadRequestException("Cursor does not match the selected sort order");
+    if (
+      !decoded ||
+      typeof decoded.id !== "string" ||
+      decoded.sort !== sort ||
+      typeof decoded.sortValue !== "string"
+    ) {
+      throw new BadRequestException("Invalid cursor for outgoing documents");
     }
 
     const { id, sortValue } = decoded;
@@ -213,16 +225,13 @@ export class OutgoingDocumentRepository {
   }
 
   /**
-   * Sort key is (outgoing.created_at, outgoing.id), both on outgoing_documents,
-   * so it matches idx_outgoing_documents_created_at_id and never has to walk the
-   * shared document_files table (most of whose rows belong to incoming files).
+   * Sort key is (outgoing.created_at, outgoing.id).
    *
-   * The cursor's created_at is looked up from the DB instead of being taken from
-   * the cursor string: a JS Date only has millisecond precision while timestamptz
-   * has microseconds, which would skip or duplicate rows on near-ties.
+   * The exact created_at value is retrieved from the database instead of
+   * using the cursor's ISO timestamp because JavaScript Date has
+   * millisecond precision while PostgreSQL timestamptz has microseconds.
    *
-   * The scalar subquery is uncorrelated, so Postgres evaluates it once as an
-   * InitPlan and the row comparison can still be used as an index condition.
+   * This prevents skipped or duplicated records when timestamps are close.
    */
   private applyUploadCursor(
     queryBuilder: OutgoingQueryBuilder,
@@ -241,22 +250,17 @@ export class OutgoingDocumentRepository {
   }
 
   /**
-   * Row-wise comparison so Postgres can turn it into a single index range on
-   * (column, id) instead of scanning and filtering through an OR.
-   * Requires both columns to be sorted in the same direction (they are).
+   * Row-wise comparison allows PostgreSQL to use a composite index range
+   * on (column, id) instead of evaluating an OR condition.
    */
   private applyCursorCondition(
     queryBuilder: OutgoingQueryBuilder,
     column: string,
     castType: "date" | "text",
-    sortValue: string | null,
+    sortValue: string,
     id: string,
     operator: "<" | ">",
   ): void {
-    if (sortValue === null) {
-      throw new BadRequestException("Invalid cursor sort value");
-    }
-
     queryBuilder.andWhere(
       `(${column}, outgoing.id) ${operator} (CAST(:cursorValue AS ${castType}), CAST(:cursorId AS uuid))`,
       { cursorValue: sortValue, cursorId: id },
@@ -298,11 +302,11 @@ export class OutgoingDocumentRepository {
   private getSortValue(
     document: OutgoingDocumentEntity,
     sort: OutgoingDocumentSortOrder,
-  ): string | null {
+  ): string {
     switch (sort) {
       case OutgoingDocumentSortOrder.NewestUpload:
       case OutgoingDocumentSortOrder.OldestUpload:
-        // Informational only: the exact created_at is re-read from the DB in applyUploadCursor.
+        // Informational only. Exact created_at is re-read from the database.
         return document.created_at.toISOString();
 
       case OutgoingDocumentSortOrder.LatestPrepared:

@@ -1,10 +1,11 @@
 import { ConflictException, Injectable, Logger } from "@nestjs/common";
 import { CommandHandler, EventBus, ICommandHandler } from "@nestjs/cqrs";
 import { DataSource } from "typeorm";
-import { FileDeletionService } from "../../../../../storage/file-deletion/file-deletion.service";
+import { FileDeletionJobService } from "../../../../../storage/file-deletion/file-deletion.service";
 import { buildDocumentKey } from "../../../../../storage/s3/buildDocumentKey";
 import { S3Service } from "../../../../../storage/s3/s3.service";
 import { capitalizeWords } from "../../../../../util/capitalizer";
+import { DocumentAuditDirection } from "../../../audit/entity/document-audit.entity";
 import { DocumentAuditService } from "../../../audit/service/document-audit.service";
 import { DocumentFileService } from "../../../document-file/service/document-file.service";
 import { DocumentTrackingTokenService } from "../../../document-file/service/document-tracking-token.service";
@@ -27,7 +28,7 @@ export class CreateIncomingDocumentHandler
     private readonly trackingService: DocumentTrackingTokenService,
     private readonly documentAuditService: DocumentAuditService,
 
-    private readonly fileDeletion: FileDeletionService,
+    private readonly fileDeletion: FileDeletionJobService,
     private readonly eventBus: EventBus,
     private readonly s3Service: S3Service,
     private readonly dataSource: DataSource,
@@ -99,6 +100,17 @@ export class CreateIncomingDocumentHandler
         // create new counter matrix
         await this.assignmentCounterService.createIncomingDocumentCount(
           savedDocument.id,
+          manager,
+        );
+
+        await this.documentAuditService.recordCreated(
+          {
+            document_id: savedDocument.id,
+            subject: savedDocument.subject,
+            tracking_code: code,
+            actor_id: uploaderId,
+            direction: DocumentAuditDirection.INCOMING,
+          },
           manager,
         );
 
