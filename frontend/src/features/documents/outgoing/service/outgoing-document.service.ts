@@ -1,9 +1,10 @@
 import { apiClient } from "../../../../lib/api-client";
 import type { PaginatedResponse } from "../../../../type/paginated-response.type";
+import type { OutgoingDocumentDetailsResponse } from "../details-page/types/outgoing-document-details.types";
 import type {
   FindOutgoingDocumentsParams,
   OutgoingDocumentResponse,
-} from "../types/outgoing-document.type";
+} from "../list/types/outgoing-document.type";
 
 export const outgoingDocumentService = {
   async findAll(
@@ -14,6 +15,14 @@ export const outgoingDocumentService = {
       {
         params,
       },
+    );
+
+    return data;
+  },
+
+  async findOne(id: string): Promise<OutgoingDocumentDetailsResponse> {
+    const { data } = await apiClient.get<OutgoingDocumentDetailsResponse>(
+      `/outgoing-documents/${encodeURIComponent(id)}`,
     );
 
     return data;

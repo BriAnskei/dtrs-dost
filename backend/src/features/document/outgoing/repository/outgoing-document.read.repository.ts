@@ -357,4 +357,8 @@ export class OutgoingDocumentReadRepository {
       })),
     };
   }
+
+  async findById(id: string): Promise<OutgoingDocumentEntity | null> {
+    return this.repository.findOneBy({ id });
+  }
 }

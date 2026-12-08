@@ -2,7 +2,7 @@ import Badge, { type BadgeColor } from "./Badge";
 
 export type { BadgeColor };
 
-import type { OutgoingDocumentStatus } from "../../../features/documents/outgoing/types/outgoing-document.type";
+import type { OutgoingDocumentStatus } from "../../../features/documents/outgoing/list/types/outgoing-document.type";
 
 /**
  * Generic status-to-badge config. Each module builds a `Record<Status, StatusBadgeConfig>`

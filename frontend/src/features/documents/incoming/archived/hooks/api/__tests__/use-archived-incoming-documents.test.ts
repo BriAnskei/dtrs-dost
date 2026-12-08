@@ -2,12 +2,25 @@
  * Hook tests for `useArchivedIncomingDocuments`.
  */
 
-// Import after mocks are set up (manual mock in __mocks__)
-import { useInfiniteQuery } from "@tanstack/react-query";
 import { act, renderHook } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { ArchivedIncomingDocumentService } from "../../../../service/arhived-incoming-document.service";
 import type { FindArchivedIncomingDocumentsParams } from "../../types/archived-incoming-document.types";
+
+// Mock the service
+const mockFindAll = vi.fn();
+
+vi.mock("../../../../service/arhived-incoming-document.service", () => ({
+  ArchivedIncomingDocumentService: {
+    findAll: mockFindAll,
+  },
+}));
+
+// Mock the module before importing the hook
+vi.mock("@tanstack/react-query", () => ({
+  useInfiniteQuery: vi.fn(),
+}));
+
+import { useInfiniteQuery } from "@tanstack/react-query";
 import { useArchivedIncomingDocuments } from "../use-archived-incoming-documents";
 
 const mockUseInfiniteQuery = vi.mocked(useInfiniteQuery);
@@ -86,14 +99,13 @@ describe("useArchivedIncomingDocuments", () => {
       sort: "NEWEST_ARCHIVED",
     };
 
-    const mockFindAll = vi.mocked(ArchivedIncomingDocumentService.findAll);
     mockFindAll.mockResolvedValue(MOCK_RESPONSE_PAGE_1);
 
     renderHook(() => useArchivedIncomingDocuments(filters));
 
     // The queryFn should be called with pageParam
     const queryFn = mockUseInfiniteQuery.mock.calls[0][0].queryFn;
-    act(async () => {
+    await act(async () => {
       await queryFn({ pageParam: "cursor-456" });
     });
 
@@ -203,11 +215,11 @@ describe("useArchivedIncomingDocuments", () => {
     renderHook(() => useArchivedIncomingDocuments(filters));
 
     const queryFn = mockUseInfiniteQuery.mock.calls[0][0].queryFn;
-    act(async () => {
+    await act(async () => {
       await queryFn({ pageParam: undefined });
     });
 
-    expect(ArchivedIncomingDocumentService.findAll).toHaveBeenCalledWith({
+    expect(mockFindAll).toHaveBeenCalledWith({
       search: "",
       sort: "NEWEST_ARCHIVED",
       cursor: undefined,
@@ -220,11 +232,11 @@ describe("useArchivedIncomingDocuments", () => {
     renderHook(() => useArchivedIncomingDocuments(filters));
 
     const queryFn = mockUseInfiniteQuery.mock.calls[0][0].queryFn;
-    act(async () => {
+    await act(async () => {
       await queryFn({ pageParam: undefined });
     });
 
-    expect(ArchivedIncomingDocumentService.findAll).toHaveBeenCalledWith({
+    expect(mockFindAll).toHaveBeenCalledWith({
       search: undefined,
       sort: "NEWEST_ARCHIVED",
       cursor: undefined,

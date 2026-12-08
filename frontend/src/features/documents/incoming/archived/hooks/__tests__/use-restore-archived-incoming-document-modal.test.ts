@@ -7,18 +7,19 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { ArchivedIncomingDocumentRow } from "../types/archived-incoming-document-row.type";
 
 // ─── Hoisted mocks ───────────────────────────────────────────────────────
-const { mockUseRestoreIncomingDocument, mockUseQueryClient } = vi.hoisted(() => ({
-  mockUseRestoreIncomingDocument: vi.fn(),
+const { mockUseQueryClient, mockUseMutation } = vi.hoisted(() => ({
   mockUseQueryClient: vi.fn(),
+  mockUseMutation: vi.fn(),
 }));
 
-vi.mock("../hooks/api/use-restore-incoming-document", () => ({
-  useRestoreIncomingDocument: mockUseRestoreIncomingDocument,
-}));
-
-vi.mock("@tanstack/react-query", () => ({
-  useQueryClient: mockUseQueryClient,
-}));
+vi.mock("@tanstack/react-query", async (importOriginal) => {
+  const actual = await importOriginal();
+  return {
+    ...actual,
+    useQueryClient: mockUseQueryClient,
+    useMutation: mockUseMutation,
+  };
+});
 
 vi.mock("../../../../../../lib/api-error", () => ({
   getApiErrorMessage: vi.fn(),
@@ -53,6 +54,9 @@ const TEST_DOC: ArchivedIncomingDocumentRow = {
 
 const mockMutate = vi.fn();
 const mockInvalidateQueries = vi.fn();
+let mockIsPending = false;
+let mockIsError = false;
+let mockError: Error | null = null;
 
 function wireHook(overrides: Partial<{
   isPending: boolean;
@@ -62,11 +66,15 @@ function wireHook(overrides: Partial<{
   isNetworkError: boolean;
   apiErrorMessage: string;
 }> = {}) {
-  mockUseRestoreIncomingDocument.mockReturnValue({
+  mockIsPending = overrides.isPending ?? false;
+  mockIsError = overrides.isError ?? false;
+  mockError = overrides.error ?? null;
+
+  mockUseMutation.mockReturnValue({
     mutate: mockMutate,
-    isPending: overrides.isPending ?? false,
-    isError: overrides.isError ?? false,
-    error: overrides.error ?? null,
+    isPending: mockIsPending,
+    isError: mockIsError,
+    error: mockError,
   });
 
   mockUseQueryClient.mockReturnValue({

@@ -2,6 +2,8 @@ import {
   Body,
   Controller,
   Get,
+  Param,
+  ParseUUIDPipe,
   Post,
   Query,
   Req,
@@ -19,7 +21,9 @@ import { ParsePdfFilePipe } from "../../../../common/pipes/parse-pdf-file-pipe";
 import { CreateOutgoingDocumentCommand } from "../commands/create-outgoing-document/create-outgoing-document.command";
 import { CreateOutgoingDocumentDto } from "../dto/create-outgoing-document-dto";
 import { FindOutgoingDocumentsQueryDto } from "../dto/find-outgoing-documents-query.dto";
+import { OutgoingDocumentEntity } from "../entities/outgoing-document-entity";
 import { FindOutgoingDocumentsQuery } from "../queries/find-outgoing-documents/find-outgoing-documents.query";
+import { GetOutgoingDocumentQuery } from "../queries/get-outgoing-document/get-outgoing-document.query";
 
 @Controller("outgoing-documents")
 export class OutgoingDocumentController {
@@ -55,5 +59,13 @@ export class OutgoingDocumentController {
   @Roles(Role.SuperAdmin, Role.Admin)
   findAll(@Query() query: FindOutgoingDocumentsQueryDto) {
     return this.queryBus.execute(new FindOutgoingDocumentsQuery(query));
+  }
+
+  @Get(":id")
+  @Roles(Role.SuperAdmin, Role.Admin)
+  async findOne(
+    @Param("id", new ParseUUIDPipe()) id: string,
+  ): Promise<OutgoingDocumentEntity> {
+    return this.queryBus.execute(new GetOutgoingDocumentQuery(id));
   }
 }

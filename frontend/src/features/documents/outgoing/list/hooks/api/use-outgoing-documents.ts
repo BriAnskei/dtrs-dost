@@ -1,5 +1,5 @@
 import { keepPreviousData, useInfiniteQuery } from "@tanstack/react-query";
-import { outgoingDocumentService } from "../../service/outgoing-document.service";
+import { outgoingDocumentService } from "../../../service/outgoing-document.service";
 import type { FindOutgoingDocumentsParams } from "../../types/outgoing-document.type";
 
 type OutgoingDocumentFilters = Pick<

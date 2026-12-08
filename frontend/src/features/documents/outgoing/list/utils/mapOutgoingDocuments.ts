@@ -1,4 +1,4 @@
-import { formatDate, formatDateTime } from "../../../../utils/dateFormatter";
+import { formatDate, formatDateTime } from "../../../../../utils/dateFormatter";
 import type { OutgoingDocumentResponse } from "../types/outgoing-document.type";
 import type { OutgoingDocumentRow } from "../types/outgoing-document-row.type";
 

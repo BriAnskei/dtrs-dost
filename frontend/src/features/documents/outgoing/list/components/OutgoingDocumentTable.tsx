@@ -1,11 +1,11 @@
 import { ChevronRight } from "lucide-react";
 import TableShell, {
   type TableShellColumn,
-} from "../../../../components/tables/TableShell";
+} from "../../../../../components/tables/TableShell";
 import StatusBadge, {
   OUTGOING_STATUS_BADGE,
-} from "../../../../components/ui/badge/StatusBadge";
-import type { TableShellProp } from "../../../../type/table-shell-prop";
+} from "../../../../../components/ui/badge/StatusBadge";
+import type { TableShellProp } from "../../../../../type/table-shell-prop";
 import { useOutgoingDocumentsTable } from "../hooks/use-outgoing-documents-table";
 import type { OutgoingDocumentRow } from "../types/outgoing-document-row.type";
 import OutgoingDocumentsFilters from "./OutgoingDocumentFilters";

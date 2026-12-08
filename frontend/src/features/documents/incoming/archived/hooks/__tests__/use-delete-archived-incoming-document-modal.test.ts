@@ -7,17 +7,9 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { ArchivedIncomingDocumentRow } from "../types/archived-incoming-document-row.type";
 
 // ─── Hoisted mocks ───────────────────────────────────────────────────────
-const { mockUseQueryClient } = vi.hoisted(() => ({
+const { mockUseQueryClient, mockUseMutation } = vi.hoisted(() => ({
   mockUseQueryClient: vi.fn(),
-}));
-
-vi.mock("../hooks/api/use-delete-incoming-document", () => ({
-  useDeleteIncomingDocument: vi.fn().mockReturnValue({
-    mutate: vi.fn(),
-    isPending: false,
-    isError: false,
-    error: null,
-  }),
+  mockUseMutation: vi.fn(),
 }));
 
 vi.mock("@tanstack/react-query", async (importOriginal) => {
@@ -25,6 +17,7 @@ vi.mock("@tanstack/react-query", async (importOriginal) => {
   return {
     ...actual,
     useQueryClient: mockUseQueryClient,
+    useMutation: mockUseMutation,
   };
 });
 
@@ -73,20 +66,19 @@ function wireHook(overrides: Partial<{
   mockIsError = overrides.isError ?? false;
   mockError = overrides.error ?? null;
 
+  mockUseMutation.mockReturnValue({
+    mutate: mockMutate,
+    isPending: mockIsPending,
+    isError: mockIsError,
+    error: mockError,
+  });
+
   mockUseQueryClient.mockReturnValue({
     invalidateQueries: mockInvalidateQueries,
   });
 
   vi.mocked(getErrorStatus).mockReturnValue(overrides.errorStatus);
 }
-
-// Re-mock the hook with current values
-vi.mocked(useDeleteIncomingDocument).mockImplementation(() => ({
-  mutate: mockMutate,
-  isPending: mockIsPending,
-  isError: mockIsError,
-  error: mockError,
-}));
 
 // ─── Tests ────────────────────────────────────────────────────────────────
 
