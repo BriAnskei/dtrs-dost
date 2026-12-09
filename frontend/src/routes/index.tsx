@@ -25,6 +25,7 @@ import DivisionIncomingDocumentDetailsPage from "../features/documents/incoming/
 import DivisionIncomingDocumentsPage from "../features/documents/incoming/division-list/component/DivisionIncomingDocumentPage";
 import IncomingDocumentsPage from "../features/documents/incoming/list/components/IncomingDocumentsPage";
 import PublicTrackingPage from "../features/documents/incoming/public-tracking/component/PublicTrackingPage";
+import ArchivedOutgoingDocumentsPage from "../features/documents/outgoing/archived/components/ArchivedOutgoingDocumentsPage";
 import OutgoingDocumentDetailsPage from "../features/documents/outgoing/details-page/components/OutgoingDocumentDetailsPage";
 import OutgoingDocumentsPage from "../features/documents/outgoing/list/components/OutgoingDocumentPage";
 import UserManagementPage from "../features/user-management/components/UserManagementPage";
@@ -141,7 +142,7 @@ const ARCHIVED_ROUTES: RouteType[] = [
     path: "/archived/outgoing",
     element: (
       <RoleRoute allowedRoles={[1, 2]}>
-        <InvalidDocumentsPage />
+        <ArchivedOutgoingDocumentsPage />
       </RoleRoute>
     ),
   },

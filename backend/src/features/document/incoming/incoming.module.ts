@@ -18,7 +18,7 @@ import { DeleteIncomingDocumentRoutingHandler } from "./command/delete-incoming-
 import { RestoreIncomingDocumentHandler } from "./command/restore-incoming-document/restore-incoming-document.handler";
 import { StartIncomingDocumentAssignmentHandler } from "./command/start-incoming-document-assignment/start-incoming-document-assignment.handler";
 import { UpdateIncomingDocumentStatusHandler } from "./command/update-incoming-document-status/update-incoming-document-status.handler";
-import { ArchivedIncomingConntoler } from "./controller/archived-incoming-controller";
+import { ArchivedIncomingController } from "./controller/archived-incoming-controller";
 import { IncomingDocumentController } from "./controller/incoming-document.controller";
 import { IncomingDocumentActivityController } from "./controller/incoming-document-activities.controller";
 import { IncomingDocumentRoutingController } from "./controller/incomint-document-routing.controller";
@@ -81,7 +81,7 @@ import { IncomingDocumentActivityService } from "./services/incoming-document-ac
   controllers: [
     IncomingDocumentController,
     IncomingDocumentRoutingController,
-    ArchivedIncomingConntoler,
+    ArchivedIncomingController,
     IncomingDocumentActivityController,
   ],
   providers: [

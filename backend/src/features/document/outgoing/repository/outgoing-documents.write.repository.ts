@@ -37,6 +37,22 @@ export class OutgoingDocumentWriteRepository {
     return (result.affected ?? 0) > 0;
   }
 
+  async restore(manager: EntityManager, id: string): Promise<boolean> {
+    const result = await manager
+      .getRepository(OutgoingDocumentEntity)
+      .createQueryBuilder()
+      .update(OutgoingDocumentEntity)
+      .set({
+        archived_at: null,
+        archived_by_id: null,
+      })
+      .where("id = :id", { id })
+      .andWhere("archived_at IS NOT NULL")
+      .execute();
+
+    return (result.affected ?? 0) > 0;
+  }
+
   async delete(manager: EntityManager, id: string): Promise<boolean> {
     const result = await manager.getRepository(OutgoingDocumentEntity).delete({ id });
 

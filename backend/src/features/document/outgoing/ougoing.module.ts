@@ -9,9 +9,12 @@ import { DocumentFileModule } from "../document-file/document-file.module";
 import { ArchiveOutgoingDocumentHandler } from "./commands/archive-outgoing-document/archive-outgoing-document.handler";
 import { CreateOutgoingDocumentHandler } from "./commands/create-outgoing-document/create-outgoing-document.handler";
 import { DeleteOutgoingDocumentHandler } from "./commands/delete-outgoing-document/delete-outgoing-document.handler";
+import { RestoreOutgoingDocumentHandler } from "./commands/restore-outgoing-document/restore-outgoing-document.handler";
 import { UpdateOutgoingDocumentStatusHandler } from "./commands/update-outgoing-document-status/update-outgoing-document-status.handler";
+import { ArchivedOutgoingDocumentController } from "./controller/archive-outgoing-documents.controller";
 import { OutgoingDocumentController } from "./controller/outgoing-document-controller";
 import { OutgoingDocumentEntity } from "./entities/outgoing-document-entity";
+import { FindArchivedOutgoingDocumentsHandler } from "./queries/find-archived-outgoing-documents/find-archived-outgoing-documents.handler";
 import { FindOutgoingDocumentsHandler } from "./queries/find-outgoing-documents/find-outgoing-documents.handler";
 import { GetOutgoingDocumentHandler } from "./queries/get-outgoing-document/get-outgoing-document.handler";
 import { GetOutgoingDocumentFileStreamHandler } from "./queries/get-outgoing-document-file-stream/get-outgoing-document-file-stream.handler";
@@ -27,16 +30,15 @@ import { OutgoingDocumentWriteRepository } from "./repository/outgoing-documents
     DocumentAuditModule,
     FileDeletionModule,
   ],
-  controllers: [OutgoingDocumentController],
+  controllers: [OutgoingDocumentController, ArchivedOutgoingDocumentController],
   providers: [
     OutgoingDocumentReadRepository,
     OutgoingDocumentWriteRepository,
     InactiveOutgoingDocumentsRepository,
 
     CreateOutgoingDocumentHandler,
-
-    CreateOutgoingDocumentHandler,
     FindOutgoingDocumentsHandler,
+    FindArchivedOutgoingDocumentsHandler,
 
     OutgoingDocumentAuditHandler,
     OutgoingDocumentNotificationHandler,
@@ -46,6 +48,7 @@ import { OutgoingDocumentWriteRepository } from "./repository/outgoing-documents
     UpdateOutgoingDocumentStatusHandler,
     ArchiveOutgoingDocumentHandler,
     DeleteOutgoingDocumentHandler,
+    RestoreOutgoingDocumentHandler,
   ],
 })
 export class OutgoingDocumentModule {}
