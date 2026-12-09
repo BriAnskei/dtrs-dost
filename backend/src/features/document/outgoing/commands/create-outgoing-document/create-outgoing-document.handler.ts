@@ -5,6 +5,7 @@ import { FileDeletionJobService } from "../../../../../storage/file-deletion/fil
 import { buildDocumentKey } from "../../../../../storage/s3/buildDocumentKey";
 import { S3Service } from "../../../../../storage/s3/s3.service";
 import { capitalizeWords } from "../../../../../util/capitalizer";
+import { DocumentAuditDirection } from "../../../audit/entity/document-audit.entity";
 import { DocumentAuditService } from "../../../audit/service/document-audit.service";
 import { DocumentFileService } from "../../../document-file/service/document-file.service";
 import { generateDocumentCode } from "../../../utils/document-code.util";
@@ -87,6 +88,17 @@ export class CreateOutgoingDocumentHandler
 
         const code = generateDocumentCode("outgoing", savedDocument.tracking_sequence);
         await this.documentFileService.updateCode(documentFile.id, code, manager);
+
+        await this.documentAudit.recordCreated(
+          {
+            document_id: savedDocument.id,
+            tracking_code: code,
+            direction: DocumentAuditDirection.OUTGOING,
+            subject: savedDocument.subject,
+            actor_id: uploaderId,
+          },
+          manager,
+        );
 
         // The file is now referenced by committed rows: cancel the safety net
         // in the same transaction, so both commit (or roll back) together.

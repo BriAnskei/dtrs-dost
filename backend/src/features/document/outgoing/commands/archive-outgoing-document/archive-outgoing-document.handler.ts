@@ -1,7 +1,9 @@
 import { ConflictException, Injectable, NotFoundException } from "@nestjs/common";
 import { CommandHandler, ICommandHandler } from "@nestjs/cqrs";
 import { DataSource } from "typeorm";
-
+import { DocumentAuditDirection } from "../../../audit/entity/document-audit.entity";
+import { DocumentAuditService } from "../../../audit/service/document-audit.service";
+import { DocumentFileService } from "../../../document-file/service/document-file.service";
 import {
   OutgoingDocumentEntity,
   OutgoingDocumentStatus,
@@ -18,6 +20,8 @@ export class ArchiveOutgoingDocumentHandler
     private readonly dataSource: DataSource,
     private readonly outgoingDocumentWriteRepository: OutgoingDocumentWriteRepository,
     private readonly outgoingDocumentReadRepository: OutgoingDocumentReadRepository,
+    private readonly documentFileService: DocumentFileService,
+    private readonly documentAudit: DocumentAuditService,
   ) {}
 
   async execute(command: ArchiveOutgoingDocumentCommand): Promise<void> {
@@ -37,6 +41,17 @@ export class ArchiveOutgoingDocumentHandler
         throw new ConflictException("Only completed outgoing documents can be archived.");
       }
 
+      const documentFile = await this.documentFileService.findById(
+        document.document_file_id,
+        manager,
+      );
+
+      if (!documentFile)
+        throw new NotFoundException("Associated file not found for this document");
+
+      if (!documentFile?.code)
+        throw new NotFoundException("Associated file not found for this document");
+
       const archivedAt = new Date();
 
       const updated = await this.outgoingDocumentWriteRepository.update(manager, id, {
@@ -47,6 +62,17 @@ export class ArchiveOutgoingDocumentHandler
       if (!updated) {
         throw new ConflictException("Outgoing document could not be archived.");
       }
+
+      await this.documentAudit.recordArchived(
+        {
+          document_id: id,
+          tracking_code: documentFile.code,
+          direction: DocumentAuditDirection.OUTGOING,
+          subject: document.subject,
+          actor_id: archivedById,
+        },
+        manager,
+      );
     });
   }
 }
