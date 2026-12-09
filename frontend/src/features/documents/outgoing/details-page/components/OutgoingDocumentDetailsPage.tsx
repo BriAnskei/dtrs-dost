@@ -1,6 +1,9 @@
+import { Archive } from "lucide-react";
 import PageMeta from "../../../../../components/common/PageMeta";
+import type { KebabAction } from "../../../../../components/ui/kebab-menu/KebabMenu";
 import { useOutgoingDocumentDetailsPage } from "../hooks/use-outgoing-document-details-page";
 import { BODY_GRID, FIT_HEIGHT } from "../layout";
+import OutgoingArchiveConfirmModal from "./modal/OutgoingArchiveConfimModal";
 import OutgoingWorkflowConfirmModal from "./modal/OutgoingWorkflowConfirmModal";
 import OutgoingDetailsErrorState from "./OutgoingDetialsErrorState";
 import OutgoingDetailsHeader from "./OutgoingDetialsHeader";
@@ -21,7 +24,20 @@ export default function OutgoingDocumentDetailsPage() {
     isArchived,
     transition,
     confirmModal,
+    archiveModal,
   } = useOutgoingDocumentDetailsPage();
+
+  const headerActions: KebabAction[] = archiveModal.canArchive
+    ? [
+        {
+          label: "Archive",
+          icon: <Archive className="h-4 w-4" aria-hidden="true" />,
+          handler: archiveModal.open,
+          disabled: Boolean(archiveModal.disabledReason),
+          disabledReason: archiveModal.disabledReason,
+        },
+      ]
+    : [];
 
   return (
     <>
@@ -42,6 +58,7 @@ export default function OutgoingDocumentDetailsPage() {
               trackingNo={doc.code}
               subject={doc.subject}
               status={doc.status}
+              actions={headerActions}
             />
 
             <OutgoingWorkflowBanner
@@ -74,6 +91,17 @@ export default function OutgoingDocumentDetailsPage() {
                 errorMessage={confirmModal.errorMessage}
                 onConfirm={confirmModal.confirm}
                 onClose={confirmModal.close}
+              />
+            )}
+
+            {archiveModal.isOpen && (
+              <OutgoingArchiveConfirmModal
+                trackingNo={doc.code}
+                subject={doc.subject}
+                isPending={archiveModal.isPending}
+                errorMessage={archiveModal.errorMessage}
+                onConfirm={archiveModal.confirm}
+                onClose={archiveModal.close}
               />
             )}
           </>

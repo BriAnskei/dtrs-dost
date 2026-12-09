@@ -52,4 +52,8 @@ export const outgoingDocumentService = {
       payload,
     );
   },
+
+  async archive(id: string): Promise<void> {
+    await apiClient.patch(`${OUTGOING_DOCUMENTS_ENDPOINT}/${id}/archive`);
+  },
 };

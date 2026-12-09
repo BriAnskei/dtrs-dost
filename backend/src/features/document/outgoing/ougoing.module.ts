@@ -6,7 +6,9 @@ import { FileDeletionModule } from "../../../storage/file-deletion/file-deletion
 import { StorageModule } from "../../../storage/storage.module";
 import { DocumentAuditModule } from "../audit/document-audit.module";
 import { DocumentFileModule } from "../document-file/document-file.module";
+import { ArchiveOutgoingDocumentHandler } from "./commands/archive-outgoing-document/archive-outgoing-document.handler";
 import { CreateOutgoingDocumentHandler } from "./commands/create-outgoing-document/create-outgoing-document.handler";
+import { DeleteOutgoingDocumentHandler } from "./commands/delete-outgoing-document/delete-outgoing-document.handler";
 import { UpdateOutgoingDocumentStatusHandler } from "./commands/update-outgoing-document-status/update-outgoing-document-status.handler";
 import { OutgoingDocumentController } from "./controller/outgoing-document-controller";
 import { OutgoingDocumentEntity } from "./entities/outgoing-document-entity";
@@ -42,6 +44,8 @@ import { OutgoingDocumentWriteRepository } from "./repository/outgoing-documents
     GetOutgoingDocumentHandler,
     GetOutgoingDocumentFileStreamHandler,
     UpdateOutgoingDocumentStatusHandler,
+    ArchiveOutgoingDocumentHandler,
+    DeleteOutgoingDocumentHandler,
   ],
 })
 export class OutgoingDocumentModule {}

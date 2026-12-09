@@ -13,11 +13,16 @@ import type { OutgoingDocumentFileState } from "../types/outgoing-document-file.
 import { useOutgoingDocumentDetails } from "./api/use-outgoing-document-details";
 import { useOutgoingDocumentFile } from "./api/use-outgoing-document-file";
 import { useUpdateOutgoingDocumentStatus } from "./api/use-update-outgoing-document-status";
+import { useArchiveOutgoingDocumentModal } from "./user-archive-outgoing-document.modal";
 
 /** Characters that aren't allowed in file names on common OSes. */
 const INVALID_FILE_NAME_CHARS = /[\\/:*?"<>|]+/g;
 
 const UPDATE_FALLBACK_MESSAGE = "Couldn't update the status. Try again.";
+
+/** Only documents in this status can be archived (mirrors the backend rule). */
+const ARCHIVABLE_STATUS = "completed"; // adjust to match your OutgoingDocumentStatus value
+const NOT_ARCHIVABLE_REASON = "Only completed documents can be archived.";
 
 /**
  * The step the user agreed to when they opened the dialog. Captured at open
@@ -117,6 +122,13 @@ export function useOutgoingDocumentDetailsPage() {
     void refetch();
   }, [refetch]);
 
+  // ── Archive ─────────────────────────────────────────────────────────
+  const archive = useArchiveOutgoingDocumentModal({ id, trackingNo: doc?.code });
+
+  const canArchive = !!doc && !isArchived;
+  const archiveDisabledReason =
+    doc && doc.status !== ARCHIVABLE_STATUS ? NOT_ARCHIVABLE_REASON : undefined;
+
   return {
     doc,
     trackingNo: doc?.code,
@@ -136,6 +148,11 @@ export function useOutgoingDocumentDetailsPage() {
       errorMessage: isUpdateError
         ? getApiErrorMessage(error, UPDATE_FALLBACK_MESSAGE)
         : null,
+    },
+    archiveModal: {
+      ...archive,
+      canArchive,
+      disabledReason: archiveDisabledReason,
     },
   };
 }

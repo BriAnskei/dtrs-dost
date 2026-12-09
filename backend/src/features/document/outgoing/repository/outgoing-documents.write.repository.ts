@@ -36,4 +36,10 @@ export class OutgoingDocumentWriteRepository {
 
     return (result.affected ?? 0) > 0;
   }
+
+  async delete(manager: EntityManager, id: string): Promise<boolean> {
+    const result = await manager.getRepository(OutgoingDocumentEntity).delete({ id });
+
+    return (result.affected ?? 0) > 0;
+  }
 }
