@@ -1,6 +1,6 @@
 import { BadRequestException, Injectable } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
-import { EntityManager, Repository, SelectQueryBuilder } from "typeorm";
+import { EntityManager, IsNull, Repository, SelectQueryBuilder } from "typeorm";
 import { decodeCursor, encodeCursor } from "../../../../common/pagination/cursor";
 import { PaginatedResponse } from "../../../../common/pagination/paginated-response";
 import { capitalizeWords } from "../../../../util/capitalizer";
@@ -359,6 +359,37 @@ export class OutgoingDocumentReadRepository {
   }
 
   async findById(id: string): Promise<OutgoingDocumentEntity | null> {
-    return this.repository.findOneBy({ id });
+    return this.repository.findOne({
+      where: { id },
+      relations: {
+        document_file: true,
+      },
+    });
+  }
+
+  async findByIdWithFile(id: string): Promise<OutgoingDocumentEntity | null> {
+    return this.repository.findOne({
+      where: {
+        id,
+        archived_at: IsNull(),
+      },
+      relations: {
+        document_file: true,
+      },
+    });
+  }
+
+  async findForUpdate(
+    manager: EntityManager,
+    id: string,
+  ): Promise<OutgoingDocumentEntity | null> {
+    return manager.getRepository(OutgoingDocumentEntity).findOne({
+      where: {
+        id,
+      },
+      lock: {
+        mode: "pessimistic_write",
+      },
+    });
   }
 }

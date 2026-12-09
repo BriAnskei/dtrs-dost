@@ -96,10 +96,6 @@ export function useOutgoingDocumentsTable() {
     setSort(DEFAULT_SORT);
   }, []);
 
-  // Row selected for the detail view.
-  // TODO: Master-Detail slide-over — render it from `detailTarget` in the table.
-  const [detailTarget, setDetailTarget] = useState<OutgoingDocumentRow | null>(null);
-
   return {
     isLoading,
     isError,
@@ -123,7 +119,5 @@ export function useOutgoingDocumentsTable() {
     mobileSentinelRef: mobileScroll.sentinelRef,
     desktopScrollRef: desktopScroll.rootRef,
     desktopSentinelRef: desktopScroll.sentinelRef,
-    detailTarget,
-    setDetailTarget,
   };
 }

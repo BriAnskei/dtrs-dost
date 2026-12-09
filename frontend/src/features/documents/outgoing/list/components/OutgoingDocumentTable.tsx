@@ -1,4 +1,5 @@
 import { ChevronRight } from "lucide-react";
+import { useNavigate } from "react-router";
 import TableShell, {
   type TableShellColumn,
 } from "../../../../../components/tables/TableShell";
@@ -6,6 +7,7 @@ import StatusBadge, {
   OUTGOING_STATUS_BADGE,
 } from "../../../../../components/ui/badge/StatusBadge";
 import type { TableShellProp } from "../../../../../type/table-shell-prop";
+import { outgoingDetailsPath } from "../../details-page/constants";
 import { useOutgoingDocumentsTable } from "../hooks/use-outgoing-documents-table";
 import type { OutgoingDocumentRow } from "../types/outgoing-document-row.type";
 import OutgoingDocumentsFilters from "./OutgoingDocumentFilters";
@@ -14,6 +16,8 @@ export default function OutgoingDocumentsTable({
   maxTableHeight = "560px",
   maxMobileHeight = "520px",
 }: TableShellProp = {}) {
+  const navigate = useNavigate();
+
   const {
     isLoading,
     isError,
@@ -37,13 +41,10 @@ export default function OutgoingDocumentsTable({
     mobileSentinelRef,
     desktopScrollRef,
     desktopSentinelRef,
-    setDetailTarget,
   } = useOutgoingDocumentsTable();
 
-  // TODO: Master-Detail slide-over. For now this only records the selected row;
-  // once the slide-over exists, render it below from `detailTarget` and close it
-  // with `setDetailTarget(null)`.
-  const handleViewDetails = (row: OutgoingDocumentRow) => setDetailTarget(row);
+  const handleViewDetails = (row: OutgoingDocumentRow) =>
+    navigate(outgoingDetailsPath(row.id));
 
   const columns: TableShellColumn<OutgoingDocumentRow>[] = [
     {
@@ -122,7 +123,7 @@ export default function OutgoingDocumentsTable({
       maxTableHeight={maxTableHeight}
       maxMobileHeight={maxMobileHeight}
       getRowKey={(row) => row.id}
-      // onRowClick={handleViewDetails}
+      onRowClick={handleViewDetails}
       renderToolbar={() => (
         <OutgoingDocumentsFilters
           search={search}

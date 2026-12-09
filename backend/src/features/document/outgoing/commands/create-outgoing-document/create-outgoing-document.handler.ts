@@ -8,7 +8,7 @@ import { capitalizeWords } from "../../../../../util/capitalizer";
 import { DocumentAuditService } from "../../../audit/service/document-audit.service";
 import { DocumentFileService } from "../../../document-file/service/document-file.service";
 import { generateDocumentCode } from "../../../utils/document-code.util";
-import { OutgoingDocumentReadRepository } from "../../repository/outgoing-document.read.repository";
+import { OutgoingDocumentReadRepository } from "../../repository/outgoing-documents.read.repository";
 import { OutgoingDocumentWriteRepository } from "../../repository/outgoing-documents.write.repository";
 import { CreateOutgoingDocumentCommand } from "./create-outgoing-document.command";
 

@@ -3,7 +3,7 @@ import type { OutgoingDocumentStatus } from "../../list/types/outgoing-document.
 export interface OutgoingDocumentDetailsResponse {
   id: string;
   document_file_id: string;
-  tracking_sequence: string;
+  code: string;
   subject: string;
   to: string;
   summary: string;

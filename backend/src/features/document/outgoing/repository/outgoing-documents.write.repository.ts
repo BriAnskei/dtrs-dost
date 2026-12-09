@@ -1,9 +1,15 @@
 import { Injectable } from "@nestjs/common";
-import { EntityManager } from "typeorm";
+import { InjectRepository } from "@nestjs/typeorm";
+import { EntityManager, IsNull, Repository } from "typeorm";
 import { OutgoingDocumentEntity } from "../entities/outgoing-document-entity";
 
 @Injectable()
 export class OutgoingDocumentWriteRepository {
+  constructor(
+    @InjectRepository(OutgoingDocumentEntity)
+    private readonly repository: Repository<OutgoingDocumentEntity>,
+  ) {}
+
   async create(
     data: Partial<OutgoingDocumentEntity>,
     manager: EntityManager,
@@ -17,5 +23,17 @@ export class OutgoingDocumentWriteRepository {
     await manager.query(`SELECT pg_advisory_xact_lock(hashtextextended($1, 0))`, [
       `outgoing-document:${JSON.stringify([subject, to])}`,
     ]);
+  }
+
+  async update(
+    manager: EntityManager,
+    id: string,
+    partialEntity: Partial<OutgoingDocumentEntity>,
+  ): Promise<boolean> {
+    const result = await manager
+      .getRepository(OutgoingDocumentEntity)
+      .update({ id, archived_at: IsNull() }, partialEntity);
+
+    return (result.affected ?? 0) > 0;
   }
 }

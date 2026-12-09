@@ -2,7 +2,7 @@ import { IQueryHandler, QueryHandler } from "@nestjs/cqrs";
 import { PaginatedResponse } from "../../../../../common/pagination/paginated-response";
 import { OutgoingDocumentResponseDto } from "../../dto/outgoing-document-response.dto";
 import { OutgoingDocumentEntity } from "../../entities/outgoing-document-entity";
-import { OutgoingDocumentReadRepository } from "../../repository/outgoing-document.read.repository";
+import { OutgoingDocumentReadRepository } from "../../repository/outgoing-documents.read.repository";
 import { FindOutgoingDocumentsQuery } from "./find-outgoing-documents.query";
 
 @QueryHandler(FindOutgoingDocumentsQuery)

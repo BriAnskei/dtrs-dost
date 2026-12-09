@@ -7,10 +7,14 @@ import { StorageModule } from "../../../storage/storage.module";
 import { DocumentAuditModule } from "../audit/document-audit.module";
 import { DocumentFileModule } from "../document-file/document-file.module";
 import { CreateOutgoingDocumentHandler } from "./commands/create-outgoing-document/create-outgoing-document.handler";
+import { UpdateOutgoingDocumentStatusHandler } from "./commands/update-outgoing-document-status/update-outgoing-document-status.handler";
 import { OutgoingDocumentController } from "./controller/outgoing-document-controller";
 import { OutgoingDocumentEntity } from "./entities/outgoing-document-entity";
 import { FindOutgoingDocumentsHandler } from "./queries/find-outgoing-documents/find-outgoing-documents.handler";
-import { OutgoingDocumentReadRepository } from "./repository/outgoing-document.read.repository";
+import { GetOutgoingDocumentHandler } from "./queries/get-outgoing-document/get-outgoing-document.handler";
+import { GetOutgoingDocumentFileStreamHandler } from "./queries/get-outgoing-document-file-stream/get-outgoing-document-file-stream.handler";
+import { InactiveOutgoingDocumentsRepository } from "./repository/inactive-outgoing-documents.repository";
+import { OutgoingDocumentReadRepository } from "./repository/outgoing-documents.read.repository";
 import { OutgoingDocumentWriteRepository } from "./repository/outgoing-documents.write.repository";
 
 @Module({
@@ -25,6 +29,8 @@ import { OutgoingDocumentWriteRepository } from "./repository/outgoing-documents
   providers: [
     OutgoingDocumentReadRepository,
     OutgoingDocumentWriteRepository,
+    InactiveOutgoingDocumentsRepository,
+
     CreateOutgoingDocumentHandler,
 
     CreateOutgoingDocumentHandler,
@@ -32,6 +38,10 @@ import { OutgoingDocumentWriteRepository } from "./repository/outgoing-documents
 
     OutgoingDocumentAuditHandler,
     OutgoingDocumentNotificationHandler,
+
+    GetOutgoingDocumentHandler,
+    GetOutgoingDocumentFileStreamHandler,
+    UpdateOutgoingDocumentStatusHandler,
   ],
 })
 export class OutgoingDocumentModule {}

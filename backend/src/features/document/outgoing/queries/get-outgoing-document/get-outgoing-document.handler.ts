@@ -1,7 +1,6 @@
 import { NotFoundException } from "@nestjs/common";
 import { IQueryHandler, QueryHandler } from "@nestjs/cqrs";
-import { OutgoingDocumentEntity } from "../../entities/outgoing-document-entity";
-import { OutgoingDocumentReadRepository } from "../../repository/outgoing-document.read.repository";
+import { OutgoingDocumentReadRepository } from "../../repository/outgoing-documents.read.repository";
 import { GetOutgoingDocumentQuery } from "./get-outgoing-document.query";
 
 @QueryHandler(GetOutgoingDocumentQuery)
@@ -10,13 +9,18 @@ export class GetOutgoingDocumentHandler
 {
   constructor(private readonly readRepository: OutgoingDocumentReadRepository) {}
 
-  async execute(query: GetOutgoingDocumentQuery): Promise<OutgoingDocumentEntity> {
+  async execute(query: GetOutgoingDocumentQuery) {
     const outgoingDocument = await this.readRepository.findById(query.id);
 
     if (!outgoingDocument) {
       throw new NotFoundException("Outgoing document not found");
     }
 
-    return outgoingDocument;
+    const { tracking_sequence, document_file, ...document } = outgoingDocument;
+
+    return {
+      ...document,
+      code: document_file?.code ?? null,
+    };
   }
 }

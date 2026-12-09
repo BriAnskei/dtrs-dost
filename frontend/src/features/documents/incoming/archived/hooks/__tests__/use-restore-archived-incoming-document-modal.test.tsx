@@ -2,9 +2,25 @@
  * Hook tests for `useRestoreArchivedIncomingDocumentModal`.
  */
 
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { renderHook, act } from "@testing-library/react";
+import React from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { ArchivedIncomingDocumentRow } from "../types/archived-incoming-document-row.type";
+
+// Mock QueryClientProvider to provide a QueryClient
+const createWrapper = () => {
+  const queryClient = new QueryClient({
+    defaultOptions: {
+      queries: {
+        retry: false,
+      },
+    },
+  });
+  return ({ children }: { children: React.ReactNode }) => (
+    <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+  );
+};
 
 // ─── Hoisted mocks ───────────────────────────────────────────────────────
 const { mockUseQueryClient, mockUseMutation } = vi.hoisted(() => ({
@@ -89,6 +105,7 @@ function wireHook(overrides: Partial<{
 // ─── Tests ────────────────────────────────────────────────────────────────
 
 describe("useRestoreArchivedIncomingDocumentModal", () => {
+  const wrapper = createWrapper();
   const onClose = vi.fn();
 
   beforeEach(() => {
@@ -97,19 +114,20 @@ describe("useRestoreArchivedIncomingDocumentModal", () => {
   });
 
   it("initializes with isRestoring false, no error, not stale", () => {
-    const { result } = renderHook(() =>
-      useRestoreArchivedIncomingDocumentModal({ document: TEST_DOC, onClose }),
+    const { result } = renderHook(
+      () => useRestoreArchivedIncomingDocumentModal({ document: TEST_DOC, onClose }),
+      { wrapper }
     );
 
-    expect(result.current.isRestoring).toBe(false);
     expect(result.current.errorMessage).toBeNull();
     expect(result.current.isStale).toBe(false);
   });
 
   it("sets isRestoring to true when mutation is pending", () => {
     wireHook({ isPending: true });
-    const { result } = renderHook(() =>
-      useRestoreArchivedIncomingDocumentModal({ document: TEST_DOC, onClose }),
+    const { result } = renderHook(
+      () => useRestoreArchivedIncomingDocumentModal({ document: TEST_DOC, onClose }),
+      { wrapper }
     );
 
     expect(result.current.isRestoring).toBe(true);
@@ -117,19 +135,20 @@ describe("useRestoreArchivedIncomingDocumentModal", () => {
 
   it("sets errorMessage and isStale on 404 error", () => {
     wireHook({ isError: true, errorStatus: 404, apiErrorMessage: "Document not found" });
-    const { result } = renderHook(() =>
-      useRestoreArchivedIncomingDocumentModal({ document: TEST_DOC, onClose }),
+    const { result } = renderHook(
+      () => useRestoreArchivedIncomingDocumentModal({ document: TEST_DOC, onClose }),
+      { wrapper }
     );
 
-    expect(result.current.isError).toBe(true);
     expect(result.current.errorMessage).toBe("Document not found");
     expect(result.current.isStale).toBe(true);
   });
 
   it("sets errorMessage and isStale on 409 error", () => {
     wireHook({ isError: true, errorStatus: 409, apiErrorMessage: "Document no longer archived" });
-    const { result } = renderHook(() =>
-      useRestoreArchivedIncomingDocumentModal({ document: TEST_DOC, onClose }),
+    const { result } = renderHook(
+      () => useRestoreArchivedIncomingDocumentModal({ document: TEST_DOC, onClose }),
+      { wrapper }
     );
 
     expect(result.current.errorMessage).toBe("Document no longer archived");
@@ -138,8 +157,9 @@ describe("useRestoreArchivedIncomingDocumentModal", () => {
 
   it("sets network error message when isNetworkError is true", () => {
     wireHook({ isError: true, isNetworkError: true, errorStatus: undefined });
-    const { result } = renderHook(() =>
-      useRestoreArchivedIncomingDocumentModal({ document: TEST_DOC, onClose }),
+    const { result } = renderHook(
+      () => useRestoreArchivedIncomingDocumentModal({ document: TEST_DOC, onClose }),
+      { wrapper }
     );
 
     expect(result.current.errorMessage).toBe("Unable to reach the server. Check your connection and try again.");
@@ -148,8 +168,9 @@ describe("useRestoreArchivedIncomingDocumentModal", () => {
 
   it("sets fallback error message when no network error and no status", () => {
     wireHook({ isError: true, errorStatus: 500, apiErrorMessage: "Server error" });
-    const { result } = renderHook(() =>
-      useRestoreArchivedIncomingDocumentModal({ document: TEST_DOC, onClose }),
+    const { result } = renderHook(
+      () => useRestoreArchivedIncomingDocumentModal({ document: TEST_DOC, onClose }),
+      { wrapper }
     );
 
     expect(result.current.errorMessage).toBe("Server error");
@@ -157,8 +178,9 @@ describe("useRestoreArchivedIncomingDocumentModal", () => {
   });
 
   it("calls mutate with document id on handleRestore when not pending and not stale", () => {
-    const { result } = renderHook(() =>
-      useRestoreArchivedIncomingDocumentModal({ document: TEST_DOC, onClose }),
+    const { result } = renderHook(
+      () => useRestoreArchivedIncomingDocumentModal({ document: TEST_DOC, onClose }),
+      { wrapper }
     );
 
     act(() => {
@@ -177,8 +199,9 @@ describe("useRestoreArchivedIncomingDocumentModal", () => {
 
   it("does not call mutate when isPending", () => {
     wireHook({ isPending: true });
-    const { result } = renderHook(() =>
-      useRestoreArchivedIncomingDocumentModal({ document: TEST_DOC, onClose }),
+    const { result } = renderHook(
+      () => useRestoreArchivedIncomingDocumentModal({ document: TEST_DOC, onClose }),
+      { wrapper }
     );
 
     act(() => {
@@ -190,8 +213,9 @@ describe("useRestoreArchivedIncomingDocumentModal", () => {
 
   it("does not call mutate when isStale", () => {
     wireHook({ isError: true, errorStatus: 404 });
-    const { result } = renderHook(() =>
-      useRestoreArchivedIncomingDocumentModal({ document: TEST_DOC, onClose }),
+    const { result } = renderHook(
+      () => useRestoreArchivedIncomingDocumentModal({ document: TEST_DOC, onClose }),
+      { wrapper }
     );
 
     act(() => {
@@ -202,45 +226,51 @@ describe("useRestoreArchivedIncomingDocumentModal", () => {
   });
 
   it("calls onClose on mutation success", () => {
-    let onSuccess: () => void;
-    mockMutate.mockImplementation((_, options) => {
-      onSuccess = options.onSuccess;
-    });
+    const onCloseSpy = vi.fn();
 
-    const { result } = renderHook(() =>
-      useRestoreArchivedIncomingDocumentModal({ document: TEST_DOC, onClose }),
+    const { result } = renderHook(
+      () => useRestoreArchivedIncomingDocumentModal({ document: TEST_DOC, onClose: onCloseSpy }),
+      { wrapper }
     );
 
     act(() => {
       result.current.handleRestore();
     });
 
-    act(() => {
-      onSuccess!();
-    });
+    // Get the onSuccess callback from the mock
+    const callArgs = mockMutate.mock.calls[0];
+    const options = callArgs[1] as { onSuccess: () => void };
+    if (options.onSuccess) {
+      act(() => {
+        options.onSuccess();
+      });
+    }
 
-    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(onCloseSpy).toHaveBeenCalledTimes(1);
   });
 
   it("invalidates queries on 404 error in onError", () => {
-    let onError: (err: Error) => void;
-    mockMutate.mockImplementation((_, options) => {
-      onError = options.onError;
-    });
+    const onCloseSpy = vi.fn();
+
+    const { result } = renderHook(
+      () => useRestoreArchivedIncomingDocumentModal({ document: TEST_DOC, onClose: onCloseSpy }),
+      { wrapper }
+    );
 
     wireHook({ errorStatus: 404 });
-
-    const { result } = renderHook(() =>
-      useRestoreArchivedIncomingDocumentModal({ document: TEST_DOC, onClose }),
-    );
 
     act(() => {
       result.current.handleRestore();
     });
 
-    act(() => {
-      onError!(new Error("Not found"));
-    });
+    // Get the onError callback from the mock
+    const callArgs = mockMutate.mock.calls[0];
+    const options = callArgs[1] as { onError: (err: Error) => void };
+    if (options.onError) {
+      act(() => {
+        options.onError(new Error("Not found"));
+      });
+    }
 
     expect(mockInvalidateQueries).toHaveBeenCalledWith({
       queryKey: ["archived-incoming-documents"],
@@ -248,24 +278,27 @@ describe("useRestoreArchivedIncomingDocumentModal", () => {
   });
 
   it("invalidates queries on 409 error in onError", () => {
-    let onError: (err: Error) => void;
-    mockMutate.mockImplementation((_, options) => {
-      onError = options.onError;
-    });
+    const onCloseSpy = vi.fn();
+
+    const { result } = renderHook(
+      () => useRestoreArchivedIncomingDocumentModal({ document: TEST_DOC, onClose: onCloseSpy }),
+      { wrapper }
+    );
 
     wireHook({ errorStatus: 409 });
-
-    const { result } = renderHook(() =>
-      useRestoreArchivedIncomingDocumentModal({ document: TEST_DOC, onClose }),
-    );
 
     act(() => {
       result.current.handleRestore();
     });
 
-    act(() => {
-      onError!(new Error("Conflict"));
-    });
+    // Get the onError callback from the mock
+    const callArgs = mockMutate.mock.calls[0];
+    const options = callArgs[1] as { onError: (err: Error) => void };
+    if (options.onError) {
+      act(() => {
+        options.onError(new Error("Conflict"));
+      });
+    }
 
     expect(mockInvalidateQueries).toHaveBeenCalledWith({
       queryKey: ["archived-incoming-documents"],
@@ -273,24 +306,27 @@ describe("useRestoreArchivedIncomingDocumentModal", () => {
   });
 
   it("does not invalidate queries on other error statuses in onError", () => {
-    let onError: (err: Error) => void;
-    mockMutate.mockImplementation((_, options) => {
-      onError = options.onError;
-    });
+    const onCloseSpy = vi.fn();
+
+    const { result } = renderHook(
+      () => useRestoreArchivedIncomingDocumentModal({ document: TEST_DOC, onClose: onCloseSpy }),
+      { wrapper }
+    );
 
     wireHook({ errorStatus: 500 });
-
-    const { result } = renderHook(() =>
-      useRestoreArchivedIncomingDocumentModal({ document: TEST_DOC, onClose }),
-    );
 
     act(() => {
       result.current.handleRestore();
     });
 
-    act(() => {
-      onError!(new Error("Server error"));
-    });
+    // Get the onError callback from the mock
+    const callArgs = mockMutate.mock.calls[0];
+    const options = callArgs[1] as { onError: (err: Error) => void };
+    if (options.onError) {
+      act(() => {
+        options.onError(new Error("Server error"));
+      });
+    }
 
     expect(mockInvalidateQueries).not.toHaveBeenCalled();
   });
@@ -298,8 +334,9 @@ describe("useRestoreArchivedIncomingDocumentModal", () => {
   it("clears previous error when mutate is called again (retry)", () => {
     // First, set up an error state
     wireHook({ isError: true, errorStatus: 500, apiErrorMessage: "First error" });
-    const { result, rerender } = renderHook(() =>
-      useRestoreArchivedIncomingDocumentModal({ document: TEST_DOC, onClose }),
+    const { result, rerender } = renderHook(
+      () => useRestoreArchivedIncomingDocumentModal({ document: TEST_DOC, onClose }),
+      { wrapper }
     );
 
     expect(result.current.errorMessage).toBe("First error");

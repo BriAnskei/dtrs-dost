@@ -93,7 +93,7 @@ describe("useArchivedIncomingDocuments", () => {
     );
   });
 
-  it("passes filters and cursor to service findAll", () => {
+  it("passes filters and cursor to service findAll", async () => {
     const filters: FindArchivedIncomingDocumentsParams = {
       search: "test",
       sort: "NEWEST_ARCHIVED",
@@ -209,7 +209,7 @@ describe("useArchivedIncomingDocuments", () => {
     expect(call.getNextPageParam(lastPageWithCursor)).toBe("cursor-123");
   });
 
-  it("handles empty search filter correctly", () => {
+  it("handles empty search filter correctly", async () => {
     const filters = { search: "", sort: "NEWEST_ARCHIVED" as const };
 
     renderHook(() => useArchivedIncomingDocuments(filters));
@@ -226,7 +226,7 @@ describe("useArchivedIncomingDocuments", () => {
     });
   });
 
-  it("handles undefined search filter correctly", () => {
+  it("handles undefined search filter correctly", async () => {
     const filters = { search: undefined, sort: "NEWEST_ARCHIVED" as const };
 
     renderHook(() => useArchivedIncomingDocuments(filters));

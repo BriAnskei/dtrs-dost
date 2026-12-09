@@ -25,6 +25,7 @@ import DivisionIncomingDocumentDetailsPage from "../features/documents/incoming/
 import DivisionIncomingDocumentsPage from "../features/documents/incoming/division-list/component/DivisionIncomingDocumentPage";
 import IncomingDocumentsPage from "../features/documents/incoming/list/components/IncomingDocumentsPage";
 import PublicTrackingPage from "../features/documents/incoming/public-tracking/component/PublicTrackingPage";
+import OutgoingDocumentDetailsPage from "../features/documents/outgoing/details-page/components/OutgoingDocumentDetailsPage";
 import OutgoingDocumentsPage from "../features/documents/outgoing/list/components/OutgoingDocumentPage";
 import UserManagementPage from "../features/user-management/components/UserManagementPage";
 import AppLayout from "../layout/AppLayout";
@@ -77,6 +78,15 @@ const ADMINISTRATION_ROUTES: RouteType[] = [
     element: (
       <RoleRoute allowedRoles={[1, 2]}>
         <OutgoingDocumentsPage />
+      </RoleRoute>
+    ),
+  },
+
+  {
+    path: "/outgoing/:id",
+    element: (
+      <RoleRoute allowedRoles={[1, 2]}>
+        <OutgoingDocumentDetailsPage />
       </RoleRoute>
     ),
   },
