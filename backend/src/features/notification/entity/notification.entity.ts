@@ -1,101 +1,132 @@
-import { Column, CreateDateColumn, Entity, Index, PrimaryGeneratedColumn } from "typeorm";
-
-export enum NotificationType {
-  INCOMING_UPLOADED = "incoming_uploaded",
-  OUTGOING_UPLOADED = "outgoing_uploaded",
-  DOCUMENT_VALIDATED = "document_validated",
-  INCOMING_STATUS_CHANGED = "incoming_status_changed",
-  OUTGOING_STATUS_CHANGED = "outgoing_status_changed",
-  DOCUMENT_UPDATED = "document_updated",
-  DOCUMENT_STALE = "document_stale",
-
-  RECEIVER_QUEUE_CREATED = "receiver_queue_created",
-  RECEIVER_DOCUMENT_APPROVED = "receiver_document_approved",
-  RECEIVER_DOCUMENT_REJECTED = "receiver_document_rejected",
-
-  DIVISION_DOCUMENT_ASSIGNED = "division_document_assigned",
-  DIVISION_ASSIGNMENT_STATUS_CHANGED = "division_assignment_status_changed",
-}
-
-export enum NotificationResourceType {
-  INCOMING_DOCUMENT = "incoming_document",
-  OUTGOING_DOCUMENT = "outgoing_document",
-  RECEIVER_QUEUE = "receiver_queue",
-  DIVISION_ASSIGNMENT = "division_assignment",
-}
+import {
+  Check,
+  Column,
+  CreateDateColumn,
+  Entity,
+  Index,
+  JoinColumn,
+  ManyToOne,
+  PrimaryGeneratedColumn,
+} from "typeorm";
+import { DivisionEntity } from "../../user/entities/division.entity";
+import { UserEntity } from "../../user/entities/user.entity";
+import { NotificationAudience, NotificationType } from "../enum/notification.enum";
 
 @Entity("notifications")
-@Index("idx_notifications_recipient_created", ["recipientId", "createdAt", "id"])
-@Index("idx_notifications_recipient_unread", ["recipientId", "createdAt", "id"], {
-  where: '"read_at" IS NULL',
-})
+@Check(
+  "chk_notification_audience_target",
+  `(
+    (
+      audience = 'user'
+      AND receiver_id IS NOT NULL
+      AND division_id IS NULL
+    )
+    OR
+    (
+      audience = 'division'
+      AND receiver_id IS NULL
+      AND division_id IS NOT NULL
+    )
+    OR
+    (
+      audience IN (
+        'admin_and_super_admin',
+      )
+      AND receiver_id IS NULL
+      AND division_id IS NULL
+    )
+  )`,
+)
+@Index("idx_notifications_audience_created", ["audience", "createdAt", "id"])
+@Index("idx_notifications_receiver_created", ["receiverId", "createdAt", "id"])
+@Index("idx_notifications_division_created", ["divisionId", "createdAt", "id"])
 export class NotificationEntity {
   @PrimaryGeneratedColumn("uuid")
   id: string;
 
-  @Column({ name: "recipient_id", type: "uuid" })
-  recipientId: string;
-
-  @Column({ name: "actor_id", type: "uuid", nullable: true })
-  actorId: string | null;
-
-  @Column({
-    name: "actor_name",
-    type: "varchar",
-    length: 150,
-    nullable: true,
-  })
-  actorName: string | null;
-
   @Column({
     type: "enum",
     enum: NotificationType,
-    enumName: "notification_type_enum",
   })
   type: NotificationType;
 
-  @Column({ type: "varchar", length: 150 })
+  @Column({
+    type: "enum",
+    enum: NotificationAudience,
+  })
+  audience: NotificationAudience;
+
+  @Column({
+    type: "varchar",
+    length: 255,
+  })
   title: string;
 
-  @Column({ type: "text" })
+  @Column({
+    type: "text",
+  })
   message: string;
 
   @Column({
-    name: "resource_type",
-    type: "enum",
-    enum: NotificationResourceType,
-    enumName: "notification_resource_type_enum",
+    type: "jsonb",
     nullable: true,
   })
-  resourceType: NotificationResourceType | null;
+  metadata: Record<string, unknown> | null;
 
   @Column({
-    name: "resource_id",
+    name: "receiver_id",
     type: "uuid",
     nullable: true,
   })
-  resourceId: string | null;
-
-  @Column({ type: "jsonb", nullable: true })
-  payload: Record<string, unknown> | null;
+  receiverId: string | null;
 
   @Column({
-    name: "payload_version",
-    type: "smallint",
-    default: 1,
-  })
-  payloadVersion: number;
-
-  @Column({
-    name: "read_at",
-    type: "timestamptz",
+    name: "division_id",
+    type: "uuid",
     nullable: true,
   })
-  readAt: Date | null;
+  divisionId: string | null;
+
+  @Column({
+    name: "actor_id",
+    type: "uuid",
+    nullable: true,
+  })
+  actorId: string | null;
 
   @CreateDateColumn({
     name: "created_at",
     type: "timestamptz",
   })
   createdAt: Date;
+
+  // Specific user recipient
+  @ManyToOne(() => UserEntity, {
+    nullable: true,
+    onDelete: "CASCADE",
+  })
+  @JoinColumn({
+    name: "receiver_id",
+  })
+  receiver: UserEntity | null;
+
+  // Division recipient
+  @ManyToOne(() => DivisionEntity, {
+    nullable: true,
+    onDelete: "RESTRICT",
+  })
+  @JoinColumn({
+    name: "division_id",
+  })
+  division: DivisionEntity | null;
+
+  // User who triggered the notification
+  @ManyToOne(() => UserEntity, {
+    nullable: true,
+    onDelete: "SET NULL",
+  })
+  @JoinColumn({
+    name: "actor_id",
+  })
+  actor: UserEntity | null;
 }

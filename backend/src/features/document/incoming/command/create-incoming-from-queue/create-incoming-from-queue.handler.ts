@@ -2,6 +2,7 @@ import { ConflictException, Injectable } from "@nestjs/common";
 import { CommandHandler, ICommandHandler } from "@nestjs/cqrs";
 import { DataSource } from "typeorm";
 import { capitalizeWords } from "../../../../../util/capitalizer";
+import { AdminNotificationService } from "../../../../notification/services/admin-notification.service";
 import { DocumentAuditDirection } from "../../../audit/entity/document-audit.entity";
 import { DocumentAuditService } from "../../../audit/service/document-audit.service";
 import { DocumentFileService } from "../../../document-file/service/document-file.service";
@@ -25,6 +26,8 @@ export class CreateIncomingFromQueueHandler
     private readonly documentFileService: DocumentFileService,
     private readonly counterService: AssignmentCounterService,
     private readonly documentAudit: DocumentAuditService,
+
+    private readonly notification: AdminNotificationService,
   ) {}
 
   async execute(command: CreateIncomingFromQueueCommand) {
@@ -84,6 +87,16 @@ export class CreateIncomingFromQueueHandler
           tracking_code: code,
           direction: DocumentAuditDirection.INCOMING,
           actor_id: uploaderId,
+        },
+        manager,
+      );
+
+      await this.notification.notifyIncomingCreatedFromQueue(
+        {
+          documentId: savedDocument.id,
+          documentCode: code,
+          subject: savedDocument.subject,
+          actorId: uploaderId,
         },
         manager,
       );
