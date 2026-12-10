@@ -59,7 +59,7 @@ const SUPER_ADMIN_DOCUMENT_ROUTES: NavItem[] = [
       { name: "Extracted", path: "/extracted-queues", roles: [1] },
       { name: "Incoming", path: "/incoming", roles: [1] },
       { name: "Outgoing", path: "/outgoing", roles: [1] },
-      { name: "Audit", path: "/document-audit", roles: [1] },
+      { name: "Audit", path: "/document-audit", roles: [1, 2] },
     ],
   },
 ];
@@ -82,7 +82,6 @@ const ADMIN_DOCUMENT_ROUTES: NavItem[] = [
     subItems: [
       { name: "Incoming", path: "/incoming", roles: [2] },
       { name: "Outgoing", path: "/outgoing", roles: [2] },
-      { name: "Stale", path: "/admin/stale-documents", roles: [2] },
       { name: "Audit", path: "/document-audit", roles: [2] },
     ],
   },

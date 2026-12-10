@@ -13,6 +13,7 @@ import DivisionDashboard from "../features/dashboards/division/components/Divisi
 import SuperAdminDashboard from "../features/dashboards/super-admin/components/SuperAdminDashboard";
 import DisabledUsersPage from "../features/disabled-user-management/components/DisabledUsersPage";
 import DivisionManagementPage from "../features/divisions/components/DivisionManagementPage";
+import DocumentAuditsPage from "../features/documents/audit/components/DocumentAuditPage";
 import ExtractedQueuePage from "../features/documents/extracted-queue/queue-list/ExtractedQueuePage";
 import ExtractedQueueReviewPage from "../features/documents/extracted-queue/review/ExtraxtedQueueReviewPage";
 import MyUploadedDocumentsPage from "../features/documents/extracted-queue-receiver/list-components/MyUploadedDocumentsPage";
@@ -120,10 +121,10 @@ const ADMINISTRATION_ROUTES: RouteType[] = [
   },
 
   {
-    path: "/upload-invalid",
+    path: "/document-audit",
     element: (
       <RoleRoute allowedRoles={[1, 2]}>
-        <InvalidDocumentsPage />
+        <DocumentAuditsPage />
       </RoleRoute>
     ),
   },
@@ -236,14 +237,6 @@ const ADMIN_ROUTES: RouteType[] = [
     element: (
       <RoleRoute allowedRoles={[2]}>
         <AdminDashboard />
-      </RoleRoute>
-    ),
-  },
-  {
-    path: "/admin/stale-documents",
-    element: (
-      <RoleRoute allowedRoles={[2]}>
-        <StaleDocumentsPage />
       </RoleRoute>
     ),
   },
