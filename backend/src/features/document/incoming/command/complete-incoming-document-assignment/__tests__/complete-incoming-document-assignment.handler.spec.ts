@@ -1,7 +1,10 @@
 import { ConflictException, ForbiddenException, NotFoundException } from "@nestjs/common";
 import { Test, type TestingModule } from "@nestjs/testing";
 import { DataSource, EntityManager } from "typeorm";
+import { DocumentFileService } from "../../../../document-file/service/document-file.service";
 import { Role } from "../../../../../../auth/authorization/enum/roles.enum";
+import { AdminNotificationService } from "../../../../../notification/services/admin-notification.service";
+import { DivisionNotificationService } from "../../../../../notification/services/division-notification.service";
 import { DivisionEntity } from "../../../../../user/entities/division.entity";
 import { DivisionService } from "../../../../../user/service/division.service";
 import { IncomingDocumentAssignmentEntity, OfficeType } from "../../../entities/incoming-document-assignment.entity";
@@ -21,6 +24,13 @@ describe("CompleteIncomingDocumentAssignmentHandler", () => {
   let counterService: { adjustIncomingRoutingtCounts: jest.Mock; adjustIncomingGlobalCounts: jest.Mock };
   let activityService: { assignmentActionTaken: jest.Mock };
   let divisionService: { findById: jest.Mock };
+  let incomingRepository: { findById: jest.Mock };
+  let documentFileService: { findById: jest.Mock };
+  let adminNotificationService: {
+    notifyDivisionAssignmentActionSubmitted: jest.Mock;
+    notifyMainOfficeAssignmentActionSubmitted: jest.Mock;
+  };
+  let divisionNotificationService: { notifyMainOfficeAssignmentActionSubmitted: jest.Mock };
 
   beforeEach(async () => {
     dataSource = {
@@ -40,6 +50,15 @@ describe("CompleteIncomingDocumentAssignmentHandler", () => {
     };
     activityService = { assignmentActionTaken: jest.fn().mockResolvedValue(undefined) };
     divisionService = { findById: jest.fn().mockResolvedValue({ id: "division-123", division_name: "Test Division" }) };
+    incomingRepository = { findById: jest.fn().mockResolvedValue({ id: "doc-123", document_file_id: "file-123", subject: "Test Subject" }) };
+    documentFileService = { findById: jest.fn().mockResolvedValue({ code: "INC-2024-0001" }) };
+    adminNotificationService = {
+      notifyDivisionAssignmentActionSubmitted: jest.fn().mockResolvedValue(undefined),
+      notifyMainOfficeAssignmentActionSubmitted: jest.fn().mockResolvedValue(undefined),
+    };
+    divisionNotificationService = {
+      notifyMainOfficeAssignmentActionSubmitted: jest.fn().mockResolvedValue(undefined),
+    };
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
@@ -50,6 +69,10 @@ describe("CompleteIncomingDocumentAssignmentHandler", () => {
         { provide: AssignmentCounterService, useValue: counterService },
         { provide: IncomingDocumentActivityService, useValue: activityService },
         { provide: DivisionService, useValue: divisionService },
+        { provide: IncomingDocumentsReadRepository, useValue: incomingRepository },
+        { provide: DocumentFileService, useValue: documentFileService },
+        { provide: AdminNotificationService, useValue: adminNotificationService },
+        { provide: DivisionNotificationService, useValue: divisionNotificationService },
       ],
     }).compile();
 

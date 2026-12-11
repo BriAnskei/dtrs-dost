@@ -6,11 +6,13 @@ import {
   Index,
   JoinColumn,
   ManyToOne,
+  OneToMany,
   PrimaryGeneratedColumn,
 } from "typeorm";
 import { DivisionEntity } from "../../user/entities/division.entity";
 import { UserEntity } from "../../user/entities/user.entity";
 import { NotificationAudience, NotificationType } from "../enum/notification.enum";
+import { NotificationOnReadEntity } from "./notification-on-read.entity";
 
 @Entity("notifications")
 @Check(
@@ -30,7 +32,7 @@ import { NotificationAudience, NotificationType } from "../enum/notification.enu
     OR
     (
       audience IN (
-        'admin_and_super_admin',
+        'admin_and_super_admin'
       )
       AND receiver_id IS NULL
       AND division_id IS NULL
@@ -129,4 +131,10 @@ export class NotificationEntity {
     name: "actor_id",
   })
   actor: UserEntity | null;
+
+  @OneToMany(
+    () => NotificationOnReadEntity,
+    (notificationRead) => notificationRead.notification,
+  )
+  reads: NotificationOnReadEntity[];
 }

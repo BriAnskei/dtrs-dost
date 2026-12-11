@@ -1,8 +1,9 @@
-import { ConflictException, Injectable } from "@nestjs/common";
+import { ConflictException, Injectable, NotFoundException } from "@nestjs/common";
 import { CommandHandler, ICommandHandler } from "@nestjs/cqrs";
 import { DataSource } from "typeorm";
 import { capitalizeWords } from "../../../../../util/capitalizer";
 import { AdminNotificationService } from "../../../../notification/services/admin-notification.service";
+import { UserNotificationService } from "../../../../notification/services/user-notification.service";
 import { DocumentAuditDirection } from "../../../audit/entity/document-audit.entity";
 import { DocumentAuditService } from "../../../audit/service/document-audit.service";
 import { DocumentFileService } from "../../../document-file/service/document-file.service";
@@ -27,7 +28,8 @@ export class CreateIncomingFromQueueHandler
     private readonly counterService: AssignmentCounterService,
     private readonly documentAudit: DocumentAuditService,
 
-    private readonly notification: AdminNotificationService,
+    private readonly adminNotification: AdminNotificationService,
+    private readonly userNotification: UserNotificationService,
   ) {}
 
   async execute(command: CreateIncomingFromQueueCommand) {
@@ -61,6 +63,15 @@ export class CreateIncomingFromQueueHandler
 
       const documentFileId = queue.document_file_id;
 
+      const documentFile = await this.documentFileService.findById(
+        documentFileId,
+        manager,
+      );
+
+      if (!documentFile) {
+        throw new NotFoundException("The requested document file could not be found.");
+      }
+
       const savedDocument = await this.incomingWriteRepository.create(
         {
           document_file_id: documentFileId,
@@ -91,10 +102,20 @@ export class CreateIncomingFromQueueHandler
         manager,
       );
 
-      await this.notification.notifyIncomingCreatedFromQueue(
+      await this.adminNotification.notifyIncomingCreatedFromQueue(
         {
           documentId: savedDocument.id,
           documentCode: code,
+          subject: savedDocument.subject,
+          actorId: uploaderId,
+        },
+        manager,
+      );
+
+      await this.userNotification.notifyQueueDocumentApproved(
+        {
+          queueDocumentId: queueId,
+          receiverId: documentFile.uploader_id ?? "",
           subject: savedDocument.subject,
           actorId: uploaderId,
         },

@@ -29,14 +29,12 @@ import PublicTrackingPage from "../features/documents/incoming/public-tracking/c
 import ArchivedOutgoingDocumentsPage from "../features/documents/outgoing/archived/components/ArchivedOutgoingDocumentsPage";
 import OutgoingDocumentDetailsPage from "../features/documents/outgoing/details-page/components/OutgoingDocumentDetailsPage";
 import OutgoingDocumentsPage from "../features/documents/outgoing/list/components/OutgoingDocumentPage";
+import NotificationPage from "../features/notification/components/NotificationPage";
 import UserManagementPage from "../features/user-management/components/UserManagementPage";
 import AppLayout from "../layout/AppLayout";
 import ReceiverDashboard from "../pages/Dashboard/ReceiverDashboard";
-import StaleDocumentsPage from "../pages/Dashboard/StaleDocumentsPage";
 import InvalidDocumentPage from "../pages/document/InvalidDocumentPage";
-import InvalidDocumentsPage from "../pages/document/InvalidDocumentsPage";
 import SystemLogsPage from "../pages/Logs/SystemLogsPage";
-import NotificationPage from "../pages/notification/NotificationPage";
 import NotFound from "../pages/OtherPage/NotFound";
 import Unauthorized from "../pages/OtherPage/Unauthorized";
 import { DashboardRedirect, UploadRedirect } from "./Redirect";

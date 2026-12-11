@@ -118,7 +118,7 @@ export class UpdateIncomingDocumentStatusHandler
       await this.divisionNotification.notifyDivisionDocumentStatusChanged(
         {
           documentId: incomingDocument.id,
-          documentCode: incomingDocument.document_file.code,
+          documentCode: documentFile.code,
           subject: incomingDocument.subject,
           actorId: changedBy,
           previousStatus: statusFrom,
