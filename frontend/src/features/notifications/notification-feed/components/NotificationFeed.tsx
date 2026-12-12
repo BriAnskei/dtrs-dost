@@ -1,17 +1,18 @@
-import { Bell, CheckCheck, RefreshCw } from "lucide-react";
+import { Bell, CheckCheck, X } from "lucide-react";
 import type { CSSProperties } from "react";
-import { useNavigate } from "react-router"; // use "react-router-dom" if you're on v6
-import { THIN_SCROLLBAR } from "../../../contant/ThinScrollBar";
-import type { TableShellProp } from "../../../type/table-shell-prop";
-import { getScopeDescription } from "../constants";
+import { THIN_SCROLLBAR } from "../../../../contant/ThinScrollBar";
+import type { TableShellProp } from "../../../../type/table-shell-prop";
 import {
   NotificationSortOrder,
   type NotificationType,
-} from "../enums/notification.enums";
+} from "../../enums/notification.enums";
+import { getScopeDescription } from "../constants";
 import { type ReadFilter, useNotificationFeed } from "../hooks/use-notification-feed";
-import type { NotificationResponse } from "../types/notification.type";
-import { resolveNotificationHref } from "../utils/notification-target";
 import NotificationItem from "./NotificationItem";
+import {
+  NotificationListSkeleton,
+  NotificationMoreSkeleton,
+} from "./NotificationSkeleton";
 
 const READ_FILTERS: { value: ReadFilter; label: string }[] = [
   { value: "all", label: "All" },
@@ -33,8 +34,6 @@ export default function NotificationFeed({
   maxTableHeight = "560px",
   maxMobileHeight = "520px",
 }: TableShellProp = {}) {
-  const navigate = useNavigate();
-
   const {
     roleId,
     readFilter,
@@ -51,10 +50,12 @@ export default function NotificationFeed({
     markRead,
     markAllRead,
     isMarkingAll,
+    canMarkAllRead,
+    actionError,
+    dismissActionError,
     isLoading,
     isFatalError,
-    isRefreshing,
-    refresh,
+    retry,
     hasNextPage,
     isFetchingNextPage,
     isFetchNextPageError,
@@ -70,12 +71,6 @@ export default function NotificationFeed({
     "--list-h-desktop": maxTableHeight,
     overflowAnchor: "none",
   } as CSSProperties;
-
-  function handleOpen(notification: NotificationResponse) {
-    if (!notification.isRead) markRead(notification.id);
-    const href = resolveNotificationHref(notification);
-    if (href) navigate(href);
-  }
 
   const emptyTitle =
     readFilter === "unread" && type === ""
@@ -164,7 +159,7 @@ export default function NotificationFeed({
             <button
               type="button"
               onClick={resetFilters}
-              className="h-9 whitespace-nowrap rounded-lg border border-gray-200 px-3 text-theme-sm text-gray-500 transition-colors hover:border-danger/40 hover:text-danger dark:border-white/8 dark:text-gray-400 dark:hover:text-danger"
+              className="h-9 whitespace-nowrap rounded-lg border border-gray-200 px-3 text-theme-sm text-gray-500 transition-colors hover:border-danger/40 hover:text-danger dark:border-white/[0.08] dark:text-gray-400 dark:hover:text-danger"
             >
               Clear
             </button>
@@ -172,22 +167,8 @@ export default function NotificationFeed({
 
           <button
             type="button"
-            onClick={refresh}
-            disabled={isRefreshing}
-            aria-label="Refresh notifications"
-            title="Refresh"
-            className={`${ghostButtonClass} px-2.5`}
-          >
-            <RefreshCw
-              className={`h-4 w-4 ${isRefreshing ? "animate-spin" : ""}`}
-              aria-hidden="true"
-            />
-          </button>
-
-          <button
-            type="button"
             onClick={markAllRead}
-            disabled={isMarkingAll || notifications.length === 0}
+            disabled={isMarkingAll || !canMarkAllRead}
             className={ghostButtonClass}
           >
             <CheckCheck className="h-4 w-4" aria-hidden="true" />
@@ -195,6 +176,26 @@ export default function NotificationFeed({
           </button>
         </div>
       </div>
+
+      {/* Mark-as-read failure (message comes from getApiErrorMessage) */}
+      {actionError && (
+        <div
+          role="alert"
+          className="flex items-start gap-3 rounded-lg border border-danger/20 bg-red-50 px-4 py-3 dark:border-danger/30 dark:bg-red-500/5"
+        >
+          <p className="min-w-0 flex-1 break-words text-theme-xs text-danger">
+            {actionError}
+          </p>
+          <button
+            type="button"
+            onClick={dismissActionError}
+            aria-label="Dismiss error"
+            className="shrink-0 rounded-md p-0.5 text-danger/70 transition-colors hover:text-danger focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger/40"
+          >
+            <X className="h-4 w-4" aria-hidden="true" />
+          </button>
+        </div>
+      )}
 
       {/* Feed — scroll container is ALWAYS mounted so the observer's root stays valid */}
       <div
@@ -204,14 +205,7 @@ export default function NotificationFeed({
         style={scrollStyle}
       >
         {isLoading ? (
-          <div className="space-y-2" role="status" aria-label="Loading notifications">
-            {Array.from({ length: 5 }).map((_, i) => (
-              <div
-                key={i}
-                className="h-[88px] animate-pulse rounded-xl border border-gray-100 bg-gray-50 dark:border-white/[0.05] dark:bg-white/[0.03]"
-              />
-            ))}
-          </div>
+          <NotificationListSkeleton count={5} />
         ) : isFatalError ? (
           <div className="rounded-xl border border-danger/20 bg-red-50 px-5 py-10 text-center dark:bg-red-500/5">
             <p className="text-theme-sm text-danger">
@@ -219,7 +213,7 @@ export default function NotificationFeed({
             </p>
             <button
               type="button"
-              onClick={refresh}
+              onClick={retry}
               className="mt-3 rounded-lg border border-danger/30 px-3 py-1.5 text-theme-xs font-medium text-danger transition-colors hover:bg-danger/5"
             >
               Retry
@@ -243,7 +237,7 @@ export default function NotificationFeed({
               <section key={group.key} aria-labelledby={`notification-day-${group.key}`}>
                 <h3
                   id={`notification-day-${group.key}`}
-                  className="sticky top-0 z-1 -mx-1 mb-2 bg-white/90 px-1 py-1.5 text-theme-xs font-semibold uppercase tracking-wide text-gray-500 backdrop-blur dark:bg-gray-dark/90 dark:text-gray-400"
+                  className="sticky top-0 z-[1] -mx-1 mb-2 bg-white/90 px-1 py-1.5 text-theme-xs font-semibold uppercase tracking-wide text-gray-500 backdrop-blur dark:bg-gray-dark/90 dark:text-gray-400"
                 >
                   {group.label}
                 </h3>
@@ -252,7 +246,6 @@ export default function NotificationFeed({
                     <NotificationItem
                       key={notification.id}
                       notification={notification}
-                      onOpen={handleOpen}
                       onMarkRead={markRead}
                     />
                   ))}
@@ -260,14 +253,11 @@ export default function NotificationFeed({
               </section>
             ))}
 
+            {/* Skeleton rows while the next page loads (above the sentinel so it stays last) */}
+            {isFetchingNextPage && <NotificationMoreSkeleton count={2} />}
+
             {/* Sentinel: must be inside the scroll container, after the last row */}
             <div ref={sentinelRef} className="h-px" />
-
-            {isFetchingNextPage && (
-              <p role="status" className="py-2 text-center text-theme-xs text-gray-400">
-                Loading more…
-              </p>
-            )}
 
             {isFetchNextPageError && (
               <div className="py-2 text-center">

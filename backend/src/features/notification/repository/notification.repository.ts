@@ -1,12 +1,16 @@
 import { BadRequestException, Injectable } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { Brackets, EntityManager, Repository, SelectQueryBuilder } from "typeorm";
+import { Role } from "../../../auth/authorization/enum/roles.enum";
 import { decodeCursor, encodeCursor } from "../../../common/pagination/cursor";
 import { PaginatedResponse } from "../../../common/pagination/paginated-response";
+import { NOTIFICATION_FILTER_PERMISSIONS } from "../constants/notification-filter-permissions";
 import { FindNotificationsQueryDto } from "../dto/find-notification-query.dto";
 import { NotificationEntity } from "../entities/notification.entity";
+import { NotificationAudience } from "../enum/notification.enum";
 import { NotificationSortOrder } from "../enum/notification-sort-order.enum";
 import { CreateNotificationInput } from "../types/create-notification.type";
+import { NotificationAccessScope } from "../types/notification-access-scope";
 import { NotificationFetchScope } from "../types/notification-fetcher.type";
 
 interface NotificationCursor {
@@ -84,9 +88,12 @@ export class NotificationRepository {
       sort = NotificationSortOrder.NEWEST,
     } = query;
 
-    // An empty Brackets adds no condition, which would match every notification.
+    // Prevent an empty audience scope from fetching every notification.
     if (scope.audiences.length === 0) {
-      return { data: [], nextCursor: null };
+      return {
+        data: [],
+        nextCursor: null,
+      };
     }
 
     const queryBuilder = this.repository
@@ -102,7 +109,6 @@ export class NotificationRepository {
           scope.audiences.forEach((item, i) => {
             qb.orWhere(
               new Brackets((aq) => {
-                // Parameter names are suffixed with the index so branches don't overwrite each other.
                 aq.where(`notification.audience = :audience${i}`, {
                   [`audience${i}`]: item.audience,
                 });
@@ -122,7 +128,11 @@ export class NotificationRepository {
             );
           });
         }),
-      );
+      )
+      // Exclude notifications triggered by the authenticated user.
+      .andWhere("notification.actorId IS DISTINCT FROM :actorId", {
+        actorId: scope.userId,
+      });
 
     if (type) {
       queryBuilder.andWhere("notification.type = :type", { type });
@@ -157,7 +167,10 @@ export class NotificationRepository {
           })
         : null;
 
-    return { data: notifications, nextCursor };
+    return {
+      data: notifications,
+      nextCursor,
+    };
   }
 
   private applyCursor(
@@ -218,5 +231,125 @@ export class NotificationRepository {
       default:
         throw new BadRequestException("Unsupported notification sort order");
     }
+  }
+
+  async findAccessibleById(
+    notificationId: string,
+    scope: NotificationAccessScope,
+  ): Promise<NotificationEntity | null> {
+    const query = this.createAccessibleQuery(scope);
+
+    if (!query) {
+      return null;
+    }
+
+    return query
+      .andWhere("notification.id = :notificationId", {
+        notificationId,
+      })
+      .getOne();
+  }
+
+  createAccessibleQuery(
+    scope: NotificationAccessScope,
+  ): SelectQueryBuilder<NotificationEntity> | null {
+    const { userId, role, divisionId } = scope;
+
+    const allowedTypes = NOTIFICATION_FILTER_PERMISSIONS[role];
+
+    if (!allowedTypes?.length) {
+      return null;
+    }
+
+    const query = this.repository
+      .createQueryBuilder("notification")
+      .where("notification.type IN (:...allowedTypes)", {
+        allowedTypes,
+      });
+
+    switch (role) {
+      case Role.SuperAdmin:
+      case Role.Admin:
+        query.andWhere(
+          new Brackets((qb) => {
+            qb.where("notification.audience = :adminAudience", {
+              adminAudience: NotificationAudience.ADMIN_AND_SUPER_ADMIN,
+            }).orWhere(
+              `(
+              notification.audience = :userAudience
+              AND notification.receiverId = :userId
+            )`,
+              {
+                userAudience: NotificationAudience.USER,
+                userId,
+              },
+            );
+          }),
+        );
+        break;
+
+      case Role.ReceiverOfficer:
+        query.andWhere(
+          `(
+          notification.audience = :userAudience
+          AND notification.receiverId = :userId
+        )`,
+          {
+            userAudience: NotificationAudience.USER,
+            userId,
+          },
+        );
+        break;
+
+      case Role.Division:
+        if (!divisionId) {
+          return null;
+        }
+
+        query.andWhere(
+          `(
+          notification.audience = :divisionAudience
+          AND notification.divisionId = :divisionId
+        )`,
+          {
+            divisionAudience: NotificationAudience.DIVISION,
+            divisionId,
+          },
+        );
+        break;
+
+      default:
+        return null;
+    }
+
+    return query;
+  }
+
+  async hasUnread(scope: NotificationAccessScope): Promise<boolean> {
+    const accessibleQuery = this.createAccessibleQuery(scope);
+
+    if (!accessibleQuery) {
+      return false;
+    }
+
+    const { userId } = scope;
+
+    const result = await accessibleQuery
+      .select("1")
+      .andWhere(
+        `
+        NOT EXISTS (
+          SELECT 1
+          FROM notification_on_read notification_read
+          WHERE notification_read.notification_id = notification.id
+            AND notification_read.reader_id = :readerId
+        )
+      `,
+        { readerId: userId },
+      )
+      .limit(1)
+      .getRawOne();
+
+    return !!result;
   }
 }

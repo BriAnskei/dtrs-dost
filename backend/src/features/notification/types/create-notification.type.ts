@@ -52,6 +52,13 @@ export interface QueueNotificationInput {
   actorId: string | null;
 }
 
+export type AdminQueueNotificationInput = Omit<
+  QueueNotificationInput,
+  "receiverId" | "subject"
+> & {
+  subject: string | null;
+};
+
 export interface UserAccessControlNotificationInput {
   receiverId: string;
   actorId: string | null;

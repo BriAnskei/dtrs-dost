@@ -1,6 +1,6 @@
 import { useInfiniteQuery } from "@tanstack/react-query";
-import { NotificationService } from "../../service/notification.service";
-import type { FindNotificationsParams } from "../../types/notification.type";
+import { NotificationService } from "../../../service/notification.service";
+import type { FindNotificationsParams } from "../../../types/notification.type";
 
 type NotificationFilters = Pick<FindNotificationsParams, "type" | "unreadOnly" | "sort">;
 

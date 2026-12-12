@@ -29,7 +29,7 @@ import PublicTrackingPage from "../features/documents/incoming/public-tracking/c
 import ArchivedOutgoingDocumentsPage from "../features/documents/outgoing/archived/components/ArchivedOutgoingDocumentsPage";
 import OutgoingDocumentDetailsPage from "../features/documents/outgoing/details-page/components/OutgoingDocumentDetailsPage";
 import OutgoingDocumentsPage from "../features/documents/outgoing/list/components/OutgoingDocumentPage";
-import NotificationPage from "../features/notification/components/NotificationPage";
+import NotificationPage from "../features/notifications/notification-feed/components/NotificationPage";
 import UserManagementPage from "../features/user-management/components/UserManagementPage";
 import AppLayout from "../layout/AppLayout";
 import ReceiverDashboard from "../pages/Dashboard/ReceiverDashboard";

@@ -3,6 +3,7 @@ import { EntityManager } from "typeorm";
 import { NotificationAudience, NotificationType } from "../enum/notification.enum";
 import { NotificationRepository } from "../repository/notification.repository";
 import {
+  AdminQueueNotificationInput,
   AssignmentNotificationInput,
   BaseDocumentNotificationInput,
   DocumentStatusNotificationInput,
@@ -27,6 +28,27 @@ export class AdminNotificationService {
         metadata: {
           documentId: input.documentId,
           documentCode: input.documentCode,
+          subject: input.subject,
+        },
+        actorId: input.actorId,
+      },
+      manager,
+    );
+  }
+
+  async notifyQueueDocumentCreated(
+    input: AdminQueueNotificationInput,
+    manager?: EntityManager,
+  ) {
+    return this.repository.create(
+      {
+        type: NotificationType.QUEUE_DOCUMENT_CREATED,
+        audience: NotificationAudience.ADMIN_AND_SUPER_ADMIN,
+        title: "Incoming Document Awaiting Approval",
+        message:
+          "A new incoming document has been submitted and is awaiting review and approval.",
+        metadata: {
+          queueDocumentId: input.queueDocumentId,
           subject: input.subject,
         },
         actorId: input.actorId,

@@ -18,6 +18,8 @@ export enum NotificationType {
   DIVISION_ASSIGNMENT_ACTION_SUBMITTED = "division_assignment_action_submitted",
 
   USER_ACCESS_CONTROL_CHANGED = "user_access_control_changed",
+
+  QUEUE_DOCUMENT_CREATED = "queue_document_created",
   QUEUE_DOCUMENT_APPROVED = "queue_document_approved",
   QUEUE_DOCUMENT_INVALIDATED = "queue_document_invalidated",
 

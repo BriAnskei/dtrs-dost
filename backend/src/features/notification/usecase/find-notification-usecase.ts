@@ -1,6 +1,8 @@
 import { ForbiddenException, Injectable } from "@nestjs/common";
+import { AuthenticatedUser } from "../../../auth/authentication/types/authenticated-user";
 import { Role } from "../../../auth/authorization/enum/roles.enum";
 import { PaginatedResponse } from "../../../common/pagination/paginated-response";
+import { NOTIFICATION_FILTER_PERMISSIONS } from "../constants/notification-filter-permissions";
 import { FindNotificationsQueryDto } from "../dto/find-notification-query.dto";
 import { NotificationResponseDto } from "../dto/notification-response.dto";
 import { NotificationEntity } from "../entities/notification.entity";
@@ -8,20 +10,16 @@ import { NotificationAudience } from "../enum/notification.enum";
 import { NotificationRepository } from "../repository/notification.repository";
 import { NotificationFetchScope } from "../types/notification-fetcher.type";
 
-export interface NotificationAuthenticatedUser {
-  id: string;
-  role: Role;
-  division_id?: string | null;
-}
-
 @Injectable()
 export class FindNotificationsUseCase {
   constructor(private readonly notificationRepository: NotificationRepository) {}
 
   async execute(
     query: FindNotificationsQueryDto,
-    user: NotificationAuthenticatedUser,
+    user: AuthenticatedUser,
   ): Promise<PaginatedResponse<NotificationResponseDto>> {
+    this.validateNotificationType(query.type, user.role_id);
+
     const scope = this.getFetchScope(user);
 
     const { data, nextCursor } = await this.notificationRepository.findAll(query, scope);
@@ -32,20 +30,52 @@ export class FindNotificationsUseCase {
     };
   }
 
-  private getFetchScope(user: NotificationAuthenticatedUser): NotificationFetchScope {
+  private validateNotificationType(
+    type: FindNotificationsQueryDto["type"],
+    role: Role,
+  ): void {
+    // No type filter means fetch all notifications within the user's scope.
+    if (!type) {
+      return;
+    }
+
+    const allowedTypes = NOTIFICATION_FILTER_PERMISSIONS[role];
+
+    if (!allowedTypes?.includes(type)) {
+      throw new ForbiddenException(
+        "You are not allowed to filter notifications by this type.",
+      );
+    }
+  }
+
+  private getFetchScope(user: AuthenticatedUser): NotificationFetchScope {
     const audiences: NotificationFetchScope["audiences"] = [];
 
-    // Every authenticated user can receive personal notifications.
-    audiences.push({
-      audience: NotificationAudience.USER,
-      receiverId: user.id,
-    });
-
-    switch (user.role) {
+    switch (user.role_id) {
       case Role.SuperAdmin:
-      case Role.Admin:
         audiences.push({
           audience: NotificationAudience.ADMIN_AND_SUPER_ADMIN,
+        });
+        break;
+
+      case Role.Admin:
+        // Personal notifications for Admin (e.g. access-control events).
+        audiences.push({
+          audience: NotificationAudience.USER,
+          receiverId: user.id,
+        });
+
+        // Notifications shared with Admin and SuperAdmin.
+        audiences.push({
+          audience: NotificationAudience.ADMIN_AND_SUPER_ADMIN,
+        });
+        break;
+
+      case Role.ReceiverOfficer:
+        // Receiver officers receive their personal notifications.
+        audiences.push({
+          audience: NotificationAudience.USER,
+          receiverId: user.id,
         });
         break;
 
@@ -58,10 +88,6 @@ export class FindNotificationsUseCase {
           audience: NotificationAudience.DIVISION,
           divisionId: user.division_id,
         });
-        break;
-
-      case Role.ReceiverOfficer:
-        // Receiver officers only receive their personal notifications.
         break;
 
       default:

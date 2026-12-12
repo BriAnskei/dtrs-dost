@@ -9,6 +9,7 @@ import { DivisionEntity } from "../../../../../user/entities/division.entity";
 import { DivisionService } from "../../../../../user/service/division.service";
 import { IncomingDocumentAssignmentEntity, OfficeType } from "../../../entities/incoming-document-assignment.entity";
 import { AssignmentStatus } from "../../../enums/assignment-status.enum";
+import { IncomingDocumentsReadRepository } from "../../../repository/incoming-document-repository/active/incoming-document.read.repository";
 import { IncomingDocumentAssignmentsWriteRepository } from "../../../repository/incoming-document-assignment-repository/incoming-document-assignment.write.repository";
 import { IncomingDocumentRoutingRepository } from "../../../repository/incoming-document-routing-repository";
 import { AssignmentCounterService } from "../../../services/assignment-counter.service";

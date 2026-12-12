@@ -12,7 +12,7 @@ const { mockUseRestoreModal } = vi.hoisted(() => ({
   mockUseRestoreModal: vi.fn(),
 }));
 
-vi.mock("../../hooks/use-restore-archived-incoming-document-modal", () => ({
+vi.mock("../../../hooks/use-restore-archived-incoming-document-modal", () => ({
   useRestoreArchivedIncomingDocumentModal: mockUseRestoreModal,
 }));
 

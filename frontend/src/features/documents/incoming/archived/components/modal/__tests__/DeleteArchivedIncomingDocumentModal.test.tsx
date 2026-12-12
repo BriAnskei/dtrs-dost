@@ -12,7 +12,7 @@ const { mockUseDeleteModal } = vi.hoisted(() => ({
   mockUseDeleteModal: vi.fn(),
 }));
 
-vi.mock("../../hooks/use-delete-archived-incoming-document-modal", () => ({
+vi.mock("../../../hooks/use-delete-archived-incoming-document-modal", () => ({
   useDeleteArchivedIncomingDocumentModal: mockUseDeleteModal,
 }));
 

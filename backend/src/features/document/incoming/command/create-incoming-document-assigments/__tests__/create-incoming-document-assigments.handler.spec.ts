@@ -76,7 +76,7 @@ describe("CreateIncomingDocumentAssignmentsHandler", () => {
       ),
     };
 
-    incomingReadRepository = { findById: jest.fn().mockResolvedValue({ id: "doc-123", document_file_id: "file-123", subject: "Test Subject" }) };
+    incomingReadRepository = { findById: jest.fn().mockResolvedValue({ id: "doc-123", document_file_id: "file-123", subject: "Test Subject" }), findForUpdate: jest.fn().mockResolvedValue({ id: "doc-123", document_file_id: "file-123", subject: "Test Subject" }) };
     incomingWriteRepository = { update: jest.fn().mockResolvedValue(true) };
     routingRepository = { findByIdForUpdate: jest.fn() };
     counterService = {

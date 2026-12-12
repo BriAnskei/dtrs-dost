@@ -6,6 +6,12 @@ import type {
 } from "../types/notification.type";
 
 export const NotificationService = {
+  async hasUnread(): Promise<boolean> {
+    const { data } = await apiClient.get<boolean>("/notifications/has-unread");
+
+    return data;
+  },
+
   async findAll(
     params: FindNotificationsParams,
     signal?: AbortSignal,
@@ -20,5 +26,12 @@ export const NotificationService = {
 
     return data;
   },
-  async markAsRead(id: string) {},
+
+  async markAsRead(notificationId: string): Promise<void> {
+    await apiClient.patch(`/notifications/${notificationId}/read`);
+  },
+
+  async markAllAsRead(): Promise<void> {
+    await apiClient.patch("/notifications/read-all");
+  },
 };

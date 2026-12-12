@@ -23,6 +23,8 @@ export enum NotificationType {
 
   // User-specific notifications
   USER_ACCESS_CONTROL_CHANGED = "user_access_control_changed",
+  // Queue notifications
+  QUEUE_DOCUMENT_CREATED = "queue_document_created",
   QUEUE_DOCUMENT_APPROVED = "queue_document_approved",
   QUEUE_DOCUMENT_INVALIDATED = "queue_document_invalidated",
 

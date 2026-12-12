@@ -2,10 +2,6 @@ import { NotificationType } from "../enums/notification.enums";
 import type { NotificationResponse } from "../types/notification.type";
 import { readString } from "./notification-format";
 
-/**
- * TODO: replace these placeholder paths with your real routes.
- * Returning null from resolveNotificationHref simply means "mark as read, don't navigate".
- */
 const ROUTES = {
   incomingDocument: (id: string) => `/incoming-documents/${id}`,
   outgoingDocument: (id: string) => `/outgoing-documents/${id}`,
@@ -13,7 +9,9 @@ const ROUTES = {
   queue: "/queue",
 };
 
-export function resolveNotificationHref(notification: NotificationResponse): string | null {
+export function resolveNotificationHref(
+  notification: NotificationResponse,
+): string | null {
   const documentId = readString(notification.metadata, "documentId");
 
   switch (notification.type) {

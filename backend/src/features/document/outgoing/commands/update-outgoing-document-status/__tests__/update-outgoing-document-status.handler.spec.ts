@@ -6,7 +6,7 @@ import {
 import { Test, type TestingModule } from "@nestjs/testing";
 import { DataSource } from "typeorm";
 import { AdminNotificationService } from "../../../../../notification/services/admin-notification.service";
-import { DocumentFileService } from "../../../document-file/service/document-file.service";
+import { DocumentFileService } from "../../../../document-file/service/document-file.service";
 import { OutgoingDocumentStatus } from "../../../entities/outgoing-document-entity";
 import { OutgoingDocumentReadRepository } from "../../../repository/outgoing-documents.read.repository";
 import { OutgoingDocumentWriteRepository } from "../../../repository/outgoing-documents.write.repository";
@@ -53,12 +53,14 @@ describe("UpdateOutgoingDocumentStatusHandler", () => {
   const createCommand = (overrides: Partial<{
     id: string;
     status: OutgoingDocumentStatus;
+    changedBy?: string;
     received_by?: string;
     date_received?: string;
   }> = {}) =>
     new UpdateOutgoingDocumentStatusCommand(
       overrides.id ?? "doc-123",
       overrides.status ?? OutgoingDocumentStatus.FOR_RELEASE,
+      overrides.changedBy ?? "user-123",
       overrides.received_by,
       overrides.date_received,
     );

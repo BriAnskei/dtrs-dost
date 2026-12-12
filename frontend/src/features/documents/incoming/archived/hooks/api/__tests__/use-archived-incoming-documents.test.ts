@@ -7,7 +7,9 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { FindArchivedIncomingDocumentsParams } from "../../types/archived-incoming-document.types";
 
 // Mock the service
-const mockFindAll = vi.fn();
+const { mockFindAll } = vi.hoisted(() => ({
+  mockFindAll: vi.fn(),
+}));
 
 vi.mock("../../../../service/arhived-incoming-document.service", () => ({
   ArchivedIncomingDocumentService: {
