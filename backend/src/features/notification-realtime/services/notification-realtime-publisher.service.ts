@@ -1,0 +1,31 @@
+import { Injectable } from "@nestjs/common";
+import { EventEmitter2 } from "@nestjs/event-emitter";
+import {
+  NotificationAudience,
+  NotificationType,
+} from "../../notification/enum/notification.enum";
+import { NotificationEvents } from "../constants/notification-events.constant";
+import { NotificationCreatedEvent } from "../dto/notification-created.event";
+
+@Injectable()
+export class NotificationRealtimePublisher {
+  constructor(private readonly eventEmitter: EventEmitter2) {}
+
+  publishCreated(notification: {
+    id: string;
+    type: NotificationType;
+    audience: NotificationAudience;
+    receiverId: string | null;
+    divisionId: string | null;
+  }): void {
+    const event: NotificationCreatedEvent = {
+      notificationId: notification.id,
+      type: notification.type,
+      audience: notification.audience,
+      receiverId: notification.receiverId,
+      divisionId: notification.divisionId,
+    };
+
+    this.eventEmitter.emit(NotificationEvents.CREATED, event);
+  }
+}
