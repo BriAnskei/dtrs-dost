@@ -65,7 +65,7 @@ function wireInfiniteQuery(
     error: overrides.isError ? new Error("Query failed") : null,
     fetchNextPage: vi.fn(),
     hasNextPage:
-      overrides.nextCursor !== undefined ?? MOCK_RESPONSE_PAGE_1.nextCursor !== undefined,
+      overrides.hasNextPage ?? MOCK_RESPONSE_PAGE_1.nextCursor !== undefined,
     isFetchingNextPage: overrides.isFetchingNextPage ?? false,
   };
 

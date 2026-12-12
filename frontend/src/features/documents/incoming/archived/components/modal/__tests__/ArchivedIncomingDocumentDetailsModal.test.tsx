@@ -79,14 +79,14 @@ function wireModal(overrides: Partial<{
   copiedKey: string | null;
 }> = {}) {
   mockUseDetailsModal.mockReturnValue({
-    statusConfig: overrides.statusConfig ?? { color: "success", label: "Complete" },
+    statusConfig: overrides.statusConfig !== undefined ? overrides.statusConfig : { color: "success", label: "Complete" },
     dateReceived: overrides.dateReceived ?? "Jan 10, 2024",
     createdAt: overrides.createdAt ?? "Jan 15, 2024, 10:00 AM",
-    updatedAt: overrides.updatedAt ?? "Jan 15, 2024, 10:00 AM",
+    updatedAt: overrides.updatedAt ?? "Jan 15, 2024, 11:00 AM",
     archivedAt: overrides.archivedAt ?? "Jan 15, 2024, 02:00 PM",
-    uploader: overrides.uploader ?? { id: "user-2", full_name: "Jane Smith", position: "Receiver" },
-    archivedBy: overrides.archivedBy ?? { id: "user-1", full_name: "John Doe", position: "Admin" },
-    copiedKey: overrides.copiedKey ?? null,
+    uploader: overrides.uploader !== undefined ? overrides.uploader : { id: "user-2", full_name: "Jane Smith", position: "Receiver" },
+    archivedBy: overrides.archivedBy !== undefined ? overrides.archivedBy : { id: "user-1", full_name: "John Doe", position: "Admin" },
+    copiedKey: overrides.copiedKey !== undefined ? overrides.copiedKey : null,
     copy: overrides.copy ?? vi.fn(),
     EMPTY: "—",
   });
