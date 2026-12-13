@@ -10,13 +10,13 @@ import { NotificationCreatedEvent } from "../dto/notification-created.event";
 @Injectable()
 export class NotificationRealtimePublisher {
   constructor(private readonly eventEmitter: EventEmitter2) {}
-
   publishCreated(notification: {
     id: string;
     type: NotificationType;
     audience: NotificationAudience;
     receiverId: string | null;
     divisionId: string | null;
+    actorId: string | null;
   }): void {
     const event: NotificationCreatedEvent = {
       notificationId: notification.id,
@@ -24,6 +24,7 @@ export class NotificationRealtimePublisher {
       audience: notification.audience,
       receiverId: notification.receiverId,
       divisionId: notification.divisionId,
+      actorId: notification.actorId,
     };
 
     this.eventEmitter.emit(NotificationEvents.CREATED, event);

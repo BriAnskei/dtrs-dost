@@ -9,6 +9,7 @@ import {
 import { Server, Socket } from "socket.io";
 import { NotificationType } from "../../notification/enum/notification.enum";
 import { NotificationSocketAuthService } from "../auth/notification-socket-auth.service";
+import { NotificationRooms } from "../constants/notifiation-rooms.constant";
 
 interface NotificationChangedPayload {
   notificationId: string;
@@ -43,8 +44,10 @@ export class NotificationGateway
         await Promise.all(rooms.map((room) => client.join(room)));
 
         next();
-      } catch {
-        this.logger.warn(`Notification socket authentication failed: ${client.id}`);
+      } catch (error) {
+        this.logger.warn(
+          `Notification socket authentication failed: ${client.id} - ${error.message}`,
+        );
 
         next(new Error("Unauthorized"));
       }
@@ -71,12 +74,21 @@ export class NotificationGateway
       this.logger.debug(`Notification socket disconnected: ${identity.userId}`);
     }
   }
-
-  broadcastToRooms(rooms: string[], payload: NotificationChangedPayload): void {
+  broadcastToRooms(
+    rooms: string[],
+    payload: NotificationChangedPayload,
+    excludeUserId?: string | null,
+  ): void {
     if (rooms.length === 0) {
       return;
     }
 
-    this.server.to(rooms).emit("notification:changed", payload);
+    let emitter = this.server.to(rooms);
+
+    if (excludeUserId) {
+      emitter = emitter.except(NotificationRooms.self(excludeUserId));
+    }
+
+    emitter.emit("notification:changed", payload);
   }
 }

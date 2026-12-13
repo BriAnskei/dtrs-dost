@@ -1,6 +1,9 @@
 import type { QueryClient } from "@tanstack/react-query";
 import { CURRENT_USER_QUERY_KEY } from "../../../context/currentUser/use-current-user";
-import { documentQueryKeys } from "../constants/document-query-keys";
+import {
+  DIVISION_ROUTED_DOCUMENT_KEYS,
+  documentQueryKeys,
+} from "../constants/document-query-keys";
 import { notificationQueryKeys } from "../constants/notification-query-keys";
 import type { NotificationType } from "../types/notification-socket.types";
 
@@ -18,25 +21,47 @@ const NOTIFICATION_INVALIDATION_MAP: Record<
   },
 
   incoming_created_from_queue: {
-    queryKeys: [documentQueryKeys.incoming.all, documentQueryKeys.audits.all],
+    queryKeys: [
+      documentQueryKeys.incoming.all,
+      documentQueryKeys.queues.extracted(),
+      documentQueryKeys.audits.all,
+    ],
   },
 
   incoming_status_changed: {
-    queryKeys: [documentQueryKeys.incoming.all, documentQueryKeys.audits.all],
+    queryKeys: [
+      documentQueryKeys.incoming.all,
+      documentQueryKeys.incoming.details(),
+      documentQueryKeys.incoming.statusHistories(),
+      documentQueryKeys.incoming.activities(),
+    ],
   },
 
   // Outgoing documents
   outgoing_created: {
-    queryKeys: [documentQueryKeys.outgoing.all, documentQueryKeys.audits.all],
+    queryKeys: [
+      documentQueryKeys.outgoing.all,
+      documentQueryKeys.outgoing.detail(),
+      documentQueryKeys.audits.all,
+    ],
   },
 
   outgoing_status_changed: {
-    queryKeys: [documentQueryKeys.outgoing.all, documentQueryKeys.audits.all],
+    queryKeys: [
+      documentQueryKeys.outgoing.all,
+      documentQueryKeys.outgoing.detail(),
+      documentQueryKeys.audits.all,
+    ],
   },
 
   // Main office assignments
   main_office_assignment_created: {
-    queryKeys: [documentQueryKeys.incoming.all, documentQueryKeys.audits.all],
+    queryKeys: [
+      documentQueryKeys.incoming.assignments(),
+      documentQueryKeys.incoming.details(),
+      documentQueryKeys.incoming.activities(),
+      documentQueryKeys.incoming.assignedDivisionNoticeCounts(),
+    ],
   },
 
   main_office_assignment_action_submitted: {
@@ -59,11 +84,14 @@ const NOTIFICATION_INVALIDATION_MAP: Record<
 
   // Queue
   queue_document_created: {
-    queryKeys: [documentQueryKeys.audits.all],
+    queryKeys: [documentQueryKeys.queues.extracted(), documentQueryKeys.audits.all],
   },
 
   queue_document_approved: {
-    queryKeys: [documentQueryKeys.incoming.all, documentQueryKeys.audits.all],
+    queryKeys: [
+      documentQueryKeys.queues.myExtracted(),
+      documentQueryKeys.queues.receiverDetails(),
+    ],
   },
 
   queue_document_invalidated: {
@@ -80,7 +108,7 @@ const NOTIFICATION_INVALIDATION_MAP: Record<
   },
 
   division_document_status_changed: {
-    queryKeys: [documentQueryKeys.incoming.all, documentQueryKeys.audits.all],
+    queryKeys: DIVISION_ROUTED_DOCUMENT_KEYS,
   },
 };
 
@@ -93,6 +121,9 @@ export async function invalidateNotificationRelatedQueries(
   const invalidations = [
     queryClient.invalidateQueries({
       queryKey: notificationQueryKeys.all,
+    }),
+    queryClient.invalidateQueries({
+      queryKey: notificationQueryKeys.unread,
     }),
   ];
 

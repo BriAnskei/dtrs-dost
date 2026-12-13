@@ -149,6 +149,7 @@ export class UpdateIncomingDocumentStatusHandler
       audience: NotificationAudience.ADMIN_AND_SUPER_ADMIN,
       receiverId: null,
       divisionId: null,
+      actorId: changedBy,
     });
 
     for (const divisionNotification of result.divisionNotificationResults) {
@@ -158,6 +159,7 @@ export class UpdateIncomingDocumentStatusHandler
         audience: NotificationAudience.DIVISION,
         receiverId: null,
         divisionId: divisionNotification.divisionId,
+        actorId: changedBy,
       });
     }
   }

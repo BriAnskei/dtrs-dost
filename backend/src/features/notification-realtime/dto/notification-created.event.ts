@@ -9,4 +9,5 @@ export interface NotificationCreatedEvent {
   audience: NotificationAudience;
   receiverId: string | null;
   divisionId: string | null;
+  actorId: string | null;
 }

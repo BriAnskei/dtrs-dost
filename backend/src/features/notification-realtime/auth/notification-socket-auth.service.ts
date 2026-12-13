@@ -103,9 +103,8 @@ export class NotificationSocketAuthService {
       role === "Division"
     );
   }
-
   getRooms(identity: NotificationSocketIdentity): string[] {
-    const rooms = [NotificationRooms.user(identity.userId)];
+    const rooms = [NotificationRooms.self(identity.userId)];
 
     switch (identity.role) {
       case "SuperAdmin":
@@ -113,17 +112,17 @@ export class NotificationSocketAuthService {
         break;
 
       case "Admin":
-        rooms.push(NotificationRooms.admin());
+        rooms.push(NotificationRooms.admin(), NotificationRooms.user(identity.userId));
+        break;
+
+      case "ReceiverOfficer":
+        rooms.push(NotificationRooms.user(identity.userId));
         break;
 
       case "Division":
         if (identity.divisionId) {
           rooms.push(NotificationRooms.division(identity.divisionId));
         }
-        break;
-
-      case "ReceiverOfficer":
-        // Receiver officers only join their personal user room.
         break;
     }
 

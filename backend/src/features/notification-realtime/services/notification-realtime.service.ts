@@ -21,6 +21,7 @@ export class NotificationRealtimeService {
         this.notificationGateway.broadcastToRooms(
           [NotificationRooms.admin(), NotificationRooms.superAdmin()],
           payload,
+          event.actorId,
         );
         break;
 
@@ -35,6 +36,7 @@ export class NotificationRealtimeService {
         this.notificationGateway.broadcastToRooms(
           [NotificationRooms.division(event.divisionId)],
           payload,
+          event.actorId,
         );
         break;
 
