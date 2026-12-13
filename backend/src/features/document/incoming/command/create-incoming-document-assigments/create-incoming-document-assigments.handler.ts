@@ -159,6 +159,7 @@ export class CreateIncomingDocumentAssignmentsHandler
         adminNotificationId,
         divisionNotificationId,
         divisionId: context.divisionId,
+        officeType: assignmentsToCreate[0].office_type,
       };
     });
 
@@ -189,6 +190,18 @@ export class CreateIncomingDocumentAssignmentsHandler
         actorId: createdById,
       });
     }
+
+    // Publish an incoming-document assignment created event so every socket
+    // currently viewing this document (joined via the `incoming:<documentId>`
+    // room) invalidates its details-page queries. Division members, admins and
+    // super admins all receive this so the details page refetches even when no
+    // notification is addressed to them.
+    this.realtimePublisher.publishIncomingDocumentAssignmentCreated({
+      documentId: incomingDocumentId,
+      divisionId: result.divisionId ?? null,
+      officeType: result.officeType!,
+      actorId: createdById,
+    });
   }
 
   private async validateIncomingDocument(

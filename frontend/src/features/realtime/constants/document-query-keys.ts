@@ -12,6 +12,7 @@ export const documentQueryKeys = {
     incoming: {
       all: ["division-incoming-documents"] as const,
       details: () => ["division-incoming-document-details"] as const,
+      assignments: () => ["division-incoming-document-assignments"] as const,
     },
   },
 

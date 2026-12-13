@@ -16,6 +16,12 @@ interface NotificationChangedPayload {
   type: NotificationType;
 }
 
+interface IncomingAssignmentChangedPayload {
+  documentId: string;
+  divisionId: string | null;
+  actorId: string | null;
+}
+
 @WebSocketGateway({
   cors: {
     origin: process.env.FRONTEND_URL ?? "http://localhost:5173",
@@ -65,6 +71,44 @@ export class NotificationGateway
     }
 
     this.logger.debug(`Notification socket connected: ${identity.userId}`);
+
+    client.on("join:incoming-document", (data: { documentId?: string }) => {
+      if (!data?.documentId) {
+        return;
+      }
+
+      console.log("new socket client: ", data);
+
+      client.join(`incoming:${data.documentId}`);
+    });
+
+    client.on("leave:incoming-document", (data: { documentId?: string }) => {
+      if (!data?.documentId) {
+        return;
+      }
+
+      client.leave(`incoming:${data.documentId}`);
+    });
+  }
+
+  /**
+   * Broadcasts an incoming document assignment change to every socket currently
+   * viewing that document's details page (joined via the `incoming:<documentId>` room).
+   * This is a pure query-invalidationsignal — no Notification row is created.
+   */
+  notifyIncomingDocumentChanged(
+    documentId: string,
+    payload: IncomingAssignmentChangedPayload,
+    excludeUserId?: string | null,
+  ): void {
+    const room = `incoming:${documentId}`;
+    let emitter = this.server.to(room);
+
+    if (excludeUserId) {
+      emitter = emitter.except(NotificationRooms.self(excludeUserId));
+    }
+
+    emitter.emit("incoming:on-changed", payload);
   }
 
   handleDisconnect(client: Socket): void {

@@ -10,16 +10,20 @@ import {
 } from "react";
 import { io, type Socket } from "socket.io-client";
 import type {
+  IncomingAssignmentChangedPayload,
   NotificationChangedPayload,
   NotificationSocketStatus,
 } from "../../../lib/socket/notification-socket.types";
 import { documentQueryKeys } from "../constants/document-query-keys";
 import { notificationQueryKeys } from "../constants/notification-query-keys";
+import { invalidateIncomingDocumentDetailsQueries } from "../handlers/incoming-document-details-invalidation.handler";
 import { invalidateNotificationRelatedQueries } from "../handlers/notification-invalidation.handler";
 
 interface NotificationRealtimeContextValue {
   status: NotificationSocketStatus;
   isConnected: boolean;
+  joinIncomingDocument: (documentId: string) => void;
+  leaveIncomingDocument: (documentId: string) => void;
 }
 
 interface NotificationRealtimeProviderProps {
@@ -62,6 +66,14 @@ export function NotificationRealtimeProvider({
       }),
     ]);
   }, [queryClient]);
+
+  const joinIncomingDocument = useCallback((documentId: string) => {
+    socketRef.current?.emit("join:incoming-document", { documentId });
+  }, []);
+
+  const leaveIncomingDocument = useCallback((documentId: string) => {
+    socketRef.current?.emit("leave:incoming-document", { documentId });
+  }, []);
 
   useEffect(() => {
     if (!userId) {
@@ -138,11 +150,34 @@ export function NotificationRealtimeProvider({
       void invalidateNotificationRelatedQueries(queryClient, payload.type);
     };
 
+    const handleIncomingDocumentOnchange = (
+      payload: IncomingAssignmentChangedPayload,
+    ) => {
+      if (!payload?.documentId) {
+        return;
+      }
+
+      if (import.meta.env.DEV) {
+        console.debug(
+          "Incoming document assignment changed:",
+          payload.documentId,
+          payload.officeType,
+        );
+      }
+      console.log("Connection: ", payload);
+
+      // Delegate the query invalidation to the dedicated details-page handler so
+      // both admin and division viewers of this document refetch their details
+      // page queries, even when no notification is addressed to them.
+      void invalidateIncomingDocumentDetailsQueries(queryClient, payload);
+    };
+
     socket.on("connect", handleConnect);
     socket.on("disconnect", handleDisconnect);
     socket.on("connect_error", handleConnectError);
 
     socket.on("notification:changed", handleNotificationChanged);
+    socket.on("incoming:on-changed", handleIncomingDocumentOnchange);
 
     socket.connect();
 
@@ -166,6 +201,8 @@ export function NotificationRealtimeProvider({
   const value: NotificationRealtimeContextValue = {
     status,
     isConnected: status === "connected",
+    joinIncomingDocument,
+    leaveIncomingDocument,
   };
 
   return (

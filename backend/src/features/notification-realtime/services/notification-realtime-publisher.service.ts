@@ -29,4 +29,16 @@ export class NotificationRealtimePublisher {
 
     this.eventEmitter.emit(NotificationEvents.CREATED, event);
   }
+
+  publishIncomingDocumentAssignmentCreated(event: {
+    documentId: string;
+    divisionId: string | null;
+    officeType: string;
+    actorId: string | null;
+  }): void {
+    this.eventEmitter.emit(
+      NotificationEvents.INCOMING_DOCUMENT_ON_CHANGE_LISTENER,
+      event,
+    );
+  }
 }

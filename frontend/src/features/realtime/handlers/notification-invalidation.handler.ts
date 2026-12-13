@@ -70,7 +70,11 @@ const NOTIFICATION_INVALIDATION_MAP: Record<
 
   // Division assignments
   division_assignment_created: {
-    queryKeys: [documentQueryKeys.incoming.all, documentQueryKeys.audits.all],
+    queryKeys: [
+      documentQueryKeys.division.incoming.assignments(),
+      documentQueryKeys.division.incoming.details(),
+      documentQueryKeys.incoming.activities(),
+    ],
   },
 
   division_assignment_action_submitted: {
