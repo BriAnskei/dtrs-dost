@@ -35,6 +35,7 @@ export class NotificationRealtimePublisher {
     divisionId: string | null;
     officeType: string;
     actorId: string | null;
+    excludeRooms: string[];
   }): void {
     this.eventEmitter.emit(
       NotificationEvents.INCOMING_DOCUMENT_ON_CHANGE_LISTENER,

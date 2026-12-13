@@ -9,6 +9,7 @@ import {
 import { AdminNotificationService } from "../../../../notification/services/admin-notification.service";
 import { DivisionNotificationService } from "../../../../notification/services/division-notification.service";
 import { NotificationRealtimePublisher } from "../../../../notification-realtime/services/notification-realtime-publisher.service";
+import { NotificationRooms } from "../../../../notification-realtime/constants/notifiation-rooms.constant";
 import { DivisionEntity } from "../../../../user/entities/division.entity";
 import { DivisionService } from "../../../../user/service/division.service";
 import { DocumentFileService } from "../../../document-file/service/document-file.service";
@@ -191,17 +192,56 @@ export class CreateIncomingDocumentAssignmentsHandler
       });
     }
 
+    // Compute the Socket.IO rooms whose members already receive a notification
+    // for this assignment creation, so they are excluded from the
+    // incoming-room emission (they refetch via `notification:changed` instead).
+    // Everyone else still gets the incoming-room event so no viewer is left
+    // with stale data. Excluding by room name keeps this O(1) regardless of
+    // how many users are in each room.
+    const excludeRooms = this.computeExcludeRooms(result, createdById);
+
     // Publish an incoming-document assignment created event so every socket
     // currently viewing this document (joined via the `incoming:<documentId>`
-    // room) invalidates its details-page queries. Division members, admins and
-    // super admins all receive this so the details page refetches even when no
-    // notification is addressed to them.
+    // room) invalidates its details-page queries. Rooms already addressed by a
+    // notification are excluded to avoid a duplicate invalidation.
     this.realtimePublisher.publishIncomingDocumentAssignmentCreated({
       documentId: incomingDocumentId,
       divisionId: result.divisionId ?? null,
       officeType: result.officeType!,
       actorId: createdById,
+      excludeRooms,
     });
+  }
+
+  /**
+   * Returns the Socket.IO room names whose members already receive a
+   * notification for this assignment creation, plus the actor's self room.
+   * Main office assignments notify every admin and super admin (via
+   * `role:admin` / `role:super_admin`); division assignments notify every
+   * member of the target division (via `division:<divisionId>`).
+   */
+  private computeExcludeRooms(
+    result: {
+      divisionId: string | null;
+      officeType: OfficeType | undefined;
+    },
+    actorId: string,
+  ): string[] {
+    const excludeRooms = new Set<string>();
+
+    if (result.officeType === OfficeType.MAIN) {
+      excludeRooms.add(NotificationRooms.admin());
+      excludeRooms.add(NotificationRooms.superAdmin());
+    } else if (result.officeType === OfficeType.DIVISION && result.divisionId) {
+      excludeRooms.add(NotificationRooms.division(result.divisionId));
+    }
+
+    // Never send the actor their own incoming-room invalidation.
+    if (actorId) {
+      excludeRooms.add(NotificationRooms.self(actorId));
+    }
+
+    return Array.from(excludeRooms);
   }
 
   private async validateIncomingDocument(

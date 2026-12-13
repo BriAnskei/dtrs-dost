@@ -99,13 +99,13 @@ export class NotificationGateway
   notifyIncomingDocumentChanged(
     documentId: string,
     payload: IncomingAssignmentChangedPayload,
-    excludeUserId?: string | null,
+    excludeRooms: string[] = [],
   ): void {
     const room = `incoming:${documentId}`;
     let emitter = this.server.to(room);
 
-    if (excludeUserId) {
-      emitter = emitter.except(NotificationRooms.self(excludeUserId));
+    for (const roomName of excludeRooms) {
+      emitter = emitter.except(roomName);
     }
 
     emitter.emit("incoming:on-changed", payload);

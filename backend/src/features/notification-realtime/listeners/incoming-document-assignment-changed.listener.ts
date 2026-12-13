@@ -21,7 +21,7 @@ export class IncomingOnChangeListener {
         divisionId: event.divisionId,
         actorId: event.actorId,
       },
-      event.actorId,
+      event.excludeRooms,
     );
   }
 }
