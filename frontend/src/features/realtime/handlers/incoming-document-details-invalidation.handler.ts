@@ -1,5 +1,6 @@
 import type { QueryClient } from "@tanstack/react-query";
 import type { IncomingAssignmentChangedPayload } from "../../../lib/socket/notification-socket.types";
+import { notificationQueryKeys } from "../constants/notification-query-keys";
 
 /**
  * Query keys invalidated for an admin / super admin viewing the incoming
@@ -52,6 +53,12 @@ export async function invalidateIncomingDocumentDetailsQueries(
   const { documentId } = payload;
 
   await Promise.all([
+    queryClient.invalidateQueries({
+      queryKey: notificationQueryKeys.all,
+    }),
+    queryClient.invalidateQueries({
+      queryKey: notificationQueryKeys.unread,
+    }),
     ...adminDetailsQueryKeys(documentId).map((queryKey) =>
       queryClient.invalidateQueries({ queryKey }),
     ),

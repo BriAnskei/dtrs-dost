@@ -5,6 +5,7 @@ import {
   documentQueryKeys,
 } from "../constants/document-query-keys";
 import { notificationQueryKeys } from "../constants/notification-query-keys";
+import { userQueryKeys } from "../constants/user-query-keys";
 import type { NotificationType } from "../types/notification-socket.types";
 
 type NotificationInvalidationConfig = {
@@ -65,7 +66,12 @@ const NOTIFICATION_INVALIDATION_MAP: Record<
   },
 
   main_office_assignment_action_submitted: {
-    queryKeys: [documentQueryKeys.incoming.all, documentQueryKeys.audits.all],
+    queryKeys: [
+      documentQueryKeys.incoming.all,
+      documentQueryKeys.audits.all,
+      documentQueryKeys.incoming.activities(),
+      documentQueryKeys.incoming.assignments(),
+    ],
   },
 
   // Division assignments
@@ -78,17 +84,30 @@ const NOTIFICATION_INVALIDATION_MAP: Record<
   },
 
   division_assignment_action_submitted: {
-    queryKeys: [documentQueryKeys.incoming.all, documentQueryKeys.audits.all],
+    queryKeys: [
+      documentQueryKeys.incoming.details(),
+      documentQueryKeys.incoming.activities(),
+
+      documentQueryKeys.incoming.assignments(),
+
+      documentQueryKeys.division.incoming.details(),
+      documentQueryKeys.division.incoming.assignments(),
+    ],
   },
 
   // User-specific
   user_access_control_changed: {
-    queryKeys: [CURRENT_USER_QUERY_KEY],
+    queryKeys: [
+      CURRENT_USER_QUERY_KEY,
+      userQueryKeys.users(),
+      userQueryKeys.divisions(),
+      userQueryKeys.disabledUsers(),
+    ],
   },
 
   // Queue
   queue_document_created: {
-    queryKeys: [documentQueryKeys.queues.extracted(), documentQueryKeys.audits.all],
+    queryKeys: [documentQueryKeys.queues.extracted()],
   },
 
   queue_document_approved: {
@@ -99,16 +118,19 @@ const NOTIFICATION_INVALIDATION_MAP: Record<
   },
 
   queue_document_invalidated: {
-    queryKeys: [documentQueryKeys.audits.all],
+    queryKeys: [
+      documentQueryKeys.queues.myExtracted(),
+      documentQueryKeys.queues.receiverDetails(),
+    ],
   },
 
   // Division documents
   document_routed: {
-    queryKeys: [documentQueryKeys.incoming.all, documentQueryKeys.audits.all],
+    queryKeys: [DIVISION_ROUTED_DOCUMENT_KEYS],
   },
 
   document_unrouted: {
-    queryKeys: [documentQueryKeys.incoming.all, documentQueryKeys.audits.all],
+    queryKeys: [DIVISION_ROUTED_DOCUMENT_KEYS],
   },
 
   division_document_status_changed: {
@@ -121,6 +143,8 @@ export async function invalidateNotificationRelatedQueries(
   type: NotificationType,
 ): Promise<void> {
   const config = NOTIFICATION_INVALIDATION_MAP[type];
+
+  console.log("Invlidation: ", config);
 
   const invalidations = [
     queryClient.invalidateQueries({

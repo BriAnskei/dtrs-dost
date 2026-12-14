@@ -1,5 +1,6 @@
 import { Module } from "@nestjs/common";
-import { AuthenticationModule } from "../../auth/authentication/authentication.module";
+import { ConfigService } from "@nestjs/config";
+import { JwtModule } from "@nestjs/jwt";
 import { NotificationSocketAuthService } from "./auth/notification-socket-auth.service";
 import { NotificationGateway } from "./gateways/notification.gateway";
 import { IncomingOnChangeListener } from "./listeners/incoming-document-assignment-changed.listener";
@@ -8,7 +9,15 @@ import { NotificationRealtimeService } from "./services/notification-realtime.se
 import { NotificationRealtimePublisher } from "./services/notification-realtime-publisher.service";
 
 @Module({
-  imports: [AuthenticationModule],
+  imports: [
+    JwtModule.registerAsync({
+      inject: [ConfigService],
+      useFactory: (configService: ConfigService) => ({
+        secret: configService.getOrThrow<string>("JWT_ACCESS_SECRET"),
+        signOptions: { expiresIn: "15m" },
+      }),
+    }),
+  ],
   providers: [
     NotificationGateway,
     NotificationSocketAuthService,

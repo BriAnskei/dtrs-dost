@@ -1,7 +1,12 @@
 import { ConflictException, Injectable, NotFoundException } from "@nestjs/common";
 import { DataSource } from "typeorm";
-import { S3Service } from "../../../../storage/s3/s3.service";
+import { FileDeletionStore } from "../../../../storage/file-deletion/file-deletion.store";
+import {
+  NotificationAudience,
+  NotificationType,
+} from "../../../notification/enum/notification.enum";
 import { UserNotificationService } from "../../../notification/services/user-notification.service";
+import { NotificationRealtimePublisher } from "../../../notification-realtime/services/notification-realtime-publisher.service";
 import { DocumentFileService } from "../../document-file/service/document-file.service";
 import { ExtractedDocumentQueueStatus } from "../entities/extracted-document-queue.entity";
 import { ExtractedDocumentQueueRepository } from "../repository/extracted-document-queue.repository";
@@ -20,8 +25,9 @@ export class InvalidateExtractedDocumentQueueUseCase {
     private readonly queueRepository: ExtractedDocumentQueueRepository,
     private readonly documentFileService: DocumentFileService,
     private readonly invalidationResponseRepository: InvalidationResponseRepository,
-    private readonly s3Service: S3Service,
+    private readonly fileDeletionStore: FileDeletionStore,
     private readonly userNotification: UserNotificationService,
+    private readonly realtimePublisher: NotificationRealtimePublisher,
   ) {}
 
   async execute(input: InvalidateExtractedDocumentQueueInput) {
@@ -61,40 +67,57 @@ export class InvalidateExtractedDocumentQueueUseCase {
           )
         : null;
 
-      await this.userNotification.notifyQueueDocumentInvalidated(
-        {
-          queueDocumentId: input.queueId,
-          receiverId: documentFile.uploader_id ?? "",
-          actorId: input.actorId,
-        },
-        manager,
-      );
+      let notificationId: string | null = null;
+
+      if (documentFile.uploader_id) {
+        const notification = await this.userNotification.notifyQueueDocumentInvalidated(
+          {
+            queueDocumentId: queue.id,
+            receiverId: documentFile.uploader_id,
+            actorId: input.actorId,
+          },
+          manager,
+        );
+
+        notificationId = notification.id;
+      }
+
+      // Once invalidated, the S3 object is no longer needed.
+      // Enqueue deletion in the same transaction so the worker can
+      // retry failed S3 deletions. Keep the document_files row.
+      if (documentFile.object_key) {
+        await this.fileDeletionStore.enqueue(manager, documentFile.object_key);
+      }
 
       return {
-        id: queue.id,
-        objectKey: documentFile.object_key,
-        status: ExtractedDocumentQueueStatus.INVALIDATED,
-        invalidation_response: invalidationResponse
-          ? {
-              id: invalidationResponse.id,
-              response: invalidationResponse.response,
-              created_at: invalidationResponse.created_at,
-            }
-          : null,
+        notificationId,
+        receiverId: documentFile.uploader_id,
+        response: {
+          id: queue.id,
+          status: ExtractedDocumentQueueStatus.INVALIDATED,
+          invalidation_response: invalidationResponse
+            ? {
+                id: invalidationResponse.id,
+                response: invalidationResponse.response,
+                created_at: invalidationResponse.created_at,
+              }
+            : null,
+        },
       };
     });
 
-    // after invalidation file is not important here, to aviod having a stale file
-    // from s3 (eg. reciever did not delete the invalidated queue), we delete it directy
-    // here, though the document_files(DB)  still exist from the record, reciever isn't
-    // required to view the file directly when viewing the upload file(my uploaded queue).
-    // this is for upload records view module for reciever
-    if (result.objectKey) await this.s3Service.delete(result.objectKey);
+    // Publish only after the transaction successfully commits.
+    if (result.notificationId) {
+      this.realtimePublisher.publishCreated({
+        id: result.notificationId,
+        type: NotificationType.QUEUE_DOCUMENT_INVALIDATED,
+        audience: NotificationAudience.USER,
+        receiverId: result.receiverId,
+        divisionId: null,
+        actorId: input.actorId,
+      });
+    }
 
-    return {
-      id: result.id,
-      status: result.status,
-      invalidation_response: result.invalidation_response,
-    };
+    return result.response;
   }
 }

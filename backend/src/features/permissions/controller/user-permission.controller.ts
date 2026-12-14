@@ -39,7 +39,10 @@ export class UserPermissionController {
 
   @Delete(":userId/user-management")
   @HttpCode(204)
-  async revokeUserManagementPermission(@Param("userId") userId: string): Promise<void> {
-    await this.service.revokeUserManamenetPermission(userId);
+  async revokeUserManagementPermission(
+    @Param("userId") userId: string,
+    @Req() req: AuthenticatedRequest,
+  ): Promise<void> {
+    await this.service.revokeUserManamenetPermission(userId, req.user.id);
   }
 }

@@ -1,7 +1,12 @@
 import { BadRequestException, Injectable, NotFoundException } from "@nestjs/common";
 import { DataSource, EntityManager, QueryFailedError } from "typeorm";
 import { PaginatedResponse } from "../../../common/pagination/paginated-response";
+import {
+  NotificationAudience,
+  NotificationType,
+} from "../../notification/enum/notification.enum";
 import { UserNotificationService } from "../../notification/services/user-notification.service";
+import { NotificationRealtimePublisher } from "../../notification-realtime/services/notification-realtime-publisher.service";
 import { FindUserManagementPermissionsQueryDto } from "../dto/client/find-user-management-permission-dto";
 import { SetUserManagementPermissionDto } from "../dto/client/set-user-management-permission-dto";
 import {
@@ -19,6 +24,7 @@ export class UserPermissionService {
     private readonly userPermissionRepository: UserPermissionsRepository,
     private readonly userManagementPermissionRepository: UserManagementPermissionRepository,
     private readonly notificationService: UserNotificationService,
+    private readonly realtimePublisher: NotificationRealtimePublisher,
   ) {}
 
   private toDto<T>(
@@ -65,10 +71,8 @@ export class UserPermissionService {
     actorId: string,
   ): Promise<void> {
     this.validateManagementPermissions(dto);
-    await this.dataSource.transaction(async (manager) => {
-      // Lock the user row first: concurrent PUTs for the same user are
-      // serialized, so the check-then-create of the user_permissions row
-      // cannot race on the user_id unique constraint.
+
+    const result = await this.dataSource.transaction(async (manager) => {
       const user = await this.userPermissionRepository.findByUserIdForUpdate(
         userId,
         manager,
@@ -88,10 +92,24 @@ export class UserPermissionService {
         manager,
       );
 
-      await this.notificationService.notifyUserAccessControlChanged(
+      const notification = await this.notificationService.notifyUserAccessControlChanged(
         { receiverId: userId, actorId },
         manager,
       );
+
+      return {
+        notificationId: notification.id,
+      };
+    });
+
+    // Publish only after the transaction successfully commits.
+    this.realtimePublisher.publishCreated({
+      id: result.notificationId,
+      type: NotificationType.USER_ACCESS_CONTROL_CHANGED,
+      audience: NotificationAudience.USER,
+      receiverId: userId,
+      divisionId: null,
+      actorId,
     });
   }
 
@@ -136,20 +154,48 @@ export class UserPermissionService {
     };
   }
 
-  async revokeUserManamenetPermission(userId: string): Promise<void> {
-    const userPermission = await this.userPermissionRepository.findByUserId(userId);
+  async revokeUserManamenetPermission(userId: string, actorId: string): Promise<void> {
+    const result = await this.dataSource.transaction(async (manager) => {
+      const userPermission = await this.userPermissionRepository.findByUserId(
+        userId,
+        manager,
+      );
 
-    if (!userPermission) throw new NotFoundException("User permission does not exist");
+      if (!userPermission) {
+        throw new NotFoundException("User permission does not exist");
+      }
 
-    const userManagemenrPermission =
-      await this.userManagementPermissionRepository.findOne(userPermission.id);
+      const userManagementPermission =
+        await this.userManagementPermissionRepository.findOne(userPermission.id, manager);
 
-    if (!userManagemenrPermission)
-      throw new NotFoundException("User permission for user management does not exist");
+      if (!userManagementPermission) {
+        throw new NotFoundException("User permission for user management does not exist");
+      }
 
-    // drop user management completely
-    await this.userManagementPermissionRepository.delete(
-      userManagemenrPermission.user_permission_id,
-    );
+      // Remove user management permission.
+      await this.userManagementPermissionRepository.delete(
+        userManagementPermission.user_permission_id,
+        manager,
+      );
+
+      const notification = await this.notificationService.notifyUserAccessControlChanged(
+        { receiverId: userId, actorId },
+        manager,
+      );
+
+      return {
+        notificationId: notification.id,
+      };
+    });
+
+    // Publish after successful commit.
+    this.realtimePublisher.publishCreated({
+      id: result.notificationId,
+      type: NotificationType.USER_ACCESS_CONTROL_CHANGED,
+      audience: NotificationAudience.USER,
+      receiverId: userId,
+      divisionId: null,
+      actorId,
+    });
   }
 }

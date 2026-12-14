@@ -19,6 +19,7 @@ export class UserManagementPermissionRepository {
 
   async findOne(
     user_permission_id: string,
+manager?: EntityManager
   ): Promise<UserManagementPermissionsEntity | null> {
     return this.repository.findOne({
       where: {
@@ -27,9 +28,12 @@ export class UserManagementPermissionRepository {
     });
   }
 
-  async delete(id: string): Promise<boolean> {
-    const res = await this.repository.delete(id);
+  async delete(id: string, manager?: EntityManager): Promise<boolean> {
+    const repository =
+      manager?.getRepository(UserManagementPermissionsEntity) ?? this.repository;
 
-    return (res.affected ?? 0) > 0;
+    const result = await repository.delete(id);
+
+    return (result.affected ?? 0) > 0;
   }
 }

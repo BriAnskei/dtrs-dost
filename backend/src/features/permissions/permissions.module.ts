@@ -1,6 +1,7 @@
 import { Module } from "@nestjs/common";
 import { TypeOrmModule } from "@nestjs/typeorm";
 import { NotificationModule } from "../notification/notification.module";
+import { NotificationRealtimeModule } from "../notification-realtime/notification-realtime.module";
 import { UserPermissionController } from "./controller/user-permission.controller";
 import { UserManagementPermissionsEntity } from "./entities/user-management-permissions-entity";
 import { UserPermissionsEntity } from "./entities/user-permissions-entity";
@@ -11,6 +12,7 @@ import { UserPermissionService } from "./service/user-permission.service";
 @Module({
   imports: [
     NotificationModule,
+    NotificationRealtimeModule,
     TypeOrmModule.forFeature([UserPermissionsEntity, UserManagementPermissionsEntity]),
   ],
   controllers: [UserPermissionController],

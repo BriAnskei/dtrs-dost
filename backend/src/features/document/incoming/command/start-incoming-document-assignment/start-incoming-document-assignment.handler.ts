@@ -6,6 +6,7 @@ import {
 } from "@nestjs/common";
 import { CommandHandler, ICommandHandler } from "@nestjs/cqrs";
 import { DataSource, EntityManager } from "typeorm";
+import { NotificationRealtimePublisher } from "../../../../notification-realtime/services/notification-realtime-publisher.service";
 import { DivisionService } from "../../../../user/service/division.service";
 import {
   IncomingDocumentAssignmentEntity,
@@ -32,6 +33,7 @@ export class StartIncomingDocumentAssignmentHandler
     private readonly counterService: AssignmentCounterService,
     private readonly activityService: IncomingDocumentActivityService,
     private readonly divisionService: DivisionService,
+    private readonly realtimePublisher: NotificationRealtimePublisher,
   ) {}
 
   async execute(command: StartIncomingDocumentAssignmentCommand): Promise<void> {
@@ -41,7 +43,7 @@ export class StartIncomingDocumentAssignmentHandler
       throw new ForbiddenException("Only division users can perform this action.");
     }
 
-    await this.dataSource.transaction(async (manager) => {
+    const result = await this.dataSource.transaction(async (manager) => {
       const assignment = await this.getAssignmentOrThrow(assignmentId, manager);
 
       await this.validateAssignment(assignment, divisionId, manager);
@@ -51,6 +53,24 @@ export class StartIncomingDocumentAssignmentHandler
       await this.updateCounters(assignment, manager);
 
       await this.logAcknowledgement(assignment, divisionId, actorId, manager);
+
+      return {
+        documentId: assignment.incoming_document_id,
+        divisionId: assignment.division_id,
+        officeType: assignment.office_type,
+        actorId,
+      };
+    });
+
+    // Notify all other users currently viewing this incoming document.
+    // No notification is published for this "start assignment" action, so we
+    // pass an empty excludeRooms: every viewer of the document should refetch.
+    this.realtimePublisher.publishIncomingDocumentOnChange({
+      documentId: result.documentId,
+      divisionId: result.divisionId,
+      officeType: result.officeType,
+      actorId: result.actorId,
+      excludeRooms: [],
     });
   }
 
