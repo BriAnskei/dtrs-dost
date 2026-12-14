@@ -1,10 +1,10 @@
 import type { CSSProperties } from "react";
-import CursorPaginationBar from "../../../../components/tables/CursorPaginationBar";
-import { THIN_SCROLLBAR } from "../../../../contant/ThinScrollBar";
-import { ASSIGNMENT_PAGE_SIZE_OPTIONS } from "../constants";
-import { useSuperAdminAssignmentsFeed } from "../hooks/use-super-admin-assignment-feed";
+import CursorPaginationBar from "../../../../../components/tables/CursorPaginationBar";
+import { THIN_SCROLLBAR } from "../../../../../contant/ThinScrollBar";
+import { ASSIGNMENT_PAGE_SIZE_OPTIONS } from "../../constants";
+import { useAdminAssignmentsFeed } from "../../hooks/use-admin-assignment-feed";
+import AdminAssignmentFilters from "./AdminAssignmentFilters";
 import AssignmentActivityItem from "./AssignmentActivityItem";
-import SuperAdminAssignmentFilters from "./SuperAdminAssignmentFilters";
 
 const SKELETON_ROWS = 5;
 
@@ -26,7 +26,7 @@ function FeedSkeleton() {
   );
 }
 
-interface SuperAdminAssignmentFeedProps {
+interface AdminAssignmentFeedProps {
   /** Height of the scrollable list from `md` up. */
   maxTableHeight?: string;
   /** Height of the scrollable list below `md`. */
@@ -37,10 +37,10 @@ interface SuperAdminAssignmentFeedProps {
  * The list has a fixed height and scrolls inside it, so the card never grows
  * with the data. Filters and the pagination bar stay outside the scroll area.
  */
-export default function SuperAdminAssignmentFeed({
+export default function AdminAssignmentFeed({
   maxTableHeight = "560px",
   maxMobileHeight = "520px",
-}: SuperAdminAssignmentFeedProps = {}) {
+}: AdminAssignmentFeedProps = {}) {
   const {
     groups,
     assignments,
@@ -67,7 +67,7 @@ export default function SuperAdminAssignmentFeed({
     goNext,
     expandedIds,
     toggleExpanded,
-  } = useSuperAdminAssignmentsFeed();
+  } = useAdminAssignmentsFeed();
 
   const showFooter = !isLoading && !isError && (assignments.length > 0 || pageIndex > 0);
 
@@ -78,7 +78,7 @@ export default function SuperAdminAssignmentFeed({
   return (
     <div className="space-y-4">
       <div>
-        <SuperAdminAssignmentFilters
+        <AdminAssignmentFilters
           officeType={officeType}
           onOfficeTypeChange={setOfficeType}
           status={status}

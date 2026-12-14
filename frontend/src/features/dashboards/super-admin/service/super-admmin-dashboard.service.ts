@@ -1,10 +1,5 @@
 import { apiClient } from "../../../../lib/api-client";
-import type { PaginatedResponse } from "../../../../type/paginated-response.type";
 import type { SuperAdminUserStatistics } from "../types/super-admin-dashboard.statistics.type";
-import type {
-  FindSuperAdminDashboardAssignmentsParams,
-  SuperAdminDashboardAssignment,
-} from "../types/super-admin-dashboard-assignment.type";
 import type {
   SuperAdminDashboardDateFilter,
   SuperAdminDashboardDocumentStatistics,
@@ -36,20 +31,5 @@ export const superAdminDashboardService = {
     );
 
     return data;
-  },
-
-  async findAllAssignments(
-    params: FindSuperAdminDashboardAssignmentsParams,
-  ): Promise<PaginatedResponse<SuperAdminDashboardAssignment>> {
-    const response = await apiClient.get<
-      PaginatedResponse<SuperAdminDashboardAssignment>
-    >("/dashboard/sp/assignments", {
-      params: {
-        ...params,
-        statuses: params.statuses?.join(","),
-      },
-    });
-
-    return response.data;
   },
 };

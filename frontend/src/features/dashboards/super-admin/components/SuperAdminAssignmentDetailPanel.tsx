@@ -2,9 +2,9 @@ import { formatDate } from "@fullcalendar/core/index.js";
 import { Check, X } from "lucide-react";
 import { type ReactNode, useEffect, useRef } from "react";
 import { formatDateTime } from "../../../../utils/dateFormatter";
-import type { SuperAdminDashboardAssignment } from "../types/super-admin-dashboard-assignment.type";
+import type { SuperAdminDashboardAssignment } from "../../shared/types/incoming-assignment-dashbaord.type";
 import { getOfficeLabel } from "../utils/format-assignmments";
-import AssignmentStatusBadge from "./AssignmentStatusBadge";
+import AssignmentStatusBadge from "../../shared/components/assignments-tab/AssignmentStatusBadge";
 
 interface SuperAdminAssignmentDetailPanelProps {
   row: SuperAdminDashboardAssignment | null;

@@ -5,9 +5,9 @@ import {
   DEFAULT_SUPER_ADMIN_TAB,
   SUPER_ADMIN_TABS,
   type SuperAdminTab,
-} from "../constants";
+} from "../../shared/constants";
 import { useDashboardTab } from "../hooks/use-super-admin-dashboard-tab";
-import SuperAdminAssignmentFeed from "./SuperAdminAssignmentFeed";
+import AdminAssignmentFeed from "../../shared/components/assignments-tab/SuperAdminAssignmentFeed";
 import SystemDocumentOverview from "./SuperAdminDocumentOverview";
 import SuperAdminUserStats from "./SuperAdminUserStats";
 
@@ -86,7 +86,7 @@ export default function SuperAdminDashboard() {
                   office or a division.
                 </p>
               </div>
-              <SuperAdminAssignmentFeed />
+              <AdminAssignmentFeed />
             </div>
           </div>
         )}

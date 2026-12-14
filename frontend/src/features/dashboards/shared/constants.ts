@@ -3,7 +3,7 @@ import type {
   AssignmentSort,
   AssignmentStatus,
   OfficeType,
-} from "./types/super-admin-dashboard-assignment.type";
+} from "./types/incoming-assignment-dashbaord.type";
 
 /* ── Dashboard tabs ─────────────────────────────────────────────── */
 

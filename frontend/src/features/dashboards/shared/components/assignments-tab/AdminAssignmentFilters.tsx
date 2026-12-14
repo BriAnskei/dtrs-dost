@@ -4,10 +4,10 @@ import {
   type AssignmentStatusFilter,
   OFFICE_TYPE_OPTIONS,
   type OfficeTypeFilter,
-} from "../constants";
-import type { AssignmentSort } from "../types/super-admin-dashboard-assignment.type";
+} from "../../constants";
+import type { AssignmentSort } from "../../types/incoming-assignment-dashbaord.type";
 
-interface SuperAdminAssignmentFiltersProps {
+interface AdminAssignmentFiltersProps {
   officeType: OfficeTypeFilter;
   onOfficeTypeChange: (value: OfficeTypeFilter) => void;
   status: AssignmentStatusFilter;
@@ -27,7 +27,7 @@ const CHIP_ACTIVE = "bg-primary text-white dark:bg-secondary";
 const CHIP_IDLE =
   "bg-gray-100 text-gray-500 hover:bg-gray-200 dark:bg-white/[0.05] dark:text-gray-400 dark:hover:bg-white/[0.08]";
 
-export default function SuperAdminAssignmentFilters({
+export default function AdminAssignmentFilters({
   officeType,
   onOfficeTypeChange,
   status,
@@ -36,7 +36,7 @@ export default function SuperAdminAssignmentFilters({
   onSortChange,
   hasFilters,
   onClear,
-}: SuperAdminAssignmentFiltersProps) {
+}: AdminAssignmentFiltersProps) {
   return (
     <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
       {/* Status chips, same look as the User Activity filters */}

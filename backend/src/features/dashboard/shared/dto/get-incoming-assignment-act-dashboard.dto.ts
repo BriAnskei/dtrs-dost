@@ -3,9 +3,9 @@ import { IsArray, IsEnum, IsInt, IsOptional, Max, Min } from "class-validator";
 import { IsValidCursor } from "../../../../common/validators/is-valid-curoser.decorator";
 import { OfficeType } from "../../../document/incoming/entities/incoming-document-assignment.entity";
 import { AssignmentStatus } from "../../../document/incoming/enums/assignment-status.enum";
-import { AssignmentSort } from "../enums/assignment-sort.enum";
+import { AssignmentSort } from "../../super-admin/enums/assignment-sort.enum";
 
-export class GetSuperAdminDashboardAssignmentsDto {
+export class GetIncomingAssignmentActDashboardDto {
   @IsOptional()
   @Type(() => Number)
   @IsInt()

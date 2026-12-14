@@ -1,5 +1,5 @@
-import { ASSIGNMENT_STATUS_STYLES } from "../constants";
-import type { AssignmentStatus } from "../types/super-admin-dashboard-assignment.type";
+import { ASSIGNMENT_STATUS_STYLES } from "../../constants";
+import type { AssignmentStatus } from "../../types/incoming-assignment-dashbaord.type";
 
 /** Text-only status label: no background, no border. */
 export default function AssignmentStatusBadge({ status }: { status: AssignmentStatus }) {

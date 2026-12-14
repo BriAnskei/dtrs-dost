@@ -8,21 +8,21 @@ import {
   OfficeType,
 } from "../../../document/incoming/entities/incoming-document-assignment.entity";
 import { AssignmentStatus } from "../../../document/incoming/enums/assignment-status.enum";
-import { GetSuperAdminDashboardAssignmentsDto } from "../dto/get-super-admin-dashboard-assignments.dto";
-import { AssignmentSort } from "../enums/assignment-sort.enum";
-import { SuperAdminDashboardAssignmentCursor } from "../types/super-admin-dashboar-assignment.type";
+import { AssignmentSort } from "../../super-admin/enums/assignment-sort.enum";
+import { SuperAdminDashboardAssignmentCursor } from "../../super-admin/types/super-admin-dashboar-assignment.type";
+import { GetIncomingAssignmentActDashboardDto } from "../dto/get-incoming-assignment-act-dashboard.dto";
 
 type AssignmentQueryBuilder = SelectQueryBuilder<IncomingDocumentAssignmentEntity>;
 
 @Injectable()
-export class SuperAdminDashboardAssignmentRepository {
+export class IncomingAssignmentActDashboardRepository {
   constructor(
     @InjectRepository(IncomingDocumentAssignmentEntity)
     private readonly repository: Repository<IncomingDocumentAssignmentEntity>,
   ) {}
 
   async findAll(
-    filters: GetSuperAdminDashboardAssignmentsDto,
+    filters: GetIncomingAssignmentActDashboardDto,
   ): Promise<PaginatedResponse<IncomingDocumentAssignmentEntity>> {
     const { limit, officeType, statuses, cursor, sort = AssignmentSort.NEWEST } = filters;
 

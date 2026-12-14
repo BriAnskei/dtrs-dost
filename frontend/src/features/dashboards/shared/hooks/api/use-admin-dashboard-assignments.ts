@@ -5,8 +5,8 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 import { useEffect } from "react";
-import { superAdminDashboardService } from "../../service/super-admmin-dashboard.service";
-import type { SuperAdminDashboardAssignmentFilters } from "../../types/super-admin-dashboard-assignment.type";
+import { incomingAssignmentDashboardService } from "../../service/incoming-assignment-dashboard.service";
+import type { SuperAdminDashboardAssignmentFilters } from "../../types/incoming-assignment-dashbaord.type";
 
 export type AssignmentFilters = Pick<
   SuperAdminDashboardAssignmentFilters,
@@ -26,11 +26,12 @@ const assignmentsPageOptions = (filters: AssignmentFilters, cursor: string | und
       filters,
       cursor ?? null,
     ] as const,
-    queryFn: () => superAdminDashboardService.findAllAssignments({ ...filters, cursor }),
+    queryFn: () =>
+      incomingAssignmentDashboardService.findAllAssignments({ ...filters, cursor }),
     staleTime: 30_000,
   });
 
-export function useSuperAdminDashboardAssignments(
+export function useAdminDashboardAssignments(
   filters: AssignmentFilters,
   cursor: string | undefined,
 ) {

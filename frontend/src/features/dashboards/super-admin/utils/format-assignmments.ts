@@ -1,5 +1,5 @@
-import { OFFICE_TYPE_LABEL } from "../constants";
-import type { SuperAdminDashboardAssignment } from "../types/super-admin-dashboard-assignment.type";
+import type { SuperAdminDashboardAssignment } from "../../shared/types/incoming-assignment-dashbaord.type";
+import { OFFICE_TYPE_LABEL } from "../../shared/constants";
 
 /** "Roads Division" for division assignments, otherwise "Main Office". */
 export function getOfficeLabel(assignment: SuperAdminDashboardAssignment): string {

@@ -1,13 +1,13 @@
 import { Check } from "lucide-react";
 import { type KeyboardEvent, type ReactNode, useId, useRef, useState } from "react";
-import { formatDate, formatDateTime } from "../../../../utils/dateFormatter";
-import UserTag from "../../../documents/incoming/shared/component/UserTag";
-import type { SuperAdminDashboardAssignment } from "../types/super-admin-dashboard-assignment.type";
+import { formatDate, formatDateTime } from "../../../../../utils/dateFormatter";
+import UserTag from "../../../../documents/incoming/shared/component/UserTag";
 import {
   formatRole,
   getOfficeLabel,
   getTrackingCode,
-} from "../utils/format-assignmments";
+} from "../../../super-admin/utils/format-assignmments";
+import type { SuperAdminDashboardAssignment } from "../../types/incoming-assignment-dashbaord.type";
 
 type DetailTab = "assignment" | "action" | "document";
 

@@ -13,8 +13,8 @@ import {
 import type {
   AssignmentSort,
   SuperAdminDashboardAssignment,
-} from "../types/super-admin-dashboard-assignment.type";
-import { useSuperAdminDashboardAssignments } from "./api/use-super-admin-dashboard-assignments";
+} from "../types/incoming-assignment-dashbaord.type";
+import { useAdminDashboardAssignments } from "./api/use-admin-dashboard-assignments";
 
 export interface AssignmentDayGroup {
   /** Stable key for the calendar day (local time). */
@@ -49,7 +49,7 @@ function groupByDay(
   return groups;
 }
 
-export function useSuperAdminAssignmentsFeed() {
+export function useAdminAssignmentsFeed() {
   const [officeType, setOfficeType] = useState<OfficeTypeFilter>(DEFAULT_OFFICE_TYPE);
   const [status, setStatus] = useState<AssignmentStatusFilter>(DEFAULT_ASSIGNMENT_STATUS);
   const [sort, setSort] = useState<AssignmentSort>(DEFAULT_ASSIGNMENT_SORT);
@@ -73,7 +73,7 @@ export function useSuperAdminAssignmentsFeed() {
     useCursorPagination(resetKey);
 
   const { data, isLoading, isFetching, isError, error, refetch } =
-    useSuperAdminDashboardAssignments(filters, cursor);
+    useAdminDashboardAssignments(filters, cursor);
 
   const assignments = useMemo<SuperAdminDashboardAssignment[]>(
     () => data?.data ?? [],

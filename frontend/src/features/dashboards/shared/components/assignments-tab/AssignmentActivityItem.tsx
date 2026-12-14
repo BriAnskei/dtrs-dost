@@ -1,14 +1,14 @@
 import { ChevronDown, Clock } from "lucide-react";
 import { useId } from "react";
-import { formatDateTime, formatTime } from "../../../../utils/dateFormatter";
-import UserTag from "../../../documents/incoming/shared/component/UserTag";
-import { ASSIGNMENT_STATUS_STYLES } from "../constants";
-import type { SuperAdminDashboardAssignment } from "../types/super-admin-dashboard-assignment.type";
+import { formatDateTime, formatTime } from "../../../../../utils/dateFormatter";
+import UserTag from "../../../../documents/incoming/shared/component/UserTag";
+import { ASSIGNMENT_STATUS_STYLES } from "../../constants";
+import type { SuperAdminDashboardAssignment } from "../../types/incoming-assignment-dashbaord.type";
 import {
   formatRole,
   getOfficeLabel,
   getTrackingCode,
-} from "../utils/format-assignmments";
+} from "../../../super-admin/utils/format-assignmments";
 import AssignmentDetails from "./AssignmentDetials";
 import AssignmentStatusBadge from "./AssignmentStatusBadge";
 
