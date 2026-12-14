@@ -1,12 +1,17 @@
-import { useState } from "react";
-import AdminMetrics from "../../../../components/admin/AdminMetrix";
-import RecentActivity from "../../../../components/admin/RecentActivity";
+import { useMemo } from "react";
 import PageMeta from "../../../../components/common/PageMeta";
 import { useUser } from "../../../../context/currentUser/use-user";
-import { StatusOverviewCard } from "./AnalyticsSection";
+import AdminAssignmentFeed from "../../shared/components/assignments-tab/SuperAdminAssignmentFeed";
+import { useDashboardTab } from "../../shared/hooks/use-dashboard-tab";
+import AdminOverview from "./AdminOverview";
 import DashboardTabs, { type TabItem } from "./DashboardTabs";
 
-type DashboardTab = "overview" | "activity";
+// Module-level constants so the hook gets a referentially stable array.
+const ADMIN_TABS = ["overview", "assignments"] as const;
+type DashboardTab = (typeof ADMIN_TABS)[number];
+const DEFAULT_ADMIN_TAB: DashboardTab = "overview";
+
+const ID_PREFIX = "admin";
 
 function getGreeting(now: Date = new Date()): string {
   const hour = now.getHours();
@@ -17,20 +22,27 @@ function getGreeting(now: Date = new Date()): string {
 
 // Short description under the greeting — changes with the active tab
 const TAB_DESCRIPTIONS: Record<DashboardTab, string> = {
-  overview: "Here's a system-wide summary of document status, flow and the upload queue.",
-  activity: "Latest uploads and routing across the office.",
+  overview:
+    "Here's a summary of incoming and outgoing documents, their statuses and the validation queue.",
+  assignments:
+    "Every assignment created across incoming documents, with its latest action.",
 };
 
-// Overview is the default tab and holds the critical numbers; Activity is a
-// growing log, so it sits behind its own tab.
 const tabs: TabItem<DashboardTab>[] = [
   { id: "overview", label: "Overview" },
-  { id: "activity", label: "Activity" },
+  { id: "assignments", label: "Assignment Activity" },
 ];
 
 export default function AdminDashboard() {
   const { currentUser } = useUser();
-  const [activeTab, setActiveTab] = useState<DashboardTab>("overview");
+
+  // Active tab lives in the URL (?tab=assignments) so a refresh keeps it.
+  const [activeTab, setActiveTab] = useDashboardTab<DashboardTab>(
+    ADMIN_TABS,
+    DEFAULT_ADMIN_TAB,
+  );
+
+  const greeting = useMemo(() => getGreeting(), []);
 
   return (
     <>
@@ -40,11 +52,10 @@ export default function AdminDashboard() {
       />
 
       {/* Fills the parent route container's height. Only the tab panel scrolls,
-          so the tab bar stays pinned. Spacing matches the Super Admin dashboard
-          (mb-2 md:mb-3 under the tabs, gap-2 md:gap-3 between blocks). */}
+          so the tab bar stays pinned. */}
       <div className="flex h-full flex-col overflow-hidden">
         <DashboardTabs
-          idPrefix="admin"
+          idPrefix={ID_PREFIX}
           tabs={tabs}
           active={activeTab}
           onChange={setActiveTab}
@@ -52,7 +63,7 @@ export default function AdminDashboard() {
           leading={
             <div>
               <h2 className="text-lg font-semibold text-gray-800 dark:text-white/90">
-                {getGreeting()}
+                {greeting}
                 {currentUser ? `, ${currentUser.full_name}` : ""}
               </h2>
               <p className="text-theme-sm text-gray-500 dark:text-gray-400">
@@ -62,28 +73,26 @@ export default function AdminDashboard() {
           }
         />
 
-        <div className="min-h-0 flex-1 overflow-y-auto custom-scrollbar">
-          {/* Overview: the at-a-glance numbers */}
-          {activeTab === "overview" && (
-            <div
-              role="tabpanel"
-              id="admin-panel-overview"
-              aria-labelledby="admin-overview"
-              className="space-y-2 md:space-y-3"
-            >
-              <AdminMetrics />
-              <StatusOverviewCard />
-            </div>
-          )}
+        <div
+          role="tabpanel"
+          id={`${ID_PREFIX}-panel-${activeTab}`}
+          aria-labelledby={`${ID_PREFIX}-${activeTab}`}
+          className="min-h-0 flex-1 overflow-y-auto custom-scrollbar"
+        >
+          {activeTab === "overview" && <AdminOverview />}
 
-          {/* Activity: recent uploads and routing */}
-          {activeTab === "activity" && (
-            <div
-              role="tabpanel"
-              id="admin-panel-activity"
-              aria-labelledby="admin-activity"
-            >
-              <RecentActivity />
+          {activeTab === "assignments" && (
+            <div className="rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-white/[0.03] sm:p-6">
+              <div className="mb-5">
+                <h3 className="text-lg font-semibold text-gray-800 dark:text-white/90">
+                  Assignment Activity
+                </h3>
+                <p className="mt-1 text-gray-500 text-theme-sm dark:text-gray-400">
+                  Every assignment created across all incoming documents, to the main
+                  office or a division.
+                </p>
+              </div>
+              <AdminAssignmentFeed />
             </div>
           )}
         </div>

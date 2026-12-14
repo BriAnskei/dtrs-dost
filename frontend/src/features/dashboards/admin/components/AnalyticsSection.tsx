@@ -1,6 +1,7 @@
 // components/admin/AnalyticsSection.tsx
 // Single Overview card: status donut on the left, Document Flow + Upload Queue
-// on the right. The Divisions view and the separate Uploads tab are gone.
+// on the right. Fills the height its parent gives it (pass className="flex-1"
+// inside a flex column). Shared by the Admin and Division dashboards.
 import type { ApexOptions } from "apexcharts";
 import Chart from "react-apexcharts";
 
@@ -30,13 +31,6 @@ const queueStats = [
     color: "text-warning",
     bg: "bg-warning/10",
   },
-  {
-    label: "Routed Today",
-    value: 50,
-    sub: "sent to recipients",
-    color: "text-success",
-    bg: "bg-success/10",
-  },
 ];
 
 function UploadIcon({ className }: { className?: string }) {
@@ -57,26 +51,12 @@ function UploadIcon({ className }: { className?: string }) {
   );
 }
 
-function RouteIcon({ className }: { className?: string }) {
-  return (
-    <svg
-      className={className}
-      fill="none"
-      viewBox="0 0 24 24"
-      stroke="currentColor"
-      strokeWidth={1.8}
-    >
-      <path
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
-      />
-    </svg>
-  );
+interface StatusOverviewCardProps {
+  className?: string;
 }
 
 // ── Overview: donut + Document Flow + Upload Queue ───────────────────────────────────
-export function StatusOverviewCard() {
+export function StatusOverviewCard({ className = "" }: StatusOverviewCardProps) {
   const series = statusData.map((d) => d.count);
   const colors = statusData.map((d) => d.color);
   const labels = statusData.map((d) => d.label);
@@ -85,7 +65,6 @@ export function StatusOverviewCard() {
     chart: {
       fontFamily: "Outfit, sans-serif",
       type: "donut",
-      height: 240,
       toolbar: { show: false },
     },
     colors,
@@ -122,8 +101,10 @@ export function StatusOverviewCard() {
   };
 
   return (
-    <section className="rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-white/[0.03] sm:p-6">
-      <div className="mb-5">
+    <section
+      className={`flex flex-col rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-white/[0.03] sm:p-6 ${className}`}
+    >
+      <div className="mb-5 flex-shrink-0">
         <h3 className="text-lg font-semibold text-gray-800 dark:text-white/90">
           Status Overview
         </h3>
@@ -132,19 +113,21 @@ export function StatusOverviewCard() {
         </p>
       </div>
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        {/* Donut + legend */}
-        <div>
-          <div className="flex items-center justify-center">
-            <Chart
-              options={options}
-              series={series}
-              type="donut"
-              height={240}
-              width="100%"
-            />
+      <div className="grid min-h-0 flex-1 grid-cols-1 gap-6 lg:grid-cols-2">
+        {/* Donut + legend. The chart box takes whatever height is left. */}
+        <div className="flex min-h-0 flex-col">
+          <div className="relative min-h-[220px] flex-1">
+            <div className="absolute inset-0">
+              <Chart
+                options={options}
+                series={series}
+                type="donut"
+                height="100%"
+                width="100%"
+              />
+            </div>
           </div>
-          <div className="mt-4 space-y-2.5 border-t border-gray-100 pt-4 dark:border-white/[0.05]">
+          <div className="mt-4 flex-shrink-0 space-y-2.5 border-t border-gray-100 pt-4 dark:border-white/[0.05]">
             {statusData.map((d) => (
               <div key={d.label} className="flex items-center justify-between">
                 <div className="flex items-center gap-2.5">
@@ -164,8 +147,8 @@ export function StatusOverviewCard() {
           </div>
         </div>
 
-        {/* Incoming / Outgoing */}
-        <div className="flex flex-col gap-3">
+        {/* Incoming / Outgoing + Upload Queue */}
+        <div className="flex min-h-0 flex-col gap-3">
           <div className="flex flex-1 flex-col gap-2">
             <p className="text-theme-xs font-medium uppercase tracking-wide text-gray-400 dark:text-gray-500">
               Document Flow
@@ -232,11 +215,7 @@ export function StatusOverviewCard() {
                 <div
                   className={`flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl ${s.bg}`}
                 >
-                  {s.label === "Pending Extraction" ? (
-                    <UploadIcon className={`size-5 ${s.color}`} />
-                  ) : (
-                    <RouteIcon className={`size-5 ${s.color}`} />
-                  )}
+                  <UploadIcon className={`size-5 ${s.color}`} />
                 </div>
                 <div className="flex-1">
                   <p className="text-theme-xs font-medium uppercase tracking-wide text-gray-400 dark:text-gray-500">

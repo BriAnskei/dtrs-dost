@@ -1,13 +1,13 @@
 import { useMemo } from "react";
 import PageMeta from "../../../../components/common/PageMeta";
 import DashboardTabs, { type TabItem } from "../../division/components/DivisionTabs";
+import AdminAssignmentFeed from "../../shared/components/assignments-tab/SuperAdminAssignmentFeed";
 import {
   DEFAULT_SUPER_ADMIN_TAB,
   SUPER_ADMIN_TABS,
   type SuperAdminTab,
 } from "../../shared/constants";
-import { useDashboardTab } from "../hooks/use-super-admin-dashboard-tab";
-import AdminAssignmentFeed from "../../shared/components/assignments-tab/SuperAdminAssignmentFeed";
+import { useDashboardTab } from "../../shared/hooks/use-dashboard-tab";
 import SystemDocumentOverview from "./SuperAdminDocumentOverview";
 import SuperAdminUserStats from "./SuperAdminUserStats";
 
