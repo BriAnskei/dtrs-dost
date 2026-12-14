@@ -1,0 +1,113 @@
+import { useEffect } from "react";
+import Skeleton from "react-loading-skeleton";
+import { toast } from "sonner";
+import {
+  ActiveUsers,
+  DeactivatedUsers,
+  TotalDivision,
+  TotalUsers,
+} from "../../../../icons";
+import { getApiErrorMessage, isNetworkError } from "../../../../lib/api-error";
+import { useSuperAdminUserStatistics } from "../hooks/api/user-super-admmin-user-statistics";
+
+const STATS_ERROR_TOAST_ID = "super-admin-user-stats-error";
+
+interface MetricCardProps {
+  label: string;
+  value?: number;
+  icon: React.ReactNode;
+  iconBg: string;
+  isLoading?: boolean;
+}
+
+function MetricCard({ label, value, icon, iconBg, isLoading = false }: MetricCardProps) {
+  return (
+    <div className="rounded-2xl border border-[#fee8d6] bg-[#fffaf5] p-3.5 dark:border-gray-800 dark:bg-white/[0.03] md:p-4">
+      <div className="flex items-center gap-3">
+        <div
+          className={`flex items-center justify-center w-10 h-10 rounded-xl ${iconBg}`}
+        >
+          {icon}
+        </div>
+        <div className="flex-1">
+          {/* Label is static, so it always renders */}
+          <span className="text-sm text-[#4b5563] dark:text-gray-400">{label}</span>
+          <h4 className="mt-0.5 font-bold text-[#1f2937] text-title-sm dark:text-white/90">
+            {isLoading ? (
+              <Skeleton width={56} height={28} />
+            ) : value !== undefined ? (
+              value.toLocaleString()
+            ) : (
+              "—"
+            )}
+          </h4>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default function SuperAdminUserStats() {
+  const { data, isLoading, isError, error, refetch, isFetching } =
+    useSuperAdminUserStatistics();
+
+  // Show skeletons on first load, and while retrying after a failure
+  // (isLoading is false once a query has errored, so check isFetching too).
+  const showSkeleton = isLoading || (isError && isFetching);
+
+  // Surface errors via sonner. A fixed toast id means repeated failures
+  // replace the existing toast instead of stacking duplicates.
+  useEffect(() => {
+    if (!isError) {
+      toast.dismiss(STATS_ERROR_TOAST_ID);
+      return;
+    }
+
+    const message = isNetworkError(error)
+      ? "Can't reach the server. Check your connection and try again."
+      : getApiErrorMessage(error, "Failed to load user statistics.");
+
+    toast.error(message, {
+      id: STATS_ERROR_TOAST_ID,
+      action: {
+        label: "Retry",
+        onClick: () => void refetch(),
+      },
+    });
+  }, [isError, error, refetch]);
+
+  const cards: MetricCardProps[] = [
+    {
+      label: "Total Users",
+      value: data?.total,
+      icon: <TotalUsers className="size-5" />,
+      iconBg: "bg-[#e0e7ff]",
+    },
+    {
+      label: "Active Users",
+      value: data?.active,
+      icon: <ActiveUsers className="size-5" />,
+      iconBg: "bg-[#d1fae5]",
+    },
+    {
+      label: "Disabled Users",
+      value: data?.disabled,
+      icon: <DeactivatedUsers className="size-5" />,
+      iconBg: "bg-[#fee2e2]",
+    },
+    {
+      label: "Total Divisions",
+      value: data?.totalDivisions,
+      icon: <TotalDivision className="size-5" />,
+      iconBg: "bg-[#e0f2fe]",
+    },
+  ];
+
+  return (
+    <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-4 md:gap-3">
+      {cards.map((c) => (
+        <MetricCard key={c.label} {...c} isLoading={showSkeleton} />
+      ))}
+    </div>
+  );
+}
