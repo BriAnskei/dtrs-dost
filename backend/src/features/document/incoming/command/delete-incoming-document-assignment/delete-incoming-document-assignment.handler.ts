@@ -1,6 +1,8 @@
 import { ConflictException, NotFoundException } from "@nestjs/common";
 import { CommandHandler, ICommandHandler } from "@nestjs/cqrs";
 import { DataSource, EntityManager } from "typeorm";
+import { NotificationRooms } from "../../../../notification-realtime/constants/notifiation-rooms.constant";
+import { NotificationRealtimePublisher } from "../../../../notification-realtime/services/notification-realtime-publisher.service";
 import { DivisionEntity } from "../../../../user/entities/division.entity";
 import { DivisionService } from "../../../../user/service/division.service";
 import {
@@ -27,12 +29,12 @@ export class DeleteIncomingDocumentAssignmentHandler
     private readonly counterService: AssignmentCounterService,
     private readonly activityService: IncomingDocumentActivityService,
     private readonly divisionService: DivisionService,
+    private readonly realtimePublisher: NotificationRealtimePublisher,
   ) {}
 
   async execute(command: DeleteIncomingDocumentAssignmentCommand): Promise<void> {
-    return this.dataSource.transaction(async (manager) => {
-      const { incomingDocumentId, assignmentId, actorId } = command;
-
+    const { incomingDocumentId, assignmentId, actorId } = command;
+    const result = await this.dataSource.transaction(async (manager) => {
       const assignment = await this.findAssignment(
         assignmentId,
         incomingDocumentId,
@@ -55,6 +57,7 @@ export class DeleteIncomingDocumentAssignmentHandler
       await this.updateIncomingDocument(incomingDocumentId, manager);
 
       let division: DivisionEntity | undefined;
+
       if (assignment.office_type === OfficeType.DIVISION && assignment.division_id) {
         division = await this.divisionService.findById(assignment.division_id);
       }
@@ -70,6 +73,20 @@ export class DeleteIncomingDocumentAssignmentHandler
           divisionName: division?.division_name,
         }),
       });
+
+      return {
+        documentId: incomingDocumentId,
+        divisionId: assignment.division_id,
+        officeType: assignment.office_type,
+        actorId,
+      };
+    });
+    this.realtimePublisher.publishIncomingDocumentOnChange({
+      documentId: result.documentId,
+      divisionId: result.divisionId,
+      officeType: result.officeType,
+      actorId: result.actorId,
+      excludeRooms: result.actorId ? [NotificationRooms.self(result.actorId)] : [],
     });
   }
 

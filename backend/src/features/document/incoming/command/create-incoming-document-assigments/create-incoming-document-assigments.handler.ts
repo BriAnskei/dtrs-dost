@@ -1,8 +1,14 @@
 import { BadRequestException, NotFoundException } from "@nestjs/common";
 import { CommandHandler, ICommandHandler } from "@nestjs/cqrs";
 import { DataSource, EntityManager } from "typeorm";
+import { NotificationEntity } from "../../../../notification/entities/notification.entity";
+import {
+  NotificationAudience,
+  NotificationType,
+} from "../../../../notification/enum/notification.enum";
 import { AdminNotificationService } from "../../../../notification/services/admin-notification.service";
 import { DivisionNotificationService } from "../../../../notification/services/division-notification.service";
+import { NotificationRealtimePublisher } from "../../../../notification-realtime/services/notification-realtime-publisher.service";
 import { DivisionEntity } from "../../../../user/entities/division.entity";
 import { DivisionService } from "../../../../user/service/division.service";
 import { DocumentFileService } from "../../../document-file/service/document-file.service";
@@ -33,12 +39,13 @@ export class CreateIncomingDocumentAssignmentsHandler
     private readonly documentFile: DocumentFileService,
     private readonly adminNotification: AdminNotificationService,
     private readonly divisionNotification: DivisionNotificationService,
+    private readonly realtimePublisher: NotificationRealtimePublisher,
   ) {}
 
   async execute(command: CreateIncomingDocumentAssignmentsCommand): Promise<void> {
     const { incomingDocumentId, dto, createdById } = command;
 
-    await this.dataSource.transaction(async (manager) => {
+    const result = await this.dataSource.transaction(async (manager) => {
       await this.validateIncomingDocument(incomingDocumentId, manager);
       const incomingDocument = await this.incomingReadRepository.findForUpdate(
         manager,
@@ -91,14 +98,30 @@ export class CreateIncomingDocumentAssignmentsHandler
 
       const assignmentType = assignmentsToCreate[0].office_type;
       let division: DivisionEntity | undefined;
+      let adminNotificationId: string | null = null;
+      let divisionNotificationId: string | null = null;
       if (assignmentType === OfficeType.DIVISION && context.divisionId) {
         division = await this.divisionService.findById(context.divisionId);
 
-        await this.divisionNotification.notifyDivisionAssignmentCreated(
+        const notification =
+          await this.divisionNotification.notifyDivisionAssignmentCreated(
+            {
+              divisionId: context.divisionId,
+              divisionName: division.division_name,
+              assignmentIds,
+              documentId: incomingDocument.id,
+              documentCode: documentFile.code,
+              subject: incomingDocument.subject,
+              actorId: createdById,
+            },
+            manager,
+          );
+
+        divisionNotificationId = notification?.id ?? null;
+      } else if (assignmentType === OfficeType.MAIN) {
+        const adminNotif = await this.adminNotification.notifyMainOfficeAssignmentCreated(
           {
-            divisionId: context.divisionId,
-            divisionName: division.division_name,
-            assignmentIds: assignmentIds,
+            assignmentIds,
             documentId: incomingDocument.id,
             documentCode: documentFile.code,
             subject: incomingDocument.subject,
@@ -106,18 +129,9 @@ export class CreateIncomingDocumentAssignmentsHandler
           },
           manager,
         );
-      }
 
-      await this.adminNotification.notifyMainOfficeAssignmentCreated(
-        {
-          assignmentIds,
-          documentId: incomingDocument.id,
-          documentCode: documentFile.code,
-          subject: incomingDocument.subject,
-          actorId: createdById,
-        },
-        manager,
-      );
+        adminNotificationId = adminNotif?.actorId ?? null;
+      }
 
       await this.incomingActivity.assignmentCreated(
         manager,
@@ -141,6 +155,52 @@ export class CreateIncomingDocumentAssignmentsHandler
       );
 
       await this.updateIncomingDocument(incomingDocumentId, manager);
+      return {
+        adminNotificationId,
+        divisionNotificationId,
+        divisionId: context.divisionId,
+        officeType: assignmentsToCreate[0].office_type,
+      };
+    });
+
+    // No assignments were created.
+    if (!result) {
+      return;
+    }
+
+    // Publish admin notification after transaction commit.
+    if (result.adminNotificationId)
+      this.realtimePublisher.publishCreated({
+        id: result.adminNotificationId,
+        type: NotificationType.MAIN_OFFICE_ASSIGNMENT_CREATED,
+        audience: NotificationAudience.ADMIN_AND_SUPER_ADMIN,
+        receiverId: null,
+        divisionId: null,
+        actorId: createdById,
+      });
+
+    // Publish division notification only for division assignments.
+    if (result.divisionNotificationId && result.divisionId) {
+      this.realtimePublisher.publishCreated({
+        id: result.divisionNotificationId,
+        type: NotificationType.DIVISION_ASSIGNMENT_CREATED,
+        audience: NotificationAudience.DIVISION,
+        receiverId: null,
+        divisionId: result.divisionId,
+        actorId: createdById,
+      });
+    }
+
+    // Publish an incoming-document assignment created event so every socket
+    // currently viewing this document (joined via the `incoming:<documentId>`
+    // room) invalidates its details-page queries. The publisher computes which
+    // rooms to exclude (users already addressed by a notification) so no
+    // viewer is left with stale data and no notified user gets a duplicate.
+    this.realtimePublisher.publishIncomingDocumentOnChange({
+      documentId: incomingDocumentId,
+      divisionId: result.divisionId ?? null,
+      officeType: result.officeType!,
+      actorId: createdById,
     });
   }
 

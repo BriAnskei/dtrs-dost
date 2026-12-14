@@ -1,7 +1,12 @@
 import { ConflictException, NotFoundException } from "@nestjs/common";
 import { CommandHandler, ICommandHandler } from "@nestjs/cqrs";
 import { DataSource, EntityManager } from "typeorm";
+import {
+  NotificationAudience,
+  NotificationType,
+} from "../../../../notification/enum/notification.enum";
 import { DivisionNotificationService } from "../../../../notification/services/division-notification.service";
+import { NotificationRealtimePublisher } from "../../../../notification-realtime/services/notification-realtime-publisher.service";
 import { DivisionService } from "../../../../user/service/division.service";
 import { DocumentFileService } from "../../../document-file/service/document-file.service";
 import {
@@ -31,6 +36,7 @@ export class AssignIncomingDocumentToDivisionHandler
     private readonly incomingActivity: IncomingDocumentActivityService,
     private readonly divisionNotification: DivisionNotificationService,
     private readonly documentFile: DocumentFileService,
+    private readonly realtimePublisher: NotificationRealtimePublisher,
   ) {}
 
   async execute(command: AssignIncomingDocumentToDivisionCommand) {
@@ -39,7 +45,7 @@ export class AssignIncomingDocumentToDivisionHandler
     const noticesOfAction = dto.noticesOfAction ?? [];
 
     try {
-      return await this.dataSource.transaction(async (manager) => {
+      const result = await this.dataSource.transaction(async (manager) => {
         const incomingDocument = await this.incomingReadRepository.findById(
           dto.incomingDocumentId,
           manager,
@@ -49,7 +55,6 @@ export class AssignIncomingDocumentToDivisionHandler
           throw new NotFoundException("Incoming document not found.");
         }
 
-        // fetches the division on business level, throws NotFound if division does not exist
         const division = await this.divisionService.findById(dto.divisionId, manager);
 
         const isRoutingExist = await this.routingRepository.exists(
@@ -102,7 +107,7 @@ export class AssignIncomingDocumentToDivisionHandler
           {
             incomingId: dto.incomingDocumentId,
             routingId: newRouting.id,
-            assignmentSum: dto.noticesOfAction?.length ?? 0,
+            assignmentSum: noticesOfAction.length,
           },
           manager,
         );
@@ -125,7 +130,7 @@ export class AssignIncomingDocumentToDivisionHandler
           manager,
         );
 
-        await this.divisionNotification.notifyDocumentRouted(
+        const notification = await this.divisionNotification.notifyDocumentRouted(
           {
             divisionId: dto.divisionId,
             documentId: incomingDocument.id,
@@ -135,6 +140,31 @@ export class AssignIncomingDocumentToDivisionHandler
           },
           manager,
         );
+
+        return {
+          notificationId: notification?.id ?? null,
+          divisionId: dto.divisionId,
+        };
+      });
+
+      if (result.notificationId) {
+        this.realtimePublisher.publishCreated({
+          id: result.notificationId,
+          type: NotificationType.DOCUMENT_ROUTED,
+          audience: NotificationAudience.DIVISION,
+          receiverId: null,
+          divisionId: result.divisionId,
+          actorId: createdById,
+        });
+      }
+
+      // Invalidate incoming document details for other active viewers.
+      // The target division and actor are excluded automatically.
+      this.realtimePublisher.publishIncomingDocumentOnChange({
+        documentId: dto.incomingDocumentId,
+        divisionId: result.divisionId,
+        officeType: OfficeType.DIVISION,
+        actorId: createdById,
       });
     } catch (error) {
       const mapped = mapIncomingDocumentError(error);

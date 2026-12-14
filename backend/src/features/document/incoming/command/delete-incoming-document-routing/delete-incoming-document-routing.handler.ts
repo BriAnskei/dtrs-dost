@@ -1,7 +1,12 @@
 import { ConflictException, NotFoundException } from "@nestjs/common";
 import { CommandHandler, ICommandHandler } from "@nestjs/cqrs";
 import { DataSource } from "typeorm";
+import {
+  NotificationAudience,
+  NotificationType,
+} from "../../../../notification/enum/notification.enum";
 import { DivisionNotificationService } from "../../../../notification/services/division-notification.service";
+import { NotificationRealtimePublisher } from "../../../../notification-realtime/services/notification-realtime-publisher.service";
 import { DivisionService } from "../../../../user/service/division.service";
 import { DocumentFileService } from "../../../document-file/service/document-file.service";
 import { AssignmentStatus } from "../../enums/assignment-status.enum";
@@ -24,10 +29,11 @@ export class DeleteIncomingDocumentRoutingHandler
     private readonly documentFileService: DocumentFileService,
     private readonly divisionNotification: DivisionNotificationService,
     private readonly incomingRepository: IncomingDocumentsReadRepository,
+    private readonly realtimePublisher: NotificationRealtimePublisher,
   ) {}
 
   async execute(command: DeleteIncomingDocumentRoutingCommand): Promise<void> {
-    await this.dataSource.transaction(async (manager) => {
+    const result = await this.dataSource.transaction(async (manager) => {
       const routing = await this.routingRepository.findByIdForUpdate(
         command.routingId,
         manager,
@@ -47,6 +53,7 @@ export class DeleteIncomingDocumentRoutingHandler
           "The requested incoming document could not be found.",
         );
       }
+
       const division = await this.divisionService.findById(routing.division_id);
 
       const hasIncompleteAssignments =
@@ -77,7 +84,7 @@ export class DeleteIncomingDocumentRoutingHandler
         manager,
       );
 
-      await this.divisionNotification.notifyDocumentUnrouted(
+      const notification = await this.divisionNotification.notifyDocumentUnrouted(
         {
           divisionId: routing.division_id,
           documentId: routing.incoming_document_id,
@@ -87,6 +94,32 @@ export class DeleteIncomingDocumentRoutingHandler
         },
         manager,
       );
+
+      return {
+        documentId: routing.incoming_document_id,
+        divisionId: routing.division_id,
+        notificationId: notification?.id ?? null,
+      };
+    });
+
+    // Notify the division about the persisted notification.
+    if (result.notificationId) {
+      this.realtimePublisher.publishCreated({
+        id: result.notificationId,
+        type: NotificationType.DOCUMENT_UNROUTED,
+        audience: NotificationAudience.DIVISION,
+        receiverId: null,
+        divisionId: result.divisionId,
+        actorId: command.unrouteBy,
+      });
+    }
+
+    // Invalidate the incoming-document page for users currently viewing it.
+    this.realtimePublisher.publishIncomingDocumentOnChange({
+      documentId: result.documentId,
+      divisionId: result.divisionId,
+      officeType: "DIVISION",
+      actorId: command.unrouteBy,
     });
   }
 }

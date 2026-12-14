@@ -2,8 +2,13 @@ import { ConflictException, ForbiddenException, NotFoundException } from "@nestj
 import { CommandHandler, ICommandHandler } from "@nestjs/cqrs";
 import { DataSource, EntityManager } from "typeorm";
 import { Role } from "../../../../../auth/authorization/enum/roles.enum";
+import {
+  NotificationAudience,
+  NotificationType,
+} from "../../../../notification/enum/notification.enum";
 import { AdminNotificationService } from "../../../../notification/services/admin-notification.service";
 import { DivisionNotificationService } from "../../../../notification/services/division-notification.service";
+import { NotificationRealtimePublisher } from "../../../../notification-realtime/services/notification-realtime-publisher.service";
 import { DivisionEntity } from "../../../../user/entities/division.entity";
 import { DivisionService } from "../../../../user/service/division.service";
 import { DocumentFileService } from "../../../document-file/service/document-file.service";
@@ -37,6 +42,8 @@ export class CompleteIncomingDocumentAssignmentHandler
 
     private readonly adminNotification: AdminNotificationService,
     private readonly divisionNotification: DivisionNotificationService,
+
+    private readonly realtimePublisher: NotificationRealtimePublisher,
   ) {}
 
   async execute(command: CompleteIncomingDocumentAssignmentCommand): Promise<void> {
@@ -45,7 +52,7 @@ export class CompleteIncomingDocumentAssignmentHandler
     const MAIN_TYPE_ROLE_ALLOWED = [Role.Admin, Role.SuperAdmin];
     const DIVISION_TYPE_ROLE_ALLOWED = [Role.Division];
 
-    await this.dataSource.transaction(async (manager) => {
+    const result = await this.dataSource.transaction(async (manager) => {
       const assignment = await this.assignmentWriteRepository.findForUpdate(
         assignmentId,
         manager,
@@ -117,6 +124,10 @@ export class CompleteIncomingDocumentAssignmentHandler
       await this.adjustCompletionCounts(assignment, manager);
 
       let division: DivisionEntity | undefined;
+      let mainOfficeNotificationId: string | null = null;
+      const adminDivisionNotificationId: string | null = null;
+      let divisionNotificationId: string | null = null;
+
       if (assignment.office_type === OfficeType.DIVISION && assignment.division_id) {
         division = await this.divisionService.findById(assignment.division_id);
 
@@ -127,29 +138,38 @@ export class CompleteIncomingDocumentAssignmentHandler
           documentId: incomingDocument.id,
           subject: incomingDocument.subject,
           actorId: userId,
+          documentCode: documentFile.code,
         };
 
-        await this.adminNotification.notifyDivisionAssignmentActionSubmitted(
-          notificationPayload,
-          manager,
-        );
+        const adminNotification =
+          await this.adminNotification.notifyDivisionAssignmentActionSubmitted(
+            notificationPayload,
+            manager,
+          );
+        mainOfficeNotificationId = adminNotification.id ?? null;
 
-        await this.divisionNotification.notifyMainOfficeAssignmentActionSubmitted(
-          notificationPayload,
-          manager,
-        );
+        const divisionNotification =
+          await this.divisionNotification.notifyMainOfficeAssignmentActionSubmitted(
+            notificationPayload,
+            manager,
+          );
+
+        divisionNotificationId = divisionNotification.id ?? null;
+      } else if (assignment.office_type === OfficeType.MAIN) {
+        const mainOfficeNotification =
+          await this.adminNotification.notifyMainOfficeAssignmentActionSubmitted(
+            {
+              documentId: incomingDocument.id,
+              assignmentId: assignmentId,
+              documentCode: documentFile.code,
+              subject: incomingDocument.subject,
+              actorId: userId,
+            },
+            manager,
+          );
+
+        mainOfficeNotificationId = mainOfficeNotification.id ?? null;
       }
-
-      await this.adminNotification.notifyMainOfficeAssignmentActionSubmitted(
-        {
-          documentId: incomingDocument.id,
-          assignmentId: assignmentId,
-          documentCode: documentFile.code,
-          subject: incomingDocument.subject,
-          actorId: userId,
-        },
-        manager,
-      );
 
       await this.activityService.assignmentActionTaken(manager, {
         incomingDocumentId: assignment.incoming_document_id,
@@ -162,7 +182,46 @@ export class CompleteIncomingDocumentAssignmentHandler
           divisionName: division?.division_name,
         }),
       });
+      return {
+        mainOfficeNotificationId: mainOfficeNotificationId,
+        adminDivisionNotificationId,
+        divisionNotificationId,
+        divisionId: division?.id ?? null,
+      };
     });
+
+    if (result.mainOfficeNotificationId) {
+      this.realtimePublisher.publishCreated({
+        id: result.mainOfficeNotificationId,
+        type: NotificationType.MAIN_OFFICE_ASSIGNMENT_ACTION_SUBMITTED,
+        audience: NotificationAudience.ADMIN_AND_SUPER_ADMIN,
+        receiverId: null,
+        divisionId: null,
+        actorId: userId,
+      });
+    }
+
+    if (result.adminDivisionNotificationId) {
+      this.realtimePublisher.publishCreated({
+        id: result.adminDivisionNotificationId,
+        type: NotificationType.DIVISION_ASSIGNMENT_ACTION_SUBMITTED,
+        audience: NotificationAudience.ADMIN_AND_SUPER_ADMIN,
+        receiverId: null,
+        divisionId: null,
+        actorId: userId,
+      });
+    }
+
+    if (result.divisionNotificationId) {
+      this.realtimePublisher.publishCreated({
+        id: result.divisionNotificationId,
+        type: NotificationType.DIVISION_ASSIGNMENT_ACTION_SUBMITTED,
+        audience: NotificationAudience.DIVISION,
+        receiverId: null,
+        divisionId: result.divisionId,
+        actorId: userId,
+      });
+    }
   }
 
   /**
