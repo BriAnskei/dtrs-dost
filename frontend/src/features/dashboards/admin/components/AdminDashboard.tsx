@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import PageMeta from "../../../../components/common/PageMeta";
 import { useUser } from "../../../../context/currentUser/use-user";
+import { formatDisplayName } from "../../../../utils/formant-display-name";
 import AdminAssignmentFeed from "../../shared/components/assignments-tab/SuperAdminAssignmentFeed";
 import { useDashboardTab } from "../../shared/hooks/use-dashboard-tab";
 import AdminOverview from "./AdminOverview";
@@ -64,7 +65,7 @@ export default function AdminDashboard() {
             <div>
               <h2 className="text-lg font-semibold text-gray-800 dark:text-white/90">
                 {greeting}
-                {currentUser ? `, ${currentUser.full_name}` : ""}
+                {currentUser ? `, ${formatDisplayName(currentUser.full_name)}` : ""}
               </h2>
               <p className="text-theme-sm text-gray-500 dark:text-gray-400">
                 {TAB_DESCRIPTIONS[activeTab]}

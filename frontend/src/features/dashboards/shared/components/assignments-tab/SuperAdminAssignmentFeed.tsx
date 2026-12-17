@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import Skeleton from "react-loading-skeleton";
 import CursorPaginationBar from "../../../../../components/tables/CursorPaginationBar";
 import { THIN_SCROLLBAR } from "../../../../../contant/ThinScrollBar";
 import { ASSIGNMENT_PAGE_SIZE_OPTIONS } from "../../constants";
@@ -7,18 +8,31 @@ import AdminAssignmentFilters from "./AdminAssignmentFilters";
 import AssignmentActivityItem from "./AssignmentActivityItem";
 
 const SKELETON_ROWS = 5;
+const LINE = "block leading-none";
 
+/**
+ * Colors are set through the library's CSS variables so light/dark mode is
+ * handled by Tailwind's `dark:` variant (no SkeletonTheme needed).
+ */
 function FeedSkeleton() {
   return (
-    <div className="divide-y divide-gray-100 dark:divide-white/[0.05]" aria-hidden="true">
+    <div
+      aria-hidden="true"
+      className="divide-y divide-gray-100 [--base-color:#f3f4f6] [--highlight-color:#e5e7eb] dark:divide-white/[0.05] dark:[--base-color:rgba(255,255,255,0.05)] dark:[--highlight-color:rgba(255,255,255,0.1)]"
+    >
       {Array.from({ length: SKELETON_ROWS }, (_, i) => (
-        <div key={i} className="flex animate-pulse items-start gap-3 py-4">
-          <div className="size-8 shrink-0 rounded-lg bg-gray-100 dark:bg-white/5" />
+        <div key={i} className="flex items-start gap-3 py-4">
+          <Skeleton
+            width={32}
+            height={32}
+            borderRadius={8}
+            containerClassName="shrink-0 leading-none"
+          />
           <div className="flex-1 space-y-2.5">
-            <div className="h-3.5 w-28 rounded bg-gray-100 dark:bg-white/5" />
-            <div className="h-4 w-3/4 rounded bg-gray-100 dark:bg-white/5" />
-            <div className="h-3 w-1/2 rounded bg-gray-100 dark:bg-white/5" />
-            <div className="h-3 w-2/3 rounded bg-gray-100 dark:bg-white/5" />
+            <Skeleton width={112} height={14} containerClassName={LINE} />
+            <Skeleton width="75%" height={16} containerClassName={LINE} />
+            <Skeleton width="50%" height={12} containerClassName={LINE} />
+            <Skeleton width="66%" height={12} containerClassName={LINE} />
           </div>
         </div>
       ))}
@@ -46,6 +60,7 @@ export default function AdminAssignmentFeed({
     assignments,
     isLoading,
     isFetching,
+    isPlaceholderData,
     isError,
     errorMessage,
     refetch,
@@ -70,6 +85,9 @@ export default function AdminAssignmentFeed({
   } = useAdminAssignmentsFeed();
 
   const showFooter = !isLoading && !isError && (assignments.length > 0 || pageIndex > 0);
+
+  // Initial load, or a filter/page-size change while old rows are being held.
+  const showSkeleton = isLoading || isPlaceholderData;
 
   // Changing this key remounts the scroll area, which sends it back to the top
   // whenever the page or any filter changes.
@@ -102,7 +120,7 @@ export default function AdminAssignmentFeed({
           } as CSSProperties
         }
       >
-        {isLoading ? (
+        {showSkeleton ? (
           <FeedSkeleton />
         ) : isError ? (
           <div

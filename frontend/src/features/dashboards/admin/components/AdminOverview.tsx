@@ -35,7 +35,6 @@ export default function AdminOverview() {
         className="flex-1"
         data={overview.data}
         isLoading={overview.isLoading}
-        periodLabel={periodLabel}
       />
     </div>
   );

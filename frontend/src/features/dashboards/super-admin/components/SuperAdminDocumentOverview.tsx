@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import Chart from "react-apexcharts";
 import Skeleton from "react-loading-skeleton";
+import { useNavigate } from "react-router";
 import DateRangeFilter from "../../../../components/ui/date/DateRangeFilter";
 import { useSystemDocumentOverview } from "../hooks/use-system-document-overview";
 import {
@@ -84,7 +85,15 @@ type StatKey =
   | "outgoingDocuments"
   | "archivedDocuments";
 
-const STAT_ITEMS: { key: StatKey; label: string; icon: React.ReactNode }[] = [
+interface StatItem {
+  key: StatKey;
+  label: string;
+  icon: React.ReactNode;
+  /** Where the card navigates on click. Omit for a non-interactive card. */
+  href?: string;
+}
+
+const STAT_ITEMS: StatItem[] = [
   {
     key: "totalDocuments",
     label: "Total Documents",
@@ -94,21 +103,31 @@ const STAT_ITEMS: { key: StatKey; label: string; icon: React.ReactNode }[] = [
     key: "incomingDocuments",
     label: "Incoming",
     icon: <InboxIcon className="size-5 text-success" />,
+    href: "/incoming",
   },
   {
     key: "outgoingDocuments",
     label: "Outgoing",
     icon: <OutboxIcon className="size-5 text-secondary" />,
+    href: "/outgoing",
   },
   {
     key: "archivedDocuments",
     label: "Archived",
     icon: <ArchiveIcon className="size-5 text-gray-400" />,
+    href: "/archived/incoming",
   },
 ];
 
+const STAT_CARD_BASE_CLASS =
+  "flex items-center gap-3 rounded-2xl border border-gray-200 bg-white p-3 dark:border-gray-800 dark:bg-white/[0.03]";
+
+const STAT_CARD_INTERACTIVE_CLASS =
+  "w-full text-left cursor-pointer transition hover:border-secondary/40 hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-secondary/40 dark:hover:bg-white/[0.06]";
+
 export default function SystemDocumentOverview() {
   const { filter, stats, chart } = useSystemDocumentOverview();
+  const navigate = useNavigate();
 
   const chartOptions = useMemo(
     () => buildChartOptions(chart.categories),
@@ -148,11 +167,8 @@ export default function SystemDocumentOverview() {
         {STAT_ITEMS.map((item) => {
           const value = stats[item.key];
 
-          return (
-            <div
-              key={item.key}
-              className="flex items-center gap-3 rounded-2xl border border-gray-200 bg-white p-3 dark:border-gray-800 dark:bg-white/[0.03]"
-            >
+          const content = (
+            <>
               <div className="flex items-center justify-center w-8 h-8 rounded-lg bg-white dark:bg-white/[0.05] flex-shrink-0">
                 {item.icon}
               </div>
@@ -170,7 +186,29 @@ export default function SystemDocumentOverview() {
                   {item.label}
                 </p>
               </div>
-            </div>
+            </>
+          );
+
+          const { href } = item;
+
+          if (!href) {
+            return (
+              <div key={item.key} className={STAT_CARD_BASE_CLASS}>
+                {content}
+              </div>
+            );
+          }
+
+          return (
+            <button
+              key={item.key}
+              type="button"
+              onClick={() => navigate(href)}
+              aria-label={`View ${item.label.toLowerCase()} documents`}
+              className={`${STAT_CARD_BASE_CLASS} ${STAT_CARD_INTERACTIVE_CLASS}`}
+            >
+              {content}
+            </button>
           );
         })}
       </div>

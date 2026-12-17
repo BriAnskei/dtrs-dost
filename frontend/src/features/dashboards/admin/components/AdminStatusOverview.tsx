@@ -2,6 +2,7 @@ import type { ApexOptions } from "apexcharts";
 import { type ReactNode, useMemo } from "react";
 import Chart from "react-apexcharts";
 import Skeleton from "react-loading-skeleton";
+import { Link } from "react-router";
 import type {
   AdminOverviewData,
   StatusCount,
@@ -26,8 +27,13 @@ const OUTGOING_COLORS = [
   "var(--color-success)", // Completed
 ];
 
+const INCOMING_PATH = "/incoming";
+const OUTGOING_PATH = "/outgoing";
+
+const DONUT_SIZE = 220;
 const SKELETON_ROWS = 3;
 
+// ── Icons ─────────────────────────────────────────────────────────────
 function InboxIcon({ className }: { className?: string }) {
   return (
     <svg
@@ -64,24 +70,43 @@ function OutboxIcon({ className }: { className?: string }) {
   );
 }
 
-// ── One direction (Incoming or Outgoing): donut + status list ────────────────
+function ArrowUpRightIcon({ className }: { className?: string }) {
+  return (
+    <svg
+      className={className}
+      fill="none"
+      viewBox="0 0 24 24"
+      stroke="currentColor"
+      strokeWidth={2}
+    >
+      <path strokeLinecap="round" strokeLinejoin="round" d="M7 17L17 7M8 7h9v9" />
+    </svg>
+  );
+}
+
+// ── One direction (Incoming or Outgoing) ─────────────────────────────────────
 interface StatusGroupProps {
   title: string;
+  subtitle: string;
   icon: ReactNode;
   iconBg: string;
   /** Slice colors, first stage -> last stage. */
   colors: string[];
   items: StatusCount[];
   isLoading: boolean;
+  /** List page for this direction. */
+  path: string;
 }
 
 function StatusGroup({
   title,
+  subtitle,
   icon,
   iconBg,
   colors,
   items,
   isLoading,
+  path,
 }: StatusGroupProps) {
   const total = items.reduce((sum, item) => sum + item.count, 0);
 
@@ -91,32 +116,46 @@ function StatusGroup({
         fontFamily: "Outfit, sans-serif",
         type: "donut",
         toolbar: { show: false },
+        sparkline: { enabled: true },
       },
       colors: colors.slice(0, items.length),
       labels: items.map((item) => item.label),
       legend: { show: false },
       dataLabels: { enabled: false },
-      stroke: { width: 0 },
+      // The stroke is painted in the card color (see the wrapper classes below),
+      // which leaves a small gap between slices. A transparent stroke would not
+      // work: it paints nothing, so the slices would stay joined.
+      stroke: { width: 5, colors: ["#ffffff"] },
       plotOptions: {
         pie: {
+          expandOnClick: false,
           donut: {
-            size: "72%",
+            size: "76%",
             labels: {
               show: true,
-              total: {
+              // "Total" is rendered by the name element, so it must stay on.
+              name: {
                 show: true,
-                label: "Total",
-                fontSize: "13px",
+                fontSize: "15px",
                 fontWeight: 500,
                 color: "var(--color-gray-400)",
-                formatter: () => total.toLocaleString(),
+                offsetY: 22,
               },
               value: {
                 show: true,
-                fontSize: "24px",
+                fontSize: "34px",
                 fontWeight: 700,
                 color: "var(--color-text)",
-                offsetY: 4,
+                offsetY: -12,
+              },
+              total: {
+                show: true,
+                showAlways: true,
+                label: "Total",
+                fontSize: "15px",
+                fontWeight: 500,
+                color: "var(--color-gray-400)",
+                formatter: () => total.toLocaleString(),
               },
             },
           },
@@ -131,91 +170,107 @@ function StatusGroup({
     <section
       aria-label={`${title} documents by status`}
       aria-busy={isLoading}
-      className="flex min-h-0 flex-col rounded-xl border border-gray-100 bg-gray-50 p-4 dark:border-white/[0.05] dark:bg-white/[0.03]"
+      className="rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-white/[0.03]"
     >
-      {/* Header: direction + total */}
-      <div className="mb-3 flex flex-shrink-0 items-center gap-3">
-        <div
-          className={`flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl ${iconBg}`}
+      {/* Header: icon + title/subtitle + link to the list page */}
+      <div className="flex items-center justify-between gap-3 border-b border-gray-100 pb-4 dark:border-white/[0.05]">
+        <div className="flex min-w-0 items-center gap-3">
+          <div
+            className={`flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-xl ${iconBg}`}
+          >
+            {icon}
+          </div>
+          <div className="min-w-0">
+            <h4 className="truncate text-base font-semibold text-gray-800 dark:text-white/90">
+              {title} documents
+            </h4>
+            <p className="truncate text-theme-sm text-gray-500 dark:text-gray-400">
+              {subtitle}
+            </p>
+          </div>
+        </div>
+
+        <Link
+          to={path}
+          aria-label={`View all ${title.toLowerCase()} documents`}
+          className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-secondary/40 dark:text-gray-400 dark:hover:bg-white/[0.06] dark:hover:text-white/90"
         >
-          {icon}
-        </div>
-        <div className="min-w-0 flex-1">
-          <h4 className="text-theme-xs font-medium uppercase tracking-wide text-gray-400 dark:text-gray-500">
-            {title}
-          </h4>
-          <p className="text-2xl font-bold leading-tight text-gray-800 dark:text-white/90">
-            {isLoading ? <Skeleton width={56} height={28} /> : total.toLocaleString()}
-          </p>
-        </div>
+          <ArrowUpRightIcon className="size-5" />
+        </Link>
       </div>
 
-      {/* Donut: takes whatever height is left */}
-      <div className="relative min-h-[200px] flex-1">
-        {isLoading ? (
-          <div className="absolute inset-0 flex items-center justify-center">
-            <Skeleton circle width={160} height={160} />
-          </div>
-        ) : total === 0 ? (
-          <div className="absolute inset-0 flex items-center justify-center px-4 text-center text-theme-sm text-gray-400 dark:text-gray-500">
-            No {title.toLowerCase()} documents in this period.
-          </div>
-        ) : (
-          <div className="absolute inset-0" aria-hidden="true">
-            <Chart
-              options={options}
-              series={items.map((i) => i.count)}
-              type="donut"
-              height="100%"
-              width="100%"
-            />
-          </div>
-        )}
-      </div>
+      {/* Donut on the left, status list on the right */}
+      <div className="flex items-center gap-5 pt-5 sm:gap-8">
+        <div
+          className="relative flex-shrink-0"
+          style={{ width: DONUT_SIZE, height: DONUT_SIZE }}
+        >
+          {isLoading ? (
+            <Skeleton circle width={DONUT_SIZE} height={DONUT_SIZE} />
+          ) : total === 0 ? (
+            <div className="flex h-full w-full flex-col items-center justify-center rounded-full border-[14px] border-gray-100 dark:border-white/[0.06]">
+              <span className="text-2xl font-bold text-gray-800 dark:text-white/90">
+                0
+              </span>
+              <span className="text-theme-sm text-gray-400 dark:text-gray-500">
+                Total
+              </span>
+            </div>
+          ) : (
+            <div
+              aria-hidden="true"
+              className="[&_.apexcharts-pie-area]:stroke-white dark:[&_.apexcharts-pie-area]:stroke-gray-900"
+            >
+              <Chart
+                options={options}
+                series={items.map((i) => i.count)}
+                type="donut"
+                height={DONUT_SIZE}
+                width={DONUT_SIZE}
+              />
+            </div>
+          )}
+        </div>
 
-      {/* Status counts */}
-      <ul className="mt-4 flex-shrink-0 space-y-2.5 border-t border-gray-100 pt-4 dark:border-white/[0.05]">
-        {isLoading
-          ? Array.from({ length: SKELETON_ROWS }, (_, i) => (
-              <li key={i}>
-                <Skeleton height={16} />
-              </li>
-            ))
-          : items.map((item, i) => {
-              const percent = total > 0 ? Math.round((item.count / total) * 100) : 0;
+        <ul className="min-w-0 flex-1 space-y-3.5">
+          {isLoading
+            ? Array.from({ length: SKELETON_ROWS }, (_, i) => (
+                <li key={i}>
+                  <Skeleton height={16} />
+                </li>
+              ))
+            : items.map((item, i) => {
+                const percent = total > 0 ? Math.round((item.count / total) * 100) : 0;
 
-              return (
-                <li key={item.key} className="flex items-center justify-between gap-3">
-                  <div className="flex items-center gap-2.5">
+                return (
+                  <li key={item.key} className="flex items-center gap-2.5">
                     <span
-                      className="block h-3 w-3 flex-shrink-0 rounded-full"
+                      className="block h-2.5 w-2.5 flex-shrink-0 rounded-full"
                       style={{ backgroundColor: colors[i] }}
                       aria-hidden="true"
                     />
-                    <span className="text-theme-sm text-gray-600 dark:text-gray-300">
+                    <span className="min-w-0 flex-1 truncate text-theme-sm text-gray-600 dark:text-gray-300">
                       {item.label}
                     </span>
-                  </div>
-                  <span className="text-theme-sm font-semibold text-gray-800 dark:text-white/90">
-                    {item.count.toLocaleString()}
-                    <span className="ml-1.5 text-theme-xs font-normal text-gray-400 dark:text-gray-500">
+                    <span className="text-theme-sm font-bold text-gray-800 dark:text-white/90">
+                      {item.count.toLocaleString()}
+                    </span>
+                    <span className="w-9 text-right text-theme-sm text-gray-400 dark:text-gray-500">
                       {percent}%
                     </span>
-                  </span>
-                </li>
-              );
-            })}
-      </ul>
+                  </li>
+                );
+              })}
+        </ul>
+      </div>
     </section>
   );
 }
 
-// ── Card ─────────────────────────────────────────────────────────────────────
+// ── Section ──────────────────────────────────────────────────────────────────
 interface AdminStatusOverviewProps {
   data?: AdminOverviewData;
   isLoading?: boolean;
-  /** "All time" or the selected range, shown under the title. */
-  periodLabel: string;
   /** Pass "flex-1" inside a flex column to fill the remaining height. */
   className?: string;
 }
@@ -223,38 +278,39 @@ interface AdminStatusOverviewProps {
 export default function AdminStatusOverview({
   data,
   isLoading = false,
-  periodLabel,
   className = "",
 }: AdminStatusOverviewProps) {
   return (
-    <section
-      className={`flex flex-col rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-white/[0.03] sm:p-6 ${className}`}
-    >
-      <div className="mb-5 flex-shrink-0">
+    <section className={`flex flex-col ${className}`}>
+      <div className="mb-3 flex-shrink-0">
         <h3 className="text-lg font-semibold text-gray-800 dark:text-white/90">
-          Status Overview
+          Status overview
         </h3>
-        <p className="mt-1 text-gray-500 text-theme-sm dark:text-gray-400">
-          Incoming and outgoing documents by status · {periodLabel}
+        <p className="mt-1 text-theme-sm text-gray-500 dark:text-gray-400">
+          Track where documents are in each workflow.
         </p>
       </div>
 
-      <div className="grid min-h-0 flex-1 grid-cols-1 gap-3 lg:grid-cols-2">
+      <div className="grid grid-cols-1 items-start gap-3 lg:grid-cols-2">
         <StatusGroup
           title="Incoming"
+          subtitle="Receipt and processing"
           icon={<InboxIcon className="size-5 text-[#10b981]" />}
           iconBg="bg-[#d1fae5]"
           colors={INCOMING_COLORS}
           items={data?.incomingStatuses ?? []}
           isLoading={isLoading}
+          path={INCOMING_PATH}
         />
         <StatusGroup
           title="Outgoing"
+          subtitle="Release and dispatch"
           icon={<OutboxIcon className="size-5 text-[#0284c7]" />}
           iconBg="bg-[#e0f2fe]"
           colors={OUTGOING_COLORS}
           items={data?.outgoingStatuses ?? []}
           isLoading={isLoading}
+          path={OUTGOING_PATH}
         />
       </div>
     </section>

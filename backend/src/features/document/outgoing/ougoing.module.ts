@@ -16,6 +16,7 @@ import { UpdateOutgoingDocumentStatusHandler } from "./commands/update-outgoing-
 import { ArchivedOutgoingDocumentController } from "./controller/archive-outgoing-documents.controller";
 import { OutgoingDocumentController } from "./controller/outgoing-document-controller";
 import { OutgoingDocumentEntity } from "./entities/outgoing-document-entity";
+import { OutgoingDocumentRoutingEntity } from "./entities/outgoing-document-routing.entity";
 import { FindArchivedOutgoingDocumentsHandler } from "./queries/find-archived-outgoing-documents/find-archived-outgoing-documents.handler";
 import { FindOutgoingDocumentsHandler } from "./queries/find-outgoing-documents/find-outgoing-documents.handler";
 import { GetOutgoingDocumentHandler } from "./queries/get-outgoing-document/get-outgoing-document.handler";
@@ -26,7 +27,7 @@ import { OutgoingDocumentWriteRepository } from "./repository/outgoing-documents
 
 @Module({
   imports: [
-    TypeOrmModule.forFeature([OutgoingDocumentEntity]),
+    TypeOrmModule.forFeature([OutgoingDocumentEntity, OutgoingDocumentRoutingEntity]),
     DocumentFileModule,
     StorageModule,
     DocumentAuditModule,

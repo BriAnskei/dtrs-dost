@@ -13,8 +13,11 @@ import { useSuperAdminUserStatistics } from "../hooks/api/user-super-admmin-user
 
 const STATS_ERROR_TOAST_ID = "super-admin-user-stats-error";
 
+// Mobile: flex-auto sizes each card by its content, then shares leftover row
+// space, so a card with a big value grows. min-w-0 lets it shrink safely.
+// sm+: the card is a grid item, so the flex utilities have no effect.
 const CARD_CLASS =
-  "rounded-2xl border border-[#fee8d6] bg-[#fffaf5] p-3.5 dark:border-gray-800 dark:bg-white/[0.03] md:p-4";
+  "min-w-0 flex-auto rounded-2xl border border-[#fee8d6] bg-[#fffaf5] p-3.5 dark:border-gray-800 dark:bg-white/[0.03] md:p-4";
 
 interface MetricCardProps {
   label: string;
@@ -36,13 +39,15 @@ function MetricCard({
 }: MetricCardProps) {
   const content = (
     <div className="flex items-center gap-3">
-      <div className={`flex items-center justify-center w-10 h-10 rounded-xl ${iconBg}`}>
+      <div
+        className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${iconBg}`}
+      >
         {icon}
       </div>
-      <div className="flex-1">
+      <div className="min-w-0 flex-1">
         {/* Label is static, so it always renders */}
         <span className="text-sm text-[#4b5563] dark:text-gray-400">{label}</span>
-        <h4 className="mt-0.5 font-bold text-[#1f2937] text-title-sm dark:text-white/90">
+        <h4 className="mt-0.5 whitespace-nowrap font-bold text-[#1f2937] text-title-sm dark:text-white/90">
           {isLoading ? (
             <Skeleton width={56} height={28} />
           ) : value !== undefined ? (
@@ -128,10 +133,22 @@ export default function SuperAdminUserStats() {
     },
   ];
 
+  // Group cards into rows of 2 so mobile is always 2 x 2.
+  const rows: MetricCardProps[][] = [];
+  for (let i = 0; i < cards.length; i += 2) {
+    rows.push(cards.slice(i, i + 2));
+  }
+
   return (
-    <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-4 md:gap-3">
-      {cards.map((c) => (
-        <MetricCard key={c.label} {...c} isLoading={showSkeleton} />
+    // Mobile: stacked flex rows. sm+: back to the original grid
+    // (each row uses `sm:contents`, so cards become direct grid items).
+    <div className="flex flex-col gap-2 sm:grid sm:grid-cols-2 xl:grid-cols-4 md:gap-3">
+      {rows.map((row, i) => (
+        <div key={i} className="flex gap-2 sm:contents">
+          {row.map((c) => (
+            <MetricCard key={c.label} {...c} isLoading={showSkeleton} />
+          ))}
+        </div>
       ))}
     </div>
   );

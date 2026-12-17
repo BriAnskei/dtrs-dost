@@ -46,7 +46,7 @@ export class StartIncomingDocumentAssignmentHandler
     const result = await this.dataSource.transaction(async (manager) => {
       const assignment = await this.getAssignmentOrThrow(assignmentId, manager);
 
-      await this.validateAssignment(assignment, divisionId, manager);
+      this.validatePendingStatus(assignment);
 
       await this.startAssignment(assignmentId, manager);
 
@@ -89,42 +89,10 @@ export class StartIncomingDocumentAssignmentHandler
     return assignment;
   }
 
-  private async validateAssignment(
-    assignment: IncomingDocumentAssignmentEntity,
-    divisionId: string,
-    manager: EntityManager,
-  ): Promise<void> {
-    this.validatePendingStatus(assignment);
-
-    await this.validateNoOngoingAssignment(
-      assignment.incoming_document_id,
-      divisionId,
-      manager,
-    );
-  }
-
   private validatePendingStatus(assignment: IncomingDocumentAssignmentEntity): void {
     if (assignment.status !== AssignmentStatus.PENDING) {
       throw new ConflictException(
         `Cannot start assignment. Its current status is ${assignment.status}.`,
-      );
-    }
-  }
-
-  private async validateNoOngoingAssignment(
-    incomingDocumentId: string,
-    divisionId: string,
-    manager: EntityManager,
-  ): Promise<void> {
-    const exists = await this.readRepository.existsOngoingDivisionAssignment(
-      incomingDocumentId,
-      divisionId,
-      manager,
-    );
-
-    if (exists) {
-      throw new ConflictException(
-        "This division already has an ongoing assignment for this document. Complete the existing assignment before starting another one.",
       );
     }
   }

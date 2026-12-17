@@ -72,7 +72,7 @@ export function useAdminAssignmentsFeed() {
   const { cursor, pageIndex, hasPrevious, goNext, goPrevious, goFirst } =
     useCursorPagination(resetKey);
 
-  const { data, isLoading, isFetching, isError, error, refetch } =
+  const { data, isLoading, isFetching, isPlaceholderData, isError, error, refetch } =
     useAdminDashboardAssignments(filters, cursor);
 
   const assignments = useMemo<SuperAdminDashboardAssignment[]>(
@@ -121,6 +121,7 @@ export function useAdminAssignmentsFeed() {
     groups,
     isLoading,
     isFetching,
+    isPlaceholderData,
     isError,
     errorMessage,
     refetch,

@@ -5,11 +5,13 @@ import {
   Index,
   JoinColumn,
   ManyToOne,
+  OneToMany,
   OneToOne,
   PrimaryGeneratedColumn,
 } from "typeorm";
 import { UserEntity } from "../../../user/entities/user.entity";
 import { DocumentFileEntity } from "../../document-file/entities/document-file.entity";
+import { OutgoingDocumentRoutingEntity } from "./outgoing-document-routing.entity";
 
 export enum OutgoingDocumentStatus {
   FOR_RELEASE = "for_release",
@@ -120,4 +122,10 @@ export class OutgoingDocumentEntity {
     foreignKeyConstraintName: "fk_outgoing_documents_archived_by",
   })
   archived_by!: UserEntity | null;
+
+  @OneToMany(
+    () => OutgoingDocumentRoutingEntity,
+    (routing) => routing.outgoing_document,
+  )
+  routings!: OutgoingDocumentRoutingEntity[];
 }
