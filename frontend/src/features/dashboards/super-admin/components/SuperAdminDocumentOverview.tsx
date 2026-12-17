@@ -126,7 +126,7 @@ export default function SystemDocumentOverview() {
           <p className="mt-1 text-gray-500 text-theme-sm dark:text-gray-400">
             {filter.isActive
               ? `Filtered: ${filter.label}`
-              : "High-level document flow across the entire system"}
+              : `Document flow across the entire system · ${filter.label}`}
           </p>
         </div>
 

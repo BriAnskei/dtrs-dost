@@ -7,7 +7,7 @@ export function useSuperAdminDashboardDocumentStatistics(
 ) {
   return useQuery({
     queryKey: ["super-admin-dashboard-documents", params],
-    queryFn: () => superAdminDashboardService.getStatistics(params),
+    queryFn: () => superAdminDashboardService.getDocumentStatistics(params),
     staleTime: 5 * 60 * 1000,
   });
 }

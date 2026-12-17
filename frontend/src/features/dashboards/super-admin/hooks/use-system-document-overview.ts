@@ -13,6 +13,9 @@ import { useSuperAdminDashboardMonthlyDocumentCounts } from "./api/use-super-adm
 
 const DOCUMENT_STATS_ERROR_TOAST_ID = "super-admin-document-stats-error";
 
+// Must match the backend default in DashboardDocumentService.getDefaultDateRange().
+const DEFAULT_RANGE_LABEL = "Last 6 months";
+
 function toErrorMessage(error: unknown, fallback: string) {
   return isNetworkError(error)
     ? "Can't reach the server. Check your connection and try again."
@@ -28,13 +31,15 @@ export function useSystemDocumentOverview() {
   const [range, setRange] = useState<DateRange>(EMPTY_RANGE);
   const isFilterActive = hasRange(range);
 
-  // No range selected -> undefined params -> API returns all-time stats.
-  // Empty strings become undefined so axios leaves them out of the query string.
+  // No range selected -> undefined params -> the API applies its default window
+  // (last 6 months). The backend rejects a lone startDate or endDate, but the
+  // date filter only ever emits a complete range or an empty one, so we always
+  // send both dates together or neither.
   const params = useMemo<SuperAdminDashboardDateFilter | undefined>(() => {
-    if (!hasRange(range)) return undefined;
+    if (!range.start || !range.end) return undefined;
     return {
-      startDate: range.start || undefined,
-      endDate: range.end || undefined,
+      startDate: range.start,
+      endDate: range.end,
     };
   }, [range]);
 
@@ -110,7 +115,8 @@ export function useSystemDocumentOverview() {
       range,
       setRange,
       isActive: isFilterActive,
-      label: isFilterActive ? formatRangeLabel(range) : "",
+      // Label for the window the stat pills currently cover.
+      label: isFilterActive ? formatRangeLabel(range) : DEFAULT_RANGE_LABEL,
     },
     stats: {
       isLoading: showStatsSkeleton,

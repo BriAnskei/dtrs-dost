@@ -5,6 +5,8 @@ import { DashboardDocumentStatistics } from "../types/incoming-dashboard-statist
 
 import { SuperAdminDashboardMonthlyDocumentCountResult } from "../types/super-admin-dashboard-monthly-document-count.types";
 
+const APP_TIME_ZONE = "Asia/Manila";
+
 @Injectable()
 export class SuperAdminDashboardDocumentService {
   private static readonly MONTH_NAMES = [
@@ -25,16 +27,64 @@ export class SuperAdminDashboardDocumentService {
     private readonly documentRepository: SuperAdminDashboardDocumentRepository,
   ) {}
 
+  private getDefaultDateRange(): {
+    startDate: string;
+    endDate: string;
+  } {
+    const today = new Intl.DateTimeFormat("en-CA", {
+      timeZone: APP_TIME_ZONE,
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+    }).format(new Date());
+
+    const [year, month, day] = today.split("-").map(Number);
+
+    // Subtract six calendar months while preserving a valid day.
+    const targetMonth = month - 1 - 6;
+    const targetYear = year + Math.floor(targetMonth / 12);
+    const normalizedMonth = ((targetMonth % 12) + 12) % 12;
+
+    const lastDayOfTargetMonth = new Date(
+      Date.UTC(targetYear, normalizedMonth + 1, 0),
+    ).getUTCDate();
+
+    const startDate = new Date(
+      Date.UTC(targetYear, normalizedMonth, Math.min(day, lastDayOfTargetMonth)),
+    )
+      .toISOString()
+      .slice(0, 10);
+
+    return {
+      startDate,
+      endDate: today,
+    };
+  }
+
   async getDocumentStatistics(
     query: DashboardDateFilterDto,
   ): Promise<DashboardDocumentStatistics> {
     const { startDate, endDate } = query;
 
-    if (startDate && endDate && startDate > endDate) {
+    // Both dates must be provided together.
+    if (Boolean(startDate) !== Boolean(endDate)) {
+      throw new BadRequestException(
+        "Both startDate and endDate must be provided together",
+      );
+    }
+
+    // Resolve the default range when no dates are provided.
+    const dateRange =
+      startDate && endDate ? { startDate, endDate } : this.getDefaultDateRange();
+
+    if (dateRange.startDate > dateRange.endDate) {
       throw new BadRequestException("startDate must not be later than endDate");
     }
 
-    const counts = await this.documentRepository.getDocumentCounts(startDate, endDate);
+    const counts = await this.documentRepository.getDocumentCounts(
+      dateRange.startDate,
+      dateRange.endDate,
+    );
 
     const incomingDocuments = counts.incomingActiveCount;
     const outgoingDocuments = counts.outgoingActiveCount;

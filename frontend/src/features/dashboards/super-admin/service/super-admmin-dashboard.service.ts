@@ -14,7 +14,7 @@ export const superAdminDashboardService = {
 
     return data;
   },
-  async getStatistics(
+  async getDocumentStatistics(
     params?: SuperAdminDashboardDateFilter,
   ): Promise<SuperAdminDashboardDocumentStatistics> {
     const { data } = await apiClient.get<SuperAdminDashboardDocumentStatistics>(

@@ -220,7 +220,7 @@ const AppSidebar: React.FC = () => {
                   !isExpanded && !isHovered ? "lg:justify-center" : "justify-start"
                 }`}
               >
-                {showLabels ? "Menu" : <HorizontaLDots className="size-6" />}
+                {showLabels ? "WORKSPACE" : <HorizontaLDots className="size-6" />}
               </h2>
               {renderMenuItems(navItems, "main")}
             </div>
@@ -231,7 +231,7 @@ const AppSidebar: React.FC = () => {
                     !isExpanded && !isHovered ? "lg:justify-center" : "justify-start"
                   }`}
                 >
-                  {showLabels ? "Others" : <HorizontaLDots />}
+                  {showLabels ? "Administration" : <HorizontaLDots />}
                 </h2>
                 {renderMenuItems(othersItems, "others")}
               </div>
