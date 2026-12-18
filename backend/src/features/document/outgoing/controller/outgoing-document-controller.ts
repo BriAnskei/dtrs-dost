@@ -1,7 +1,10 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
+  HttpCode,
+  HttpStatus,
   Param,
   ParseUUIDPipe,
   Patch,
@@ -24,12 +27,15 @@ import { ParsePdfFilePipe } from "../../../../common/pipes/parse-pdf-file-pipe";
 import { ArchiveOutgoingDocumentCommand } from "../commands/archive-outgoing-document/archive-outgoing-document.command";
 import { AssignOutgoingDocumentToDivisionCommand } from "../commands/assign-outgoing-document-to-division/assign-outgoing-document-to-division.command";
 import { CreateOutgoingDocumentCommand } from "../commands/create-outgoing-document/create-outgoing-document.command";
+import { DeleteOutgoingDocumentRoutingCommand } from "../commands/delete-outgoing-document-routing/delete-outgoing-document-routing.command";
 import { UpdateOutgoingDocumentStatusCommand } from "../commands/update-outgoing-document-status/update-outgoing-document-status.command";
 import { AssignOutgoingDocumentToDivisionDto } from "../dto/assign-outgoing-document-to-division.dto";
 import { UpdateOutgoingDocumentStatusDto } from "../dto/command/update-outgoing-document-status.dto";
 import { CreateOutgoingDocumentDto } from "../dto/create-outgoing-document-dto";
 import { FindOutgoingDocumentsQueryDto } from "../dto/find-outgoing-documents-query.dto";
+import { FindDivisionOutgoingDocumentsQueryDto } from "../dto/query/find-division-outgoing-documents-query.dto";
 import { OutgoingDocumentEntity } from "../entities/outgoing-document-entity";
+import { FindDivisionOutgoingDocumentsQuery } from "../queries/find-division-outgoing-documents/find-division-outgoing-documents.query";
 import { FindOutgoingDocumentsQuery } from "../queries/find-outgoing-documents/find-outgoing-documents.query";
 import { GetOutgoingDocumentQuery } from "../queries/get-outgoing-document/get-outgoing-document.query";
 import { GetOutgoingDocumentFileStreamQuery } from "../queries/get-outgoing-document-file-stream/get-outgoing-document-file-stream.query";
@@ -93,6 +99,27 @@ export class OutgoingDocumentController {
     });
   }
 
+  @Get(":outgoingDocumentId/routings")
+  @Roles(Role.Admin, Role.SuperAdmin)
+  async getRoutedDivisions(
+    @Param("outgoingDocumentId", ParseUUIDPipe) outgoingDocumentId: string,
+  ): Promise<OutgoingDocumentRoutedDivisionResult[]> {
+    return this.queryBus.execute(
+      new GetOutgoingDocumentRoutedDivisionsQuery(outgoingDocumentId),
+    );
+  }
+
+  @Get("division")
+  @Roles(Role.Division)
+  findAllByDivision(
+    @Req() req: AuthenticatedRequest,
+    @Query() query: FindDivisionOutgoingDocumentsQueryDto,
+  ) {
+    return this.queryBus.execute(
+      new FindDivisionOutgoingDocumentsQuery(req.user.division_id, query),
+    );
+  }
+
   @Patch(":id/status")
   @Roles(Role.SuperAdmin, Role.Admin)
   async updateStatus(
@@ -122,6 +149,21 @@ export class OutgoingDocumentController {
     );
   }
 
+  @Delete(":outgoingDocumentId/routings/:routingId")
+  @Roles(Role.SuperAdmin, Role.Admin)
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async deleteRouting(
+    @Param("outgoingDocumentId", ParseUUIDPipe)
+    outgoingDocumentId: string,
+
+    @Param("routingId", ParseUUIDPipe)
+    routingId: string,
+  ): Promise<void> {
+    await this.commandBus.execute(
+      new DeleteOutgoingDocumentRoutingCommand(outgoingDocumentId, routingId),
+    );
+  }
+
   @Patch(":id/archive")
   @Roles(Role.Admin, Role.SuperAdmin)
   async archive(
@@ -129,15 +171,5 @@ export class OutgoingDocumentController {
     @Req() req: AuthenticatedRequest,
   ): Promise<void> {
     await this.commandBus.execute(new ArchiveOutgoingDocumentCommand(id, req.user.id));
-  }
-
-  @Get(":outgoingDocumentId/routings")
-  @Roles(Role.Admin, Role.SuperAdmin)
-  async getRoutedDivisions(
-    @Param("outgoingDocumentId", ParseUUIDPipe) outgoingDocumentId: string,
-  ): Promise<OutgoingDocumentRoutedDivisionResult[]> {
-    return this.queryBus.execute(
-      new GetOutgoingDocumentRoutedDivisionsQuery(outgoingDocumentId),
-    );
   }
 }

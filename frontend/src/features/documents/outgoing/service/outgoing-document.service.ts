@@ -1,5 +1,9 @@
 import { apiClient } from "../../../../lib/api-client";
 import type { PaginatedResponse } from "../../../../type/paginated-response.type";
+import type {
+  AssignOutgoingDocumentToDivisionRequest,
+  OutgoingDocumentRoutedDivision,
+} from "../details-page/types/outgoing-document.types";
 import type { OutgoingDocumentDetailsResponse } from "../details-page/types/outgoing-document-details.types";
 import type { UpdateOutgoingDocumentStatusPayload } from "../details-page/types/update-outgoing-document-status.types";
 import type {
@@ -10,6 +14,13 @@ import type {
 const OUTGOING_DOCUMENTS_ENDPOINT = "/outgoing-documents";
 
 export const outgoingDocumentService = {
+  async assignToDivision(
+    outgoingDocumentId: string,
+    payload: AssignOutgoingDocumentToDivisionRequest,
+  ): Promise<void> {
+    await apiClient.post(`/outgoing-documents/${outgoingDocumentId}/routings`, payload);
+  },
+
   async findAll(
     params: FindOutgoingDocumentsParams,
   ): Promise<PaginatedResponse<OutgoingDocumentResponse>> {
@@ -43,6 +54,16 @@ export const outgoingDocumentService = {
     return response.data;
   },
 
+  async getRoutedDivisions(
+    outgoingDocumentId: string,
+  ): Promise<OutgoingDocumentRoutedDivision[]> {
+    const { data } = await apiClient.get<OutgoingDocumentRoutedDivision[]>(
+      `${OUTGOING_DOCUMENTS_ENDPOINT}/${outgoingDocumentId}/routings`,
+    );
+
+    return data;
+  },
+
   async updateStatus(
     id: string,
     payload: UpdateOutgoingDocumentStatusPayload,
@@ -55,5 +76,11 @@ export const outgoingDocumentService = {
 
   async archive(id: string): Promise<void> {
     await apiClient.patch(`${OUTGOING_DOCUMENTS_ENDPOINT}/${id}/archive`);
+  },
+
+  async deleteRouting(outgoingDocumentId: string, routingId: string): Promise<void> {
+    await apiClient.delete(
+      `${OUTGOING_DOCUMENTS_ENDPOINT}/${outgoingDocumentId}/routings/${routingId}`,
+    );
   },
 };

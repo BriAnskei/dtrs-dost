@@ -38,12 +38,6 @@ export class AssignOutgoingDocumentToDivisionHandler
           throw new ConflictException("Cannot assign an archived outgoing document.");
         }
 
-        if (outgoingDocument.status !== OutgoingDocumentStatus.FOR_RELEASE) {
-          throw new ConflictException(
-            "Only outgoing documents with FOR_RELEASE status can be assigned to a division.",
-          );
-        }
-
         const division = await this.divisionRepository.findOne(divisionId, manager);
 
         if (!division) {

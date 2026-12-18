@@ -1,9 +1,11 @@
-import { Archive } from "lucide-react";
+import { Archive, Send } from "lucide-react";
 import PageMeta from "../../../../../components/common/PageMeta";
 import type { KebabAction } from "../../../../../components/ui/kebab-menu/KebabMenu";
 import { useOutgoingDocumentDetailsPage } from "../hooks/use-outgoing-document-details-page";
 import { BODY_GRID, FIT_HEIGHT } from "../layout";
 import OutgoingArchiveConfirmModal from "./modal/OutgoingArchiveConfimModal";
+import OutgoingRemoveRoutingConfirmModal from "./modal/OutgoingRemoveRoutingConfirmModal";
+import OutgoingRouteDivisionModal from "./modal/OutgoingRouteDivisionModal";
 import OutgoingWorkflowConfirmModal from "./modal/OutgoingWorkflowConfirmModal";
 import OutgoingDetailsErrorState from "./OutgoingDetialsErrorState";
 import OutgoingDetailsHeader from "./OutgoingDetialsHeader";
@@ -25,19 +27,33 @@ export default function OutgoingDocumentDetailsPage() {
     transition,
     confirmModal,
     archiveModal,
+    routing,
+    routeModal,
+    removeRoutingModal,
   } = useOutgoingDocumentDetailsPage();
 
-  const headerActions: KebabAction[] = archiveModal.canArchive
-    ? [
-        {
-          label: "Archive",
-          icon: <Archive className="h-4 w-4" aria-hidden="true" />,
-          handler: archiveModal.open,
-          disabled: Boolean(archiveModal.disabledReason),
-          disabledReason: archiveModal.disabledReason,
-        },
-      ]
-    : [];
+  // Routing is always listed (disabled with a reason when archived);
+  // Archive only appears while the document isn't archived.
+  const headerActions: KebabAction[] = [
+    {
+      label: "Route to division",
+      icon: <Send className="h-4 w-4" aria-hidden="true" />,
+      handler: routeModal.open,
+      disabled: Boolean(routeModal.disabledReason),
+      disabledReason: routeModal.disabledReason,
+    },
+    ...(archiveModal.canArchive
+      ? [
+          {
+            label: "Archive",
+            icon: <Archive className="h-4 w-4" aria-hidden="true" />,
+            handler: archiveModal.open,
+            disabled: Boolean(archiveModal.disabledReason),
+            disabledReason: archiveModal.disabledReason,
+          },
+        ]
+      : []),
+  ];
 
   return (
     <>
@@ -71,7 +87,14 @@ export default function OutgoingDocumentDetailsPage() {
             {/* Both panels are capped by BODY_GRID so they stop growing on tall screens. */}
             <div className={BODY_GRID}>
               {/* Details come first on small screens; at xl the grid puts the PDF on the left. */}
-              <OutgoingDetailsPanel doc={doc} />
+              <OutgoingDetailsPanel
+                doc={doc}
+                routing={routing}
+                onRoute={routeModal.open}
+                routeDisabledReason={routeModal.disabledReason}
+                onRemoveRouting={removeRoutingModal.open}
+                removeRoutingDisabledReason={removeRoutingModal.disabledReason}
+              />
               <OutgoingDocumentFileCard file={file} fileName={fileName ?? doc.code} />
             </div>
 
@@ -102,6 +125,34 @@ export default function OutgoingDocumentDetailsPage() {
                 errorMessage={archiveModal.errorMessage}
                 onConfirm={archiveModal.confirm}
                 onClose={archiveModal.close}
+              />
+            )}
+
+            {routeModal.isOpen && (
+              <OutgoingRouteDivisionModal
+                trackingNo={doc.code}
+                subject={doc.subject}
+                canSubmit={routeModal.canSubmit}
+                validationMessage={routeModal.validationMessage}
+                isPending={routeModal.isPending}
+                errorMessage={routeModal.errorMessage}
+                onSelect={routeModal.select}
+                onConfirm={routeModal.confirm}
+                onClose={routeModal.close}
+              />
+            )}
+
+            {/* Renders the division captured when it was opened, not the live list. */}
+            {removeRoutingModal.target && (
+              <OutgoingRemoveRoutingConfirmModal
+                trackingNo={doc.code}
+                subject={doc.subject}
+                divisionName={removeRoutingModal.target.division_name}
+                routedAt={removeRoutingModal.target.routed_at}
+                isPending={removeRoutingModal.isPending}
+                errorMessage={removeRoutingModal.errorMessage}
+                onConfirm={removeRoutingModal.confirm}
+                onClose={removeRoutingModal.close}
               />
             )}
           </>

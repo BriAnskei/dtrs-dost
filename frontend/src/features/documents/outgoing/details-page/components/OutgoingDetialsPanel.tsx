@@ -3,20 +3,35 @@ import {
   DetailFieldGrid,
 } from "../../../../../components/master-detail/DetailPanel";
 import { formatDate, formatDateTime } from "../../../../../utils/dateFormatter";
+import type { OutgoingRoutedDivisionsState } from "../hooks/use-outgoing-routed-divisions-section";
 import { PANEL_MAX_H } from "../layout";
+import type { OutgoingDocumentRoutedDivision } from "../types/outgoing-document.types";
 import type { OutgoingDocumentDetailsResponse } from "../types/outgoing-document-details.types";
 import OutgoingDetailsCard from "./OutgoingDetialsCard";
+import OutgoingRoutedDivisionsSection from "./OutgoingRoutedDivisionSection";
 
 interface OutgoingDetailsPanelProps {
   doc: OutgoingDocumentDetailsResponse;
+  routing: OutgoingRoutedDivisionsState;
+  onRoute: () => void;
+  routeDisabledReason?: string;
+  onRemoveRouting: (division: OutgoingDocumentRoutedDivision) => void;
+  removeRoutingDisabledReason?: string;
 }
 
 /**
  * Everything about the record in one panel. The card itself is capped
- * (PANEL_MAX_H) and scrolls when the summary is long. `self-start` stops it
+ * (PANEL_MAX_H) and scrolls when the content is long. `self-start` stops it
  * stretching to the grid row height.
  */
-export default function OutgoingDetailsPanel({ doc }: OutgoingDetailsPanelProps) {
+export default function OutgoingDetailsPanel({
+  doc,
+  routing,
+  onRoute,
+  routeDisabledReason,
+  onRemoveRouting,
+  removeRoutingDisabledReason,
+}: OutgoingDetailsPanelProps) {
   return (
     <OutgoingDetailsCard
       title="Details"
@@ -54,6 +69,14 @@ export default function OutgoingDetailsPanel({ doc }: OutgoingDetailsPanelProps)
             </p>
           )}
         </div>
+
+        <OutgoingRoutedDivisionsSection
+          routing={routing}
+          onRoute={onRoute}
+          routeDisabledReason={routeDisabledReason}
+          onRemove={onRemoveRouting}
+          removeDisabledReason={removeRoutingDisabledReason}
+        />
       </div>
     </OutgoingDetailsCard>
   );

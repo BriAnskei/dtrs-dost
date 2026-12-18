@@ -358,8 +358,11 @@ export class OutgoingDocumentReadRepository {
     };
   }
 
-  async findById(id: string): Promise<OutgoingDocumentEntity | null> {
-    return this.repository.findOne({
+  async findById(
+    id: string,
+    manager?: EntityManager,
+  ): Promise<OutgoingDocumentEntity | null> {
+    return (manager?.getRepository(OutgoingDocumentEntity) ?? this.repository).findOne({
       where: { id },
       relations: {
         document_file: true,
