@@ -20,6 +20,7 @@ export enum NotificationType {
 
   // Routed division assignment actions
   DIVISION_ASSIGNMENT_ACTION_SUBMITTED = "division_assignment_action_submitted",
+  DIVISION_ASSIGNMENT_ACKNOWLEDGED = "division_assignment_acknowledged",
 
   // User-specific notifications
   USER_ACCESS_CONTROL_CHANGED = "user_access_control_changed",
@@ -33,4 +34,5 @@ export enum NotificationType {
   DOCUMENT_UNROUTED = "document_unrouted",
   DIVISION_DOCUMENT_STATUS_CHANGED = "division_document_status_changed",
   DIVISION_ASSIGNMENT_CREATED = "division_assignment_created",
+  OUTGOING_DOCUMENT_DISTRIBUTED = "outgoing_document_distributed",
 }

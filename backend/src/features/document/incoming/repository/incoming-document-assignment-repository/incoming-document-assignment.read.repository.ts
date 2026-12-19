@@ -258,6 +258,24 @@ export class IncomingDocumentAssignmentsReadRepository {
     });
   }
 
+  async findByIdWithIncomingAndDivisionJoins(
+    id: string,
+    manager?: EntityManager,
+  ): Promise<IncomingDocumentAssignmentEntity | null> {
+    const repo =
+      manager?.getRepository(IncomingDocumentAssignmentEntity) ?? this.repository;
+
+    return repo.findOne({
+      where: { id },
+      relations: {
+        division: true,
+        incoming_document: {
+          document_file: true,
+        },
+      },
+    });
+  }
+
   private applySearchFilter(queryBuilder: AssignmentQueryBuilder, search?: string): void {
     const term = search?.trim();
 

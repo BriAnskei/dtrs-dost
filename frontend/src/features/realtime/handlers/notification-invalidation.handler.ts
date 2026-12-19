@@ -55,6 +55,13 @@ const NOTIFICATION_INVALIDATION_MAP: Record<
     ],
   },
 
+  outgoing_document_distributed: {
+    queryKeys: [
+      documentQueryKeys.division.outgoing.all,
+      documentQueryKeys.division.outgoing.details(),
+    ],
+  },
+
   // Main office assignments
   main_office_assignment_created: {
     queryKeys: [
@@ -92,6 +99,16 @@ const NOTIFICATION_INVALIDATION_MAP: Record<
 
       documentQueryKeys.division.incoming.details(),
       documentQueryKeys.division.incoming.assignments(),
+    ],
+  },
+
+  division_assignment_acknowledged: {
+    queryKeys: [
+      documentQueryKeys.incoming.all,
+      documentQueryKeys.incoming.details(),
+      documentQueryKeys.incoming.assignments(),
+      documentQueryKeys.incoming.activities(),
+      documentQueryKeys.incoming.assignedDivisionNoticeCounts(),
     ],
   },
 
@@ -143,8 +160,6 @@ export async function invalidateNotificationRelatedQueries(
   type: NotificationType,
 ): Promise<void> {
   const config = NOTIFICATION_INVALIDATION_MAP[type];
-
-  console.log("Invlidation: ", config);
 
   const invalidations = [
     queryClient.invalidateQueries({

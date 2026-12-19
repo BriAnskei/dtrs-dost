@@ -6,6 +6,7 @@ import {
 } from "@nestjs/common";
 import { CommandHandler, ICommandHandler } from "@nestjs/cqrs";
 import { DataSource, EntityManager } from "typeorm";
+import { AdminNotificationService } from "../../../../notification/services/admin-notification.service";
 import { NotificationRealtimePublisher } from "../../../../notification-realtime/services/notification-realtime-publisher.service";
 import { DivisionService } from "../../../../user/service/division.service";
 import {
@@ -33,6 +34,7 @@ export class StartIncomingDocumentAssignmentHandler
     private readonly counterService: AssignmentCounterService,
     private readonly activityService: IncomingDocumentActivityService,
     private readonly divisionService: DivisionService,
+    private readonly adminNotification: AdminNotificationService,
     private readonly realtimePublisher: NotificationRealtimePublisher,
   ) {}
 
@@ -46,6 +48,10 @@ export class StartIncomingDocumentAssignmentHandler
     const result = await this.dataSource.transaction(async (manager) => {
       const assignment = await this.getAssignmentOrThrow(assignmentId, manager);
 
+      if (!assignment.division_id || assignment.office_type !== OfficeType.DIVISION) {
+        throw new ForbiddenException("This assignment is not assigned to a division.");
+      }
+
       this.validatePendingStatus(assignment);
 
       await this.startAssignment(assignmentId, manager);
@@ -54,12 +60,40 @@ export class StartIncomingDocumentAssignmentHandler
 
       await this.logAcknowledgement(assignment, divisionId, actorId, manager);
 
+      const notification =
+        await this.adminNotification.notifyDivisionAssignmentAcknowledged(
+          {
+            documentId: assignment.incoming_document.id,
+            assignmentId: assignment.id,
+            documentCode: assignment.incoming_document.document_file.code,
+            subject: assignment.incoming_document.subject,
+            divisionId: assignment.division_id,
+            divisionName: assignment.division?.division_name ?? "",
+            noticeOfAction: assignment.notice_of_action,
+            noticeDescription: assignment.notice_description,
+            actorId,
+          },
+          manager,
+        );
+
       return {
         documentId: assignment.incoming_document_id,
         divisionId: assignment.division_id,
         officeType: assignment.office_type,
+        notification,
         actorId,
       };
+    });
+
+    const notification = result.notification;
+
+    this.realtimePublisher.publishCreated({
+      id: notification.id,
+      type: notification.type,
+      audience: notification.audience,
+      receiverId: notification.receiverId,
+      divisionId: notification.divisionId,
+      actorId: notification.actorId,
     });
 
     // Notify all other users currently viewing this incoming document.

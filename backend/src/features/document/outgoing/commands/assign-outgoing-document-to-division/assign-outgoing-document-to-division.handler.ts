@@ -1,11 +1,12 @@
 import { ConflictException, Injectable, NotFoundException } from "@nestjs/common";
 import { CommandHandler, ICommandHandler } from "@nestjs/cqrs";
 import { DataSource, QueryFailedError } from "typeorm";
+import { DivisionNotificationService } from "../../../../notification/services/division-notification.service";
+import { NotificationRealtimePublisher } from "../../../../notification-realtime/services/notification-realtime-publisher.service";
 import { DivisionRepository } from "../../../../user/repository/division.repository";
-import { OutgoingDocumentStatus } from "../../entities/outgoing-document-entity";
+import { DocumentFileService } from "../../../document-file/service/document-file.service";
 import { OutgoingDocumentRoutingRepository } from "../../repository/outgoing-document-routing.repository";
 import { OutgoingDocumentReadRepository } from "../../repository/outgoing-documents.read.repository";
-import { OutgoingDocumentWriteRepository } from "../../repository/outgoing-documents.write.repository";
 import { AssignOutgoingDocumentToDivisionCommand } from "./assign-outgoing-document-to-division.command";
 
 @CommandHandler(AssignOutgoingDocumentToDivisionCommand)
@@ -18,13 +19,16 @@ export class AssignOutgoingDocumentToDivisionHandler
     private readonly outgoingDocumentReadRepository: OutgoingDocumentReadRepository,
     private readonly outgoingDocumentRoutingRepository: OutgoingDocumentRoutingRepository,
     private readonly divisionRepository: DivisionRepository,
+    private readonly divisionNotification: DivisionNotificationService,
+    private readonly realtimePublisher: NotificationRealtimePublisher,
+    private readonly documentFileService: DocumentFileService,
   ) {}
 
   async execute(command: AssignOutgoingDocumentToDivisionCommand): Promise<void> {
-    const { outgoingDocumentId, divisionId } = command;
+    const { outgoingDocumentId, divisionId, actorId } = command;
 
     try {
-      return await this.dataSource.transaction(async (manager) => {
+      const result = await this.dataSource.transaction(async (manager) => {
         const outgoingDocument = await this.outgoingDocumentReadRepository.findForUpdate(
           manager,
           outgoingDocumentId,
@@ -37,6 +41,14 @@ export class AssignOutgoingDocumentToDivisionHandler
         if (outgoingDocument.archived_at !== null) {
           throw new ConflictException("Cannot assign an archived outgoing document.");
         }
+
+        const documentFile = await this.documentFileService.findById(
+          outgoingDocument.document_file_id,
+          manager,
+        );
+
+        if (!documentFile)
+          throw new NotFoundException("Outgoing document file not found.");
 
         const division = await this.divisionRepository.findOne(divisionId, manager);
 
@@ -62,6 +74,33 @@ export class AssignOutgoingDocumentToDivisionHandler
           divisionId,
           manager,
         );
+
+        const notification =
+          await this.divisionNotification.notifyOutgoingDocumentDistributed(
+            {
+              documentId: outgoingDocument.id,
+              documentCode: documentFile.code,
+              subject: outgoingDocument.subject,
+              divisionId: division.id,
+              divisionName: division.division_name,
+              actorId,
+            },
+            manager,
+          );
+
+        return {
+          notification,
+        };
+      });
+
+      const notification = result.notification;
+      this.realtimePublisher.publishCreated({
+        id: notification.id,
+        type: notification.type,
+        audience: notification.audience,
+        receiverId: notification.receiverId,
+        divisionId: notification.divisionId,
+        actorId: notification.actorId,
       });
     } catch (error) {
       if (

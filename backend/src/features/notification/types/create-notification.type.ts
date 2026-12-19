@@ -38,11 +38,26 @@ export interface MainOfficeAssignmentNotificationInput
   assignmentIds: string[];
 }
 
+export interface OutgoingDocumentDistributedNotificationInput
+  extends BaseDocumentNotificationInput {
+  divisionId: string;
+  divisionName: string;
+}
+
 export interface DivisionAssignmentNotificationInput
   extends BaseDocumentNotificationInput {
   divisionId: string;
   divisionName?: string;
   assignmentIds: string[];
+}
+
+export interface DivisionAssignmentAcknowledgedNotificationInput
+  extends BaseDocumentNotificationInput {
+  assignmentId: string;
+  divisionId: string;
+  divisionName: string;
+  noticeOfAction: string;
+  noticeDescription: string | null;
 }
 
 export interface QueueNotificationInput {

@@ -9,6 +9,7 @@ export type NotificationType =
   // Outgoing documents
   | "outgoing_created"
   | "outgoing_status_changed"
+  | "outgoing_document_distributed"
 
   // Main office assignments
   | "main_office_assignment_created"
@@ -17,6 +18,7 @@ export type NotificationType =
   // Division assignments
   | "division_assignment_action_submitted"
   | "division_assignment_created"
+  | "division_assignment_acknowledged"
 
   // User-specific
   | "user_access_control_changed"

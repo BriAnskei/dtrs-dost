@@ -6,6 +6,7 @@ import {
   AdminQueueNotificationInput,
   AssignmentNotificationInput,
   BaseDocumentNotificationInput,
+  DivisionAssignmentAcknowledgedNotificationInput,
   DocumentStatusNotificationInput,
   MainOfficeAssignmentNotificationInput,
   SingleAssignmentNotificationInput,
@@ -192,6 +193,30 @@ export class AdminNotificationService {
           assignmentId: input.assignmentId,
           documentCode: input.documentCode,
           subject: input.subject,
+        },
+        actorId: input.actorId,
+      },
+      manager,
+    );
+  }
+
+  async notifyDivisionAssignmentAcknowledged(
+    input: DivisionAssignmentAcknowledgedNotificationInput,
+    manager?: EntityManager,
+  ) {
+    return this.repository.create(
+      {
+        type: NotificationType.DIVISION_ASSIGNMENT_ACKNOWLEDGED,
+        audience: NotificationAudience.ADMIN_AND_SUPER_ADMIN,
+        title: "Division Assignment Acknowledged",
+        message: `The ${input.divisionName} has acknowledged an assignment for document ${input.documentCode}.`,
+        metadata: {
+          documentId: input.documentId,
+          assignmentId: input.assignmentId,
+          documentCode: input.documentCode,
+          subject: input.subject,
+          divisionId: input.divisionId,
+          noticeOfAction: input.noticeOfAction,
         },
         actorId: input.actorId,
       },

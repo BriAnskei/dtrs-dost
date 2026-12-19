@@ -7,6 +7,7 @@ import {
   BaseDocumentNotificationInput,
   DivisionAssignmentNotificationInput,
   DocumentStatusNotificationInput,
+  OutgoingDocumentDistributedNotificationInput,
 } from "../types/create-notification.type";
 
 @Injectable()
@@ -121,6 +122,30 @@ export class DivisionNotificationService {
           documentId: input.documentId,
           assignmentIds: input.assignmentIds,
           assignmentCount,
+          documentCode: input.documentCode,
+          subject: input.subject,
+          divisionId: input.divisionId,
+          divisionName: input.divisionName,
+        },
+        actorId: input.actorId,
+      },
+      manager,
+    );
+  }
+
+  async notifyOutgoingDocumentDistributed(
+    input: OutgoingDocumentDistributedNotificationInput,
+    manager?: EntityManager,
+  ) {
+    return this.repository.create(
+      {
+        type: NotificationType.OUTGOING_DOCUMENT_DISTRIBUTED,
+        audience: NotificationAudience.DIVISION,
+        title: "New Outgoing Document Shared",
+        message: `An outgoing document with tracking code ${input.documentCode} has been shared with your division.`,
+        divisionId: input.divisionId,
+        metadata: {
+          documentId: input.documentId,
           documentCode: input.documentCode,
           subject: input.subject,
           divisionId: input.divisionId,
