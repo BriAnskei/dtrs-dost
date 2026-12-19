@@ -1,6 +1,6 @@
 import Skeleton from "react-loading-skeleton";
 import FilePreview from "../../../../../components/FilePreview";
-import type { OutgoingDocumentFileState } from "../types/outgoing-document-file.state.type";
+import type { OutgoingDocumentFileState } from "../../shared/types/outgoing-document-file.state.type";
 
 interface OutgoingDocumentFilePreviewProps {
   file: OutgoingDocumentFileState;

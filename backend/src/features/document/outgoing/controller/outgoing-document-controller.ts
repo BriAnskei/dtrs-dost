@@ -78,8 +78,19 @@ export class OutgoingDocumentController {
     return this.queryBus.execute(new FindOutgoingDocumentsQuery(query));
   }
 
+  @Get("division")
+  @Roles(Role.Division)
+  findAllByDivision(
+    @Req() req: AuthenticatedRequest,
+    @Query() query: FindDivisionOutgoingDocumentsQueryDto,
+  ) {
+    return this.queryBus.execute(
+      new FindDivisionOutgoingDocumentsQuery(req.user.division_id, query),
+    );
+  }
+
   @Get(":id")
-  @Roles(Role.SuperAdmin, Role.Admin)
+  @Roles(Role.SuperAdmin, Role.Admin, Role.Division)
   async findOne(
     @Param("id", new ParseUUIDPipe()) id: string,
   ): Promise<OutgoingDocumentEntity> {
@@ -87,7 +98,7 @@ export class OutgoingDocumentController {
   }
 
   @Get(":id/file")
-  @Roles(Role.SuperAdmin, Role.Admin)
+  @Roles(Role.SuperAdmin, Role.Admin, Role.Division)
   async file(@Param("id", ParseUUIDPipe) id: string) {
     const { stream, filename } = await this.queryBus.execute(
       new GetOutgoingDocumentFileStreamQuery(id),
@@ -106,17 +117,6 @@ export class OutgoingDocumentController {
   ): Promise<OutgoingDocumentRoutedDivisionResult[]> {
     return this.queryBus.execute(
       new GetOutgoingDocumentRoutedDivisionsQuery(outgoingDocumentId),
-    );
-  }
-
-  @Get("division")
-  @Roles(Role.Division)
-  findAllByDivision(
-    @Req() req: AuthenticatedRequest,
-    @Query() query: FindDivisionOutgoingDocumentsQueryDto,
-  ) {
-    return this.queryBus.execute(
-      new FindDivisionOutgoingDocumentsQuery(req.user.division_id, query),
     );
   }
 

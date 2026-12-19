@@ -1,0 +1,19 @@
+import ComponentCard from "../../../../../components/common/ComponentCard";
+import PageMeta from "../../../../../components/common/PageMeta";
+import DivisionOutgoingDocumentsTable from "./DivisionOutgoingDocumentTable";
+
+export default function DivisionOutgoingDocumentsPage() {
+  return (
+    <>
+      <PageMeta
+        title="Division Outgoing Documents | Document Tracking System"
+        description="Browse outgoing documents made available to your division for information — search, filter by status and date routed, and sort."
+      />
+      <div className="space-y-6">
+        <ComponentCard>
+          <DivisionOutgoingDocumentsTable />
+        </ComponentCard>
+      </div>
+    </>
+  );
+}

@@ -2,7 +2,7 @@ import { useCallback, useState } from "react";
 import { useNavigate } from "react-router";
 import { toast } from "sonner";
 import { getApiErrorMessage } from "../../../../../lib/api-error";
-import { OUTGOING_LIST_PATH } from "../constants";
+import { OUTGOING_LIST_PATH } from "../../shared/constants";
 import { useArchiveOutgoingDocument } from "./api/user-archive-outgoing-document";
 
 const ARCHIVE_FALLBACK_MESSAGE = "Couldn't archive the document. Try again.";

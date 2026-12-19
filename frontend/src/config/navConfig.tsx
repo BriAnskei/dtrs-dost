@@ -117,6 +117,13 @@ const DIVISION_ROUTES: NavItem[] = [
     icon: <AssignedDocumentsIcon />,
     roles: [4],
   },
+
+  {
+    name: "Distributions",
+    path: "/division/distributions",
+    icon: <Document />,
+    roles: [4],
+  },
 ];
 
 // Main Navigation

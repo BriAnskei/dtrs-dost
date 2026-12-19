@@ -2,7 +2,7 @@ import { Plus, Trash2 } from "lucide-react";
 import Skeleton from "react-loading-skeleton";
 import { formatDateTime } from "../../../../../utils/dateFormatter";
 import type { OutgoingRoutedDivisionsState } from "../hooks/use-outgoing-routed-divisions-section";
-import type { OutgoingDocumentRoutedDivision } from "../types/outgoing-document.types";
+import type { OutgoingDocumentRoutedDivision } from "../../shared/types/outgoing-document.types";
 
 interface OutgoingRoutedDivisionsSectionProps {
   routing: OutgoingRoutedDivisionsState;

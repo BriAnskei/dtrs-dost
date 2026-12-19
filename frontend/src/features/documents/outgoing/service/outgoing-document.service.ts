@@ -3,8 +3,8 @@ import type { PaginatedResponse } from "../../../../type/paginated-response.type
 import type {
   AssignOutgoingDocumentToDivisionRequest,
   OutgoingDocumentRoutedDivision,
-} from "../details-page/types/outgoing-document.types";
-import type { OutgoingDocumentDetailsResponse } from "../details-page/types/outgoing-document-details.types";
+} from "../shared/types/outgoing-document.types";
+import type { OutgoingDocumentDetailsResponse } from "../shared/types/outgoing-document-details.types";
 import type { UpdateOutgoingDocumentStatusPayload } from "../details-page/types/update-outgoing-document-status.types";
 import type {
   DivisionOutgoingDocument,

@@ -3,11 +3,11 @@ import {
   DetailFieldGrid,
 } from "../../../../../components/master-detail/DetailPanel";
 import { formatDate, formatDateTime } from "../../../../../utils/dateFormatter";
+import OutgoingDetailsCard from "../../shared/components/OutgoingDetialsCard";
+import { PANEL_MAX_H } from "../../shared/layout";
+import type { OutgoingDocumentRoutedDivision } from "../../shared/types/outgoing-document.types";
+import type { OutgoingDocumentDetailsResponse } from "../../shared/types/outgoing-document-details.types";
 import type { OutgoingRoutedDivisionsState } from "../hooks/use-outgoing-routed-divisions-section";
-import { PANEL_MAX_H } from "../layout";
-import type { OutgoingDocumentRoutedDivision } from "../types/outgoing-document.types";
-import type { OutgoingDocumentDetailsResponse } from "../types/outgoing-document-details.types";
-import OutgoingDetailsCard from "./OutgoingDetialsCard";
 import OutgoingRoutedDivisionsSection from "./OutgoingRoutedDivisionSection";
 
 interface OutgoingDetailsPanelProps {

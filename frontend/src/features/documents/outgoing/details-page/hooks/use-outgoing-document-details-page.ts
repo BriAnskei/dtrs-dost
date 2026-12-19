@@ -7,11 +7,11 @@ import {
   type OutgoingWorkflowTransition,
   WORKFLOW_STEPS,
   WORKFLOW_TRANSITIONS,
-} from "../constants";
+} from "../../shared/constants";
 import type { OutgoingCompletionDetails } from "../types/outgoing-completion-detials.type";
-import type { OutgoingDocumentFileState } from "../types/outgoing-document-file.state.type";
-import { useOutgoingDocumentDetails } from "./api/use-outgoing-document-details";
-import { useOutgoingDocumentFile } from "./api/use-outgoing-document-file";
+import type { OutgoingDocumentFileState } from "../../shared/types/outgoing-document-file.state.type";
+import { useOutgoingDocumentDetails } from "../../shared/hooks/api/use-outgoing-document-details";
+import { useOutgoingDocumentFile } from "../../shared/hooks/api/use-outgoing-document-file";
 import { useUpdateOutgoingDocumentStatus } from "./api/use-update-outgoing-document-status";
 import { useOutgoingRoutedDivisionsSection } from "./use-outgoing-routed-divisions-section";
 import { useRemoveOutgoingRoutingModal } from "./use-remove-outgoing-routing-modal";

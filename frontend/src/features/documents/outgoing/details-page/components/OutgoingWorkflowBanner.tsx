@@ -1,7 +1,7 @@
 import { CheckCircle2 } from "lucide-react";
 import type { OutgoingDocumentStatus } from "../../list/types/outgoing-document.type";
-import { type OutgoingWorkflowTransition, WORKFLOW_STEPS } from "../constants";
-import OutgoingWorkflowStepper from "./OutgoingWorkFlowStepper";
+import OutgoingWorkflowStepper from "../../shared/components/OutgoingWorkFlowStepper";
+import { type OutgoingWorkflowTransition, WORKFLOW_STEPS } from "../../shared/constants";
 
 interface OutgoingWorkflowBannerProps {
   status: OutgoingDocumentStatus;

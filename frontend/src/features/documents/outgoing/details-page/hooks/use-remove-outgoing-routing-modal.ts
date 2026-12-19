@@ -1,6 +1,6 @@
 import { useCallback, useState } from "react";
 import { getApiErrorMessage } from "../../../../../lib/api-error";
-import type { OutgoingDocumentRoutedDivision } from "../types/outgoing-document.types";
+import type { OutgoingDocumentRoutedDivision } from "../../shared/types/outgoing-document.types";
 import { useDeleteOutgoingDocumentRouting } from "./api/use-delete-outgoing-document-routing";
 
 const REMOVE_FALLBACK_MESSAGE = "Couldn't remove the distribution. Try again.";

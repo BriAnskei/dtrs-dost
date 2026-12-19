@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import type { OutgoingDocumentRoutedDivision } from "../types/outgoing-document.types";
+import type { OutgoingDocumentRoutedDivision } from "../../shared/types/outgoing-document.types";
 import { useOutgoingDocumentRoutedDivisions } from "./api/use-outgoing-document-routed-divisions"; // adjust path
 
 export interface OutgoingRoutedDivisionsState {

@@ -2,16 +2,16 @@ import { Archive, Send } from "lucide-react";
 import PageMeta from "../../../../../components/common/PageMeta";
 import type { KebabAction } from "../../../../../components/ui/kebab-menu/KebabMenu";
 import { useOutgoingDocumentDetailsPage } from "../hooks/use-outgoing-document-details-page";
-import { BODY_GRID, FIT_HEIGHT } from "../layout";
+import { BODY_GRID, FIT_HEIGHT } from "../../shared/layout";
 import OutgoingArchiveConfirmModal from "./modal/OutgoingArchiveConfimModal";
 import OutgoingRemoveRoutingConfirmModal from "./modal/OutgoingRemoveRoutingConfirmModal";
 import OutgoingRouteDivisionModal from "./modal/OutgoingRouteDivisionModal";
 import OutgoingWorkflowConfirmModal from "./modal/OutgoingWorkflowConfirmModal";
-import OutgoingDetailsErrorState from "./OutgoingDetialsErrorState";
-import OutgoingDetailsHeader from "./OutgoingDetialsHeader";
+import OutgoingDetailsErrorState from "../../shared/components/OutgoingDetialsErrorState";
+import OutgoingDetailsHeader from "../../shared/components/OutgoingDetialsHeader";
 import OutgoingDetailsPanel from "./OutgoingDetialsPanel";
-import OutgoingDetailsSkeleton from "./OutgoingDetialsSkeleton";
-import OutgoingDocumentFileCard from "./OutgoingDocumentFileCard";
+import OutgoingDetailsSkeleton from "../../shared/components/OutgoingDetialsSkeleton";
+import OutgoingDocumentFileCard from "../../shared/components/OutgoingDocumentFileCard";
 import OutgoingWorkflowBanner from "./OutgoingWorkflowBanner";
 
 export default function OutgoingDocumentDetailsPage() {
