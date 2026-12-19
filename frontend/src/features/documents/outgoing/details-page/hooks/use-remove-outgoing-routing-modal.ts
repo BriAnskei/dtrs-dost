@@ -3,7 +3,7 @@ import { getApiErrorMessage } from "../../../../../lib/api-error";
 import type { OutgoingDocumentRoutedDivision } from "../types/outgoing-document.types";
 import { useDeleteOutgoingDocumentRouting } from "./api/use-delete-outgoing-document-routing";
 
-const REMOVE_FALLBACK_MESSAGE = "Couldn't remove the routing. Try again.";
+const REMOVE_FALLBACK_MESSAGE = "Couldn't remove the distribution. Try again.";
 const ARCHIVED_REASON = "Archived documents can't be changed.";
 
 interface UseRemoveOutgoingRoutingModalOptions {

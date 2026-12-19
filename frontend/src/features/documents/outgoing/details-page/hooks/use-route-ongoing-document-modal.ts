@@ -3,8 +3,8 @@ import { toast } from "sonner";
 import { getApiErrorMessage, getErrorStatus } from "../../../../../lib/api-error";
 import { useAssignOutgoingDocumentToDivision } from "./api/use-assign-outgoing-document-to-division"; // adjust path
 
-const ROUTE_FALLBACK_MESSAGE = "Couldn't route the document. Try again.";
-const ARCHIVED_REASON = "Archived documents can't be routed.";
+const ROUTE_FALLBACK_MESSAGE = "Couldn't distribute the document. Try again.";
+const ARCHIVED_REASON = "Archived documents can't be distributed.";
 
 export interface SelectedDivision {
   id: string;
@@ -15,13 +15,13 @@ interface Options {
   id: string;
   trackingNo?: string;
   isArchived: boolean;
-  /** division_ids this document is already routed to. */
+  /** division_ids this document is already distributed to. */
   routedIds: string[];
-  /** Refresh the routed list (used when the server says it changed under us). */
+  /** Refresh the distributed list (used when the server says it changed under us). */
   refetchRouted: () => void;
 }
 
-/** Open/close, selected division, validation and submit for the route modal. */
+/** Open/close, selected division, validation and submit for the distribute modal. */
 export function useRouteOutgoingDocumentModal({
   id,
   trackingNo,
@@ -61,7 +61,7 @@ export function useRouteOutgoingDocumentModal({
   const alreadyRouted = Boolean(selected && routedIds.includes(selected.id));
   const validationMessage =
     selected && alreadyRouted
-      ? `This document is already routed to ${selected.division_name}.`
+      ? `This document is already distributed to ${selected.division_name}.`
       : undefined;
 
   const confirm = useCallback(() => {
@@ -72,13 +72,13 @@ export function useRouteOutgoingDocumentModal({
       {
         onSuccess: () => {
           toast.success(
-            `${trackingNo ?? "Document"} routed to ${selected.division_name}.`,
+            `${trackingNo ?? "Document"} distributed to ${selected.division_name}.`,
           );
           setIsOpen(false);
           setSelected(null);
         },
         onError: (err) => {
-          // 400/409 can mean someone else already routed it. Refresh the list
+          // 400/409 can mean someone else already distributed it. Refresh the list
           // behind the dialog; the dialog keeps showing the server's message.
           const status = getErrorStatus(err);
           if (status === 400 || status === 409) refetchRouted();

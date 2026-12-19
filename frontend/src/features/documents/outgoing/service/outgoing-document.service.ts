@@ -7,6 +7,10 @@ import type {
 import type { OutgoingDocumentDetailsResponse } from "../details-page/types/outgoing-document-details.types";
 import type { UpdateOutgoingDocumentStatusPayload } from "../details-page/types/update-outgoing-document-status.types";
 import type {
+  DivisionOutgoingDocument,
+  FindDivisionOutgoingDocumentsParams,
+} from "../division-list/types/division-outgoing-document.type";
+import type {
   FindOutgoingDocumentsParams,
   OutgoingDocumentResponse,
 } from "../list/types/outgoing-document.type";
@@ -19,6 +23,19 @@ export const outgoingDocumentService = {
     payload: AssignOutgoingDocumentToDivisionRequest,
   ): Promise<void> {
     await apiClient.post(`/outgoing-documents/${outgoingDocumentId}/routings`, payload);
+  },
+
+  async findAllByDivision(
+    params?: FindDivisionOutgoingDocumentsParams,
+  ): Promise<PaginatedResponse<DivisionOutgoingDocument>> {
+    const { data } = await apiClient.get<PaginatedResponse<DivisionOutgoingDocument>>(
+      `${OUTGOING_DOCUMENTS_ENDPOINT}/division`,
+      {
+        params,
+      },
+    );
+
+    return data;
   },
 
   async findAll(

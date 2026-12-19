@@ -45,7 +45,7 @@ export default function OutgoingRouteDivisionModal({
             id={titleId}
             className="text-theme-sm font-semibold text-gray-800 dark:text-white/90"
           >
-            Route to division
+            Distribute to division
           </h2>
           <p className="mt-1 break-all text-theme-xs text-gray-400 dark:text-gray-500">
             {trackingNo}
@@ -58,8 +58,9 @@ export default function OutgoingRouteDivisionModal({
             id={descriptionId}
             className="text-theme-sm text-gray-600 dark:text-gray-300"
           >
-            Choose the division this document is being routed to. This is optional and
-            doesn&apos;t change the document&apos;s workflow status.
+            Choose the division that should be able to view this document for its
+            information. No action is required from the division, and this doesn&apos;t
+            change the document&apos;s workflow status.
           </p>
 
           <div className="rounded-lg border border-gray-100 bg-gray-50 px-3 py-2.5 dark:border-white/8 dark:bg-white/3">
@@ -75,7 +76,7 @@ export default function OutgoingRouteDivisionModal({
           </div>
 
           <DivisionCombobox
-            id="route-outgoing-division"
+            id="distribute-outgoing-division"
             requireSelection
             required
             disabled={isPending}
@@ -109,7 +110,7 @@ export default function OutgoingRouteDivisionModal({
             disabled={isPending || !canSubmit}
             className="rounded-lg bg-brand-500 px-4 py-2 text-theme-sm font-medium text-white transition-colors hover:bg-brand-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40 disabled:cursor-not-allowed disabled:opacity-60"
           >
-            {isPending ? "Routing…" : errorMessage ? "Try again" : "Route"}
+            {isPending ? "Distributing…" : errorMessage ? "Try again" : "Distribute"}
           </button>
         </>
       }

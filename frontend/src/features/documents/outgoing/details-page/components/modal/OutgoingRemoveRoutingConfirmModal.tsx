@@ -41,7 +41,7 @@ export default function OutgoingRemoveRoutingConfirmModal({
             id={titleId}
             className="text-theme-sm font-semibold text-gray-800 dark:text-white/90"
           >
-            Remove routing
+            Remove distribution
           </h2>
           <p className="mt-1 break-all text-theme-xs text-gray-400 dark:text-gray-500">
             {trackingNo}
@@ -54,8 +54,9 @@ export default function OutgoingRemoveRoutingConfirmModal({
             id={descriptionId}
             className="text-theme-sm text-gray-600 dark:text-gray-300"
           >
-            This removes the document from the division&apos;s routed list. You can route
-            it to the same division again afterwards.
+            This removes the document from the division&apos;s distributed list, so the
+            division will no longer see it. You can distribute it to the same division
+            again afterwards.
           </p>
 
           <div className="space-y-3 rounded-lg border border-gray-100 bg-gray-50 px-3 py-2.5 dark:border-white/8 dark:bg-white/3">
@@ -70,7 +71,7 @@ export default function OutgoingRemoveRoutingConfirmModal({
                 {divisionName}
               </p>
               <p className="mt-0.5 text-theme-xs text-gray-400 dark:text-gray-500">
-                Routed {formatDateTime(routedAt)}
+                Distributed {formatDateTime(routedAt)}
               </p>
             </div>
 
