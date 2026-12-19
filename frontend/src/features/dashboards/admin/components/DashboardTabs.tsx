@@ -1,5 +1,3 @@
-// components/common/DashboardTabs.tsx
-// Moved from components/division/DivisionTabs.tsx so Admin and Division share it.
 import { useRef } from "react";
 
 export interface TabItem<T extends string> {

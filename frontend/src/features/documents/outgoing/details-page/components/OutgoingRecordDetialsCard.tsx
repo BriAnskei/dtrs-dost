@@ -3,8 +3,8 @@ import {
   DetailFieldGrid,
 } from "../../../../../components/master-detail/DetailPanel";
 import { formatDate, formatDateTime } from "../../../../../utils/dateFormatter";
-import type { OutgoingDocumentDetailsResponse } from "../types/outgoing-document-details.types";
-import OutgoingDetailsCard from "./OutgoingDetialsCard";
+import type { OutgoingDocumentDetailsResponse } from "../../shared/types/outgoing-document-details.types";
+import OutgoingDetailsCard from "../../shared/components/OutgoingDetialsCard";
 
 interface OutgoingRecordDetailsCardProps {
   doc: OutgoingDocumentDetailsResponse;

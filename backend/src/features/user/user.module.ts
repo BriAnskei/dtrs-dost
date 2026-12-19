@@ -25,6 +25,6 @@ import { UserService } from "./service/user.service";
     DivisionRepository,
     DivisionService,
   ],
-  exports: [UserRepository, UserService, DivisionService],
+  exports: [UserRepository, UserService, DivisionService, DivisionRepository],
 })
 export class UserModule {}

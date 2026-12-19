@@ -7,7 +7,7 @@ import StatusBadge, {
   OUTGOING_STATUS_BADGE,
 } from "../../../../../../components/ui/badge/StatusBadge";
 import type { OutgoingDocumentStatus } from "../../../list/types/outgoing-document.type";
-import type { OutgoingWorkflowTransition } from "../../constants";
+import type { OutgoingWorkflowTransition } from "../../../shared/constants";
 import type { OutgoingCompletionDetails } from "../../types/outgoing-completion-detials.type";
 
 interface OutgoingWorkflowConfirmModalProps {

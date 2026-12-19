@@ -24,7 +24,7 @@ export function useDeleteIncomingDocumentAssignment() {
       });
 
       queryClient.invalidateQueries({
-        queryKey: ["incoming-document-assignments", incomingDocumentId],
+        queryKey: ["incoming-document-assignments"],
       });
       queryClient.invalidateQueries({
         queryKey: ["incoming-document-activity", incomingDocumentId],

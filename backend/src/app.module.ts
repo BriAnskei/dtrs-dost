@@ -2,6 +2,7 @@ import { join } from "node:path";
 import { Module } from "@nestjs/common";
 import { ConfigModule, ConfigService } from "@nestjs/config";
 import { CqrsModule } from "@nestjs/cqrs";
+import { EventEmitterModule } from "@nestjs/event-emitter";
 import { IdempotencyModule } from "@nestjs/idempotency";
 import { ScheduleModule } from "@nestjs/schedule";
 import { ServeStaticModule } from "@nestjs/serve-static";
@@ -15,17 +16,21 @@ import { IdempotencyPersistenceModule } from "./common/idempotency/idempotency.m
 import { IdempotencyCleanupService } from "./common/idempotency/idempotency-cleanup.service";
 import { TypeOrmIdempotencyStore } from "./common/idempotency/stores/typeorm-idempotency.store";
 import { getDatabaseConfig } from "./config/database.config";
+import { AdminDashboardDocumentModule } from "./features/dashboard/admins/admin-dashboard-document.module";
+import { SuperAdminDashboardModule } from "./features/dashboard/super-admin/super-admin-dashboard.module";
 import { DocumentAuditModule } from "./features/document/audit/document-audit.module";
 import { ExtractedDocumentQueueModule } from "./features/document/extracted-document-queue/extracted-document-queue.module";
 import { ExtractionModule } from "./features/document/extraction/extraction.module";
 import { IncomingDocumentModule } from "./features/document/incoming/incoming.module";
 import { OutgoingDocumentModule } from "./features/document/outgoing/ougoing.module";
 import { NotificationModule } from "./features/notification/notification.module";
+import { NotificationRealtimeModule } from "./features/notification-realtime/notification-realtime.module";
 import { PermissionsModule } from "./features/permissions/permissions.module";
 import { UserModule } from "./features/user/user.module";
 
 @Module({
   imports: [
+    EventEmitterModule.forRoot(),
     ScheduleModule.forRoot(),
     CqrsModule.forRoot(),
     ThrottlerModule.forRoot({
@@ -73,6 +78,10 @@ import { UserModule } from "./features/user/user.module";
 
     DocumentAuditModule,
     NotificationModule,
+    NotificationRealtimeModule,
+
+    SuperAdminDashboardModule,
+    AdminDashboardDocumentModule,
   ],
   controllers: [AppController],
   providers: [AppService, TypeOrmIdempotencyStore, IdempotencyCleanupService],

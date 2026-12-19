@@ -28,6 +28,8 @@ import IncomingDocumentsPage from "../features/documents/incoming/list/component
 import PublicTrackingPage from "../features/documents/incoming/public-tracking/component/PublicTrackingPage";
 import ArchivedOutgoingDocumentsPage from "../features/documents/outgoing/archived/components/ArchivedOutgoingDocumentsPage";
 import OutgoingDocumentDetailsPage from "../features/documents/outgoing/details-page/components/OutgoingDocumentDetailsPage";
+import DivisionOutgoingDocumentDetailsPage from "../features/documents/outgoing/division-detials-page/components/DivisionOutgoingDocumentDetailsPage";
+import DivisionOutgoingDocumentsPage from "../features/documents/outgoing/division-list/components/DivisionOutgoingDocumentPage";
 import OutgoingDocumentsPage from "../features/documents/outgoing/list/components/OutgoingDocumentPage";
 import NotificationPage from "../features/notifications/notification-feed/components/NotificationPage";
 import UserManagementPage from "../features/user-management/components/UserManagementPage";
@@ -283,12 +285,25 @@ const DIVISION_ROUTE: RouteType[] = [
   },
 
   {
+    path: "/division/distributions",
+    element: (
+      <RoleRoute allowedRoles={[4]}>
+        <DivisionOutgoingDocumentsPage />
+      </RoleRoute>
+    ),
+  },
+
+  {
     path: "/incoming-route/:incomingDocumentId",
     element: (
       <RoleRoute allowedRoles={[4]}>
         <DivisionIncomingDocumentDetailsPage />
       </RoleRoute>
     ),
+  },
+  {
+    path: "/outgoing-route/:id",
+    element: <DivisionOutgoingDocumentDetailsPage />,
   },
 ];
 

@@ -2,6 +2,7 @@ import {
   Column,
   CreateDateColumn,
   Entity,
+  Index,
   JoinColumn,
   ManyToOne,
   OneToMany,
@@ -23,6 +24,9 @@ export enum IncomingDocumentStatus {
 }
 
 @Entity("incoming_documents")
+@Index("idx_incoming_documents_archived_created_id", ["created_at", "id"], {
+  where: '"archived_at" IS NOT NULL',
+})
 export class IncomingDocumentEntity {
   @PrimaryGeneratedColumn("uuid")
   id!: string;

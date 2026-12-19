@@ -7,7 +7,7 @@ import StatusBadge, {
   OUTGOING_STATUS_BADGE,
 } from "../../../../../components/ui/badge/StatusBadge";
 import type { TableShellProp } from "../../../../../type/table-shell-prop";
-import { outgoingDetailsPath } from "../../details-page/constants";
+import { outgoingDetailsPath } from "../../shared/constants";
 import { useOutgoingDocumentsTable } from "../hooks/use-outgoing-documents-table";
 import type { OutgoingDocumentRow } from "../types/outgoing-document-row.type";
 import OutgoingDocumentsFilters from "./OutgoingDocumentFilters";

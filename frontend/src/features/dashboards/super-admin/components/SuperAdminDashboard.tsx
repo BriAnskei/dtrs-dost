@@ -1,19 +1,21 @@
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import PageMeta from "../../../../components/common/PageMeta";
-import SystemDocumentOverview from "../../../../components/super_admin/SuperAdminDocumentOverview";
-import SuperAdminUserStats from "../../../../components/super_admin/SuperAdminUserStats";
-import SystemLogsPreview from "../../../../components/super_admin/SystemLogsPreview";
-import UserActivityFeed from "../../../../components/super_admin/UserActivityFeed";
 import DashboardTabs, { type TabItem } from "../../division/components/DivisionTabs";
-
-type SuperAdminTab = "overview" | "activity" | "logs";
+import AdminAssignmentFeed from "../../shared/components/assignments-tab/SuperAdminAssignmentFeed";
+import {
+  DEFAULT_SUPER_ADMIN_TAB,
+  SUPER_ADMIN_TABS,
+  type SuperAdminTab,
+} from "../../shared/constants";
+import { useDashboardTab } from "../../shared/hooks/use-dashboard-tab";
+import SystemDocumentOverview from "./SuperAdminDocumentOverview";
+import SuperAdminUserStats from "./SuperAdminUserStats";
 
 const ID_PREFIX = "sa-tab";
 
 const tabs: TabItem<SuperAdminTab>[] = [
   { id: "overview", label: "Overview" },
-  { id: "activity", label: "User Activity" },
-  { id: "logs", label: "Audit Logs" },
+  { id: "assignments", label: "Assignment Activity" },
 ];
 
 function getGreeting(hour: number) {
@@ -23,14 +25,18 @@ function getGreeting(hour: number) {
 }
 
 export default function SuperAdminDashboard() {
-  const [activeTab, setActiveTab] = useState<SuperAdminTab>("overview");
+  // Active tab lives in the URL (?tab=assignments) so a refresh keeps it.
+  const [activeTab, setActiveTab] = useDashboardTab<SuperAdminTab>(
+    SUPER_ADMIN_TABS,
+    DEFAULT_SUPER_ADMIN_TAB,
+  );
   const greeting = useMemo(() => getGreeting(new Date().getHours()), []);
 
   return (
     <>
       <PageMeta
         title="Super Admin Dashboard | Document Tracking System"
-        description="Full system visibility — user statistics, document overview, live activity feed, and audit logs."
+        description="Full system visibility — user statistics, document overview, and assignment activity across all offices."
       />
 
       <DashboardTabs
@@ -68,15 +74,20 @@ export default function SuperAdminDashboard() {
           </>
         )}
 
-        {activeTab === "activity" && (
+        {activeTab === "assignments" && (
           <div className="col-span-12">
-            <UserActivityFeed />
-          </div>
-        )}
-
-        {activeTab === "logs" && (
-          <div className="col-span-12">
-            <SystemLogsPreview />
+            <div className="rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-white/[0.03] sm:p-6">
+              <div className="mb-5">
+                <h3 className="text-lg font-semibold text-gray-800 dark:text-white/90">
+                  Assignment Activity
+                </h3>
+                <p className="mt-1 text-gray-500 text-theme-sm dark:text-gray-400">
+                  Every assignment created across all incoming documents, to the main
+                  office or a division.
+                </p>
+              </div>
+              <AdminAssignmentFeed />
+            </div>
           </div>
         )}
       </div>
