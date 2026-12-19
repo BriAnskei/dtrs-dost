@@ -143,9 +143,14 @@ export class OutgoingDocumentController {
   async assignToDivision(
     @Param("outgoingDocumentId", ParseUUIDPipe) outgoingDocumentId: string,
     @Body() dto: AssignOutgoingDocumentToDivisionDto,
+    @Req() req: AuthenticatedRequest,
   ) {
     return this.commandBus.execute(
-      new AssignOutgoingDocumentToDivisionCommand(outgoingDocumentId, dto.divisionId),
+      new AssignOutgoingDocumentToDivisionCommand(
+        outgoingDocumentId,
+        dto.divisionId,
+        req.user.id,
+      ),
     );
   }
 

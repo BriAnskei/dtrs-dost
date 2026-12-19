@@ -5,6 +5,7 @@ const ADMIN_AND_SUPER_ADMIN_TYPES = [
   NotificationType.INCOMING_CREATED,
   NotificationType.QUEUE_DOCUMENT_CREATED,
   NotificationType.INCOMING_CREATED_FROM_QUEUE,
+  NotificationType.DIVISION_ASSIGNMENT_ACKNOWLEDGED,
   NotificationType.OUTGOING_CREATED,
   NotificationType.INCOMING_STATUS_CHANGED,
   NotificationType.OUTGOING_STATUS_CHANGED,
@@ -33,5 +34,6 @@ export const NOTIFICATION_FILTER_PERMISSIONS: Record<Role, readonly Notification
       NotificationType.DIVISION_DOCUMENT_STATUS_CHANGED,
       NotificationType.DIVISION_ASSIGNMENT_CREATED,
       NotificationType.DIVISION_ASSIGNMENT_ACTION_SUBMITTED,
+      NotificationType.OUTGOING_DOCUMENT_DISTRIBUTED,
     ],
   };

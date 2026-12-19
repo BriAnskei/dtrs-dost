@@ -6,9 +6,12 @@ import {
 } from "@nestjs/common";
 import { CommandHandler, ICommandHandler } from "@nestjs/cqrs";
 import { DataSource } from "typeorm";
+import {
+  NotificationAudience,
+  NotificationType,
+} from "../../../../notification/enum/notification.enum";
 import { AdminNotificationService } from "../../../../notification/services/admin-notification.service";
 import { DivisionNotificationService } from "../../../../notification/services/division-notification.service";
-import { NotificationAudience, NotificationType } from "../../../../notification/enum/notification.enum";
 import { NotificationRealtimePublisher } from "../../../../notification-realtime/services/notification-realtime-publisher.service";
 import { DocumentFileService } from "../../../document-file/service/document-file.service";
 import { IncomingDocumentStatus } from "../../entities/incoming-document-entity";
@@ -103,17 +106,18 @@ export class UpdateIncomingDocumentStatusHandler
         newStatus: statusTo,
       });
 
-      const adminNotificationResult = await this.adminNotification.notifyIncomingStatusChanged(
-        {
-          previousStatus: statusFrom,
-          newStatus: statusTo,
-          subject: incomingDocument.subject,
-          documentId: incomingDocumentId,
-          documentCode: documentFile.code,
-          actorId: changedBy,
-        },
-        manager,
-      );
+      const adminNotificationResult =
+        await this.adminNotification.notifyIncomingStatusChanged(
+          {
+            previousStatus: statusFrom,
+            newStatus: statusTo,
+            subject: incomingDocument.subject,
+            documentId: incomingDocumentId,
+            documentCode: documentFile.code,
+            actorId: changedBy,
+          },
+          manager,
+        );
 
       const routedDivisions =
         await this.routingRepository.findAllByIncomingDocumentId(incomingDocumentId);
