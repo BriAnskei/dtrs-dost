@@ -5,6 +5,9 @@ import {
   formatRangeLabel,
   hasRange,
 } from "../../../../components/ui/date/date-constants";
+import type { DashboardDateRangeFilter } from "../../shared/types/date-range-type";
+import { useDocumentCounts } from "./api/use-document-counts";
+import { useDocumentStatusCounts } from "./api/use-document-status-counts";
 
 export interface StatusCount {
   key: string;
@@ -12,7 +15,11 @@ export interface StatusCount {
   count: number;
 }
 
-export interface AdminOverviewData {
+/**
+ * Every field is optional: each section fills in as its own query resolves,
+ * and a failed query leaves only its own fields undefined.
+ */
+export type AdminOverviewData = Partial<{
   totalDocuments: number;
   incomingDocuments: number;
   outgoingDocuments: number;
@@ -21,39 +28,17 @@ export interface AdminOverviewData {
   /** Ordered from first stage to last (drives the colors). */
   incomingStatuses: StatusCount[];
   outgoingStatuses: StatusCount[];
-}
+}>;
 
-export interface AdminOverviewDateFilter {
-  startDate?: string;
-  endDate?: string;
-}
-
-// ── Mock data (replace with your API response) ───────────────────────────────
-// Incoming statuses add up to incomingDocuments, outgoing to outgoingDocuments.
-const MOCK_OVERVIEW: AdminOverviewData = {
-  totalDocuments: 1250,
-  incomingDocuments: 800,
-  outgoingDocuments: 450,
-  validationQueue: 20,
-  incomingStatuses: [
-    { key: "pending", label: "Pending", count: 120 },
-    { key: "ongoing", label: "On-Going", count: 300 },
-    { key: "completed", label: "Completed", count: 380 },
-  ],
-  outgoingStatuses: [
-    { key: "for_release", label: "For Release", count: 70 },
-    { key: "released", label: "Released", count: 180 },
-    { key: "completed", label: "Completed", count: 200 },
-  ],
-};
+export const DEFAULT_PERIOD_LABEL = "Last 6 months";
 
 export function useAdminDocumentOverview() {
   const [range, setRange] = useState<DateRange>(EMPTY_RANGE);
   const isActive = hasRange(range);
 
-  // No range selected -> undefined params -> API should return all-time counts.
-  // Empty strings become undefined so they are left out of the query string.
-  const params = useMemo<AdminOverviewDateFilter | undefined>(() => {
+  // No range -> undefined params -> the backend falls back to the last 6 months.
+  // Memoized so the query key stays stable between renders.
+  const params = useMemo<DashboardDateRangeFilter | undefined>(() => {
     if (!hasRange(range)) return undefined;
     return {
       startDate: range.start || undefined,
@@ -61,23 +46,52 @@ export function useAdminDocumentOverview() {
     };
   }, [range]);
 
-  // TODO: replace with the real query, e.g.
-  //   const { data, isLoading, isError } = useAdminDashboardOverview(params);
-  // Use `params` as part of the query key so each range is cached separately.
-  const data: AdminOverviewData | undefined = MOCK_OVERVIEW;
+  const counts = useDocumentCounts(params);
+  const statusCounts = useDocumentStatusCounts(params);
+
+  const data = useMemo<AdminOverviewData>(() => {
+    const c = counts.data;
+    const s = statusCounts.data;
+
+    return {
+      totalDocuments: c?.totalDocumentCount,
+      incomingDocuments: c?.incomingDocumentCount,
+      outgoingDocuments: c?.outgoingDocumentCount,
+      validationQueue: c?.pendingValidationCount,
+      incomingStatuses: s
+        ? [
+            { key: "pending", label: "Pending", count: s.incoming.pending },
+            { key: "ongoing", label: "On-Going", count: s.incoming.ongoing },
+            // Backend says `complete`; the UI key stays `completed`.
+            { key: "completed", label: "Completed", count: s.incoming.complete },
+          ]
+        : undefined,
+      outgoingStatuses: s
+        ? [
+            { key: "for_release", label: "For Release", count: s.outgoing.forRelease },
+            { key: "released", label: "Released", count: s.outgoing.released },
+            { key: "completed", label: "Completed", count: s.outgoing.completed },
+          ]
+        : undefined,
+    };
+  }, [counts.data, statusCounts.data]);
 
   return {
     filter: {
       range,
       setRange,
       isActive,
-      label: isActive ? formatRangeLabel(range) : "",
+      label: isActive ? formatRangeLabel(range) : DEFAULT_PERIOD_LABEL,
       params,
     },
     overview: {
       data,
-      isLoading: false,
-      isError: false,
+      isLoading: counts.isLoading || statusCounts.isLoading,
+      isError: counts.isError || statusCounts.isError,
+      refetch: () => {
+        if (counts.isError) void counts.refetch();
+        if (statusCounts.isError) void statusCounts.refetch();
+      },
     },
   };
 }

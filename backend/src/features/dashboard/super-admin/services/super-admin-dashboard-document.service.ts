@@ -1,11 +1,9 @@
 import { BadRequestException, Injectable } from "@nestjs/common";
 import { DashboardDateFilterDto } from "../../shared/dto/dashboard-date-filter.dto";
+import { getDefaultDateRange } from "../../utils/date-range.util";
 import { SuperAdminDashboardDocumentRepository } from "../repository/super-admin-dashboard-document.repository";
 import { DashboardDocumentStatistics } from "../types/incoming-dashboard-statistics.type";
-
 import { SuperAdminDashboardMonthlyDocumentCountResult } from "../types/super-admin-dashboard-monthly-document-count.types";
-
-const APP_TIME_ZONE = "Asia/Manila";
 
 @Injectable()
 export class SuperAdminDashboardDocumentService {
@@ -27,40 +25,6 @@ export class SuperAdminDashboardDocumentService {
     private readonly documentRepository: SuperAdminDashboardDocumentRepository,
   ) {}
 
-  private getDefaultDateRange(): {
-    startDate: string;
-    endDate: string;
-  } {
-    const today = new Intl.DateTimeFormat("en-CA", {
-      timeZone: APP_TIME_ZONE,
-      year: "numeric",
-      month: "2-digit",
-      day: "2-digit",
-    }).format(new Date());
-
-    const [year, month, day] = today.split("-").map(Number);
-
-    // Subtract six calendar months while preserving a valid day.
-    const targetMonth = month - 1 - 6;
-    const targetYear = year + Math.floor(targetMonth / 12);
-    const normalizedMonth = ((targetMonth % 12) + 12) % 12;
-
-    const lastDayOfTargetMonth = new Date(
-      Date.UTC(targetYear, normalizedMonth + 1, 0),
-    ).getUTCDate();
-
-    const startDate = new Date(
-      Date.UTC(targetYear, normalizedMonth, Math.min(day, lastDayOfTargetMonth)),
-    )
-      .toISOString()
-      .slice(0, 10);
-
-    return {
-      startDate,
-      endDate: today,
-    };
-  }
-
   async getDocumentStatistics(
     query: DashboardDateFilterDto,
   ): Promise<DashboardDocumentStatistics> {
@@ -75,7 +39,7 @@ export class SuperAdminDashboardDocumentService {
 
     // Resolve the default range when no dates are provided.
     const dateRange =
-      startDate && endDate ? { startDate, endDate } : this.getDefaultDateRange();
+      startDate && endDate ? { startDate, endDate } : getDefaultDateRange();
 
     if (dateRange.startDate > dateRange.endDate) {
       throw new BadRequestException("startDate must not be later than endDate");

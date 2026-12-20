@@ -4,8 +4,3 @@ export interface SuperAdminDashboardDocumentStatistics {
   outgoingDocuments: number;
   archivedDocuments: number;
 }
-
-export interface SuperAdminDashboardDateFilter {
-  startDate?: string;
-  endDate?: string;
-}

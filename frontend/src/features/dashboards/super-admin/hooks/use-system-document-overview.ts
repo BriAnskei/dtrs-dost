@@ -7,7 +7,7 @@ import {
   hasRange,
 } from "../../../../components/ui/date/date-constants";
 import { getApiErrorMessage, isNetworkError } from "../../../../lib/api-error";
-import type { SuperAdminDashboardDateFilter } from "../types/super-admin-dashboard-document-statistics.type";
+import type { DashboardDateRangeFilter } from "../../shared/types/date-range-type";
 import { useSuperAdminDashboardDocumentStatistics } from "./api/use-super-admin-dashboard-document-statistics";
 import { useSuperAdminDashboardMonthlyDocumentCounts } from "./api/use-super-admin-dashboard-montly-document-counts";
 
@@ -35,7 +35,7 @@ export function useSystemDocumentOverview() {
   // (last 6 months). The backend rejects a lone startDate or endDate, but the
   // date filter only ever emits a complete range or an empty one, so we always
   // send both dates together or neither.
-  const params = useMemo<SuperAdminDashboardDateFilter | undefined>(() => {
+  const params = useMemo<DashboardDateRangeFilter | undefined>(() => {
     if (!range.start || !range.end) return undefined;
     return {
       startDate: range.start,

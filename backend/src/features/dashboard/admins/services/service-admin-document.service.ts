@@ -1,4 +1,5 @@
 import { Injectable } from "@nestjs/common";
+import { getDefaultDateRange } from "../../utils/date-range.util";
 import { AdminDashboardDocumentRepository } from "../repository/admin-dashboard-document.repository";
 import { AdminDashboardDocumentCountResult } from "../types/admin-dashboard-document-counts.types";
 import { AdminDashboardDocumentStatusCountResult } from "../types/admin-dashboard-document-status-count.types";
@@ -13,16 +14,29 @@ export class AdminDashboardDocumentService {
     startDate?: string,
     endDate?: string,
   ): Promise<AdminDashboardDocumentCountResult> {
-    return this.adminDashboardDocumentRepository.getDocumentCounts(startDate, endDate);
+    const defaultDateRange = getDefaultDateRange();
+
+    const resolvedStartDate = startDate ?? defaultDateRange.startDate;
+    const resolvedEndDate = endDate ?? defaultDateRange.endDate;
+
+    return this.adminDashboardDocumentRepository.getDocumentCounts(
+      resolvedStartDate,
+      resolvedEndDate,
+    );
   }
 
   async getDocumentStatusCounts(
     startDate?: string,
     endDate?: string,
   ): Promise<AdminDashboardDocumentStatusCountResult> {
+    const defaultDateRange = getDefaultDateRange();
+
+    const resolvedStartDate = startDate ?? defaultDateRange.startDate;
+    const resolvedEndDate = endDate ?? defaultDateRange.endDate;
+
     return this.adminDashboardDocumentRepository.getDocumentStatusCounts(
-      startDate,
-      endDate,
+      resolvedStartDate,
+      resolvedEndDate,
     );
   }
 }
