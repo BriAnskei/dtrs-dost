@@ -37,6 +37,8 @@ import { FindDivisionOutgoingDocumentsQueryDto } from "../dto/query/find-divisio
 import { OutgoingDocumentEntity } from "../entities/outgoing-document-entity";
 import { FindDivisionOutgoingDocumentsQuery } from "../queries/find-division-outgoing-documents/find-division-outgoing-documents.query";
 import { FindOutgoingDocumentsQuery } from "../queries/find-outgoing-documents/find-outgoing-documents.query";
+import { GetDivisionOutgoingDocumentDetailsHandler } from "../queries/get-division-outgoing-document-detials/get-division-outgoing-document-detials.handler";
+import { GetDivisionOutgoingDocumentDetailsQuery } from "../queries/get-division-outgoing-document-detials/get-division-outgoing-document-detials.query";
 import { GetOutgoingDocumentQuery } from "../queries/get-outgoing-document/get-outgoing-document.query";
 import { GetOutgoingDocumentFileStreamQuery } from "../queries/get-outgoing-document-file-stream/get-outgoing-document-file-stream.query";
 import { GetOutgoingDocumentRoutedDivisionsQuery } from "../queries/get-outgoing-document-routed-divisions/get-outgoing-document-routed-divisions.handler";
@@ -86,6 +88,20 @@ export class OutgoingDocumentController {
   ) {
     return this.queryBus.execute(
       new FindDivisionOutgoingDocumentsQuery(req.user.division_id, query),
+    );
+  }
+
+  @Get("division/:outgoingDocumentId")
+  @Roles(Role.Division)
+  async getDivisionOutgoingDocumentDetails(
+    @Param("outgoingDocumentId", ParseUUIDPipe) outgoingDocumentId: string,
+    @Req() req: AuthenticatedRequest,
+  ) {
+    return this.queryBus.execute(
+      new GetDivisionOutgoingDocumentDetailsQuery(
+        outgoingDocumentId,
+        req.user.division_id,
+      ),
     );
   }
 

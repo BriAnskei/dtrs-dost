@@ -6,6 +6,7 @@ import { PaginatedResponse } from "../../../../common/pagination/paginated-respo
 import { capitalizeWords } from "../../../../util/capitalizer";
 import { escapeLike } from "../../../../util/escapeLike";
 import { FindOutgoingDocumentsQueryDto } from "../dto/find-outgoing-documents-query.dto";
+import { OutgoingDocumentDetailsDto } from "../dto/query/outgoing-document-detials-dto";
 import {
   OutgoingDocumentEntity,
   OutgoingDocumentStatus,
@@ -17,6 +18,7 @@ import {
   DuplicateQueryResult,
 } from "../types/command/outgoing-document-duplicate.types";
 import { OutgoingDocumentCursor } from "../types/outgoing-document-cursor.type";
+import { OutgoingDocumentDetailsRaw } from "../types/query/outgoing-document-detials-raw";
 
 type OutgoingQueryBuilder = SelectQueryBuilder<OutgoingDocumentEntity>;
 
@@ -394,5 +396,48 @@ export class OutgoingDocumentReadRepository {
         mode: "pessimistic_write",
       },
     });
+  }
+  async findDetailsByDivision(
+    outgoingDocumentId: string,
+    divisionId: string,
+  ): Promise<OutgoingDocumentDetailsDto | null> {
+    const raw = await this.repository
+      .createQueryBuilder("document")
+      .innerJoin("document.document_file", "file")
+      .innerJoin("document.routings", "routing", "routing.division_id = :divisionId", {
+        divisionId,
+      })
+      .select("document.id", "id")
+      .addSelect("file.code", "code")
+      .addSelect("document.subject", "subject")
+      .addSelect("document.to", "to")
+      .addSelect("document.summary", "summary")
+      .addSelect("document.date_prepared", "date_prepared")
+      .addSelect("document.date_received", "date_received")
+      .addSelect("document.received_by", "received_by")
+      .addSelect("document.status", "status")
+      .addSelect("document.created_at", "created_at")
+      .where("document.id = :outgoingDocumentId", {
+        outgoingDocumentId,
+      })
+      .andWhere("document.archived_at IS NULL")
+      .getRawOne<OutgoingDocumentDetailsRaw>();
+
+    if (!raw) {
+      return null;
+    }
+
+    return {
+      id: raw.id,
+      code: raw.code,
+      subject: raw.subject,
+      to: raw.to,
+      summary: raw.summary,
+      date_prepared: raw.date_prepared,
+      date_received: raw.date_received,
+      received_by: raw.received_by,
+      status: raw.status,
+      created_at: raw.created_at,
+    };
   }
 }

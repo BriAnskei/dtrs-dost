@@ -1,10 +1,5 @@
 import { apiClient } from "../../../../lib/api-client";
 import type { PaginatedResponse } from "../../../../type/paginated-response.type";
-import type {
-  AssignOutgoingDocumentToDivisionRequest,
-  OutgoingDocumentRoutedDivision,
-} from "../shared/types/outgoing-document.types";
-import type { OutgoingDocumentDetailsResponse } from "../shared/types/outgoing-document-details.types";
 import type { UpdateOutgoingDocumentStatusPayload } from "../details-page/types/update-outgoing-document-status.types";
 import type {
   DivisionOutgoingDocument,
@@ -14,6 +9,11 @@ import type {
   FindOutgoingDocumentsParams,
   OutgoingDocumentResponse,
 } from "../list/types/outgoing-document.type";
+import type {
+  AssignOutgoingDocumentToDivisionRequest,
+  OutgoingDocumentRoutedDivision,
+} from "../shared/types/outgoing-document.types";
+import type { OutgoingDocumentDetailsResponse } from "../shared/types/outgoing-document-details.types";
 
 const OUTGOING_DOCUMENTS_ENDPOINT = "/outgoing-documents";
 
@@ -22,7 +22,10 @@ export const outgoingDocumentService = {
     outgoingDocumentId: string,
     payload: AssignOutgoingDocumentToDivisionRequest,
   ): Promise<void> {
-    await apiClient.post(`/outgoing-documents/${outgoingDocumentId}/routings`, payload);
+    await apiClient.post(
+      `${OUTGOING_DOCUMENTS_ENDPOINT}/${encodeURIComponent(outgoingDocumentId)}/routings`,
+      payload,
+    );
   },
 
   async findAllByDivision(
@@ -30,9 +33,7 @@ export const outgoingDocumentService = {
   ): Promise<PaginatedResponse<DivisionOutgoingDocument>> {
     const { data } = await apiClient.get<PaginatedResponse<DivisionOutgoingDocument>>(
       `${OUTGOING_DOCUMENTS_ENDPOINT}/division`,
-      {
-        params,
-      },
+      { params },
     );
 
     return data;
@@ -42,10 +43,8 @@ export const outgoingDocumentService = {
     params: FindOutgoingDocumentsParams,
   ): Promise<PaginatedResponse<OutgoingDocumentResponse>> {
     const { data } = await apiClient.get<PaginatedResponse<OutgoingDocumentResponse>>(
-      `${OUTGOING_DOCUMENTS_ENDPOINT}`,
-      {
-        params,
-      },
+      OUTGOING_DOCUMENTS_ENDPOINT,
+      { params },
     );
 
     return data;
@@ -59,9 +58,19 @@ export const outgoingDocumentService = {
     return data;
   },
 
+  async getDivisionOutgoingDocumentDetails(
+    incomingDocumentId: string,
+  ): Promise<OutgoingDocumentDetailsResponse> {
+    const response = await apiClient.get<OutgoingDocumentDetailsResponse>(
+      `${OUTGOING_DOCUMENTS_ENDPOINT}/division/${encodeURIComponent(incomingDocumentId)}`,
+    );
+
+    return response.data;
+  },
+
   async getFile(id: string, signal?: AbortSignal): Promise<Blob> {
     const response = await apiClient.get<Blob>(
-      `${OUTGOING_DOCUMENTS_ENDPOINT}/${id}/file`,
+      `${OUTGOING_DOCUMENTS_ENDPOINT}/${encodeURIComponent(id)}/file`,
       {
         responseType: "blob",
         signal,
@@ -75,7 +84,7 @@ export const outgoingDocumentService = {
     outgoingDocumentId: string,
   ): Promise<OutgoingDocumentRoutedDivision[]> {
     const { data } = await apiClient.get<OutgoingDocumentRoutedDivision[]>(
-      `${OUTGOING_DOCUMENTS_ENDPOINT}/${outgoingDocumentId}/routings`,
+      `${OUTGOING_DOCUMENTS_ENDPOINT}/${encodeURIComponent(outgoingDocumentId)}/routings`,
     );
 
     return data;
@@ -92,12 +101,14 @@ export const outgoingDocumentService = {
   },
 
   async archive(id: string): Promise<void> {
-    await apiClient.patch(`${OUTGOING_DOCUMENTS_ENDPOINT}/${id}/archive`);
+    await apiClient.patch(
+      `${OUTGOING_DOCUMENTS_ENDPOINT}/${encodeURIComponent(id)}/archive`,
+    );
   },
 
   async deleteRouting(outgoingDocumentId: string, routingId: string): Promise<void> {
     await apiClient.delete(
-      `${OUTGOING_DOCUMENTS_ENDPOINT}/${outgoingDocumentId}/routings/${routingId}`,
+      `${OUTGOING_DOCUMENTS_ENDPOINT}/${encodeURIComponent(outgoingDocumentId)}/routings/${encodeURIComponent(routingId)}`,
     );
   },
 };

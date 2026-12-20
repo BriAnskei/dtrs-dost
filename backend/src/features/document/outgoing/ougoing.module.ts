@@ -23,6 +23,7 @@ import { OutgoingDocumentRoutingEntity } from "./entities/outgoing-document-rout
 import { FindArchivedOutgoingDocumentsHandler } from "./queries/find-archived-outgoing-documents/find-archived-outgoing-documents.handler";
 import { FindDivisionOutgoingDocumentsHandler } from "./queries/find-division-outgoing-documents/find-division-outgoing-documents.handler";
 import { FindOutgoingDocumentsHandler } from "./queries/find-outgoing-documents/find-outgoing-documents.handler";
+import { GetDivisionOutgoingDocumentDetailsHandler } from "./queries/get-division-outgoing-document-detials/get-division-outgoing-document-detials.handler";
 import { GetOutgoingDocumentHandler } from "./queries/get-outgoing-document/get-outgoing-document.handler";
 import { GetOutgoingDocumentFileStreamHandler } from "./queries/get-outgoing-document-file-stream/get-outgoing-document-file-stream.handler";
 import { GetOutgoingDocumentRoutedDivisionsHandler } from "./queries/get-outgoing-document-routed-divisions/get-outgoing-document-routed-divisions.query";
@@ -67,6 +68,7 @@ import { OutgoingDocumentWriteRepository } from "./repository/outgoing-documents
     AssignOutgoingDocumentToDivisionHandler,
     GetOutgoingDocumentRoutedDivisionsHandler,
     DeleteOutgoingDocumentRoutingHandler,
+    GetDivisionOutgoingDocumentDetailsHandler,
   ],
 })
 export class OutgoingDocumentModule {}

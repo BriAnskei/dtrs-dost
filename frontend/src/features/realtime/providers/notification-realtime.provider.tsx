@@ -133,12 +133,6 @@ export function NotificationRealtimeProvider({
     };
 
     const handleNotificationChanged = (payload: NotificationChangedPayload) => {
-      console.log("====================================");
-      console.log("REALTIME NOTIFICATION RECEIVED");
-      console.log("Notification ID:", payload?.notificationId);
-      console.log("Notification Type:", payload?.type);
-      console.log("Full Payload:", payload);
-      console.log("====================================");
       if (!payload?.notificationId || !payload?.type) {
         return;
       }
@@ -164,7 +158,6 @@ export function NotificationRealtimeProvider({
           payload.officeType,
         );
       }
-      console.log("Connection: ", payload);
 
       // Delegate the query invalidation to the dedicated details-page handler so
       // both admin and division viewers of this document refetch their details

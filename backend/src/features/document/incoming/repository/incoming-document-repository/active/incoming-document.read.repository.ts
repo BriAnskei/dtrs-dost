@@ -74,6 +74,7 @@ export class IncomingDocumentsReadRepository {
       .where("document.id = :incomingDocumentId", {
         incomingDocumentId,
       })
+      .andWhere("document.archived_at IS NULL")
       .getRawOne<IncomingDocumentDetailsRaw>();
 
     if (!raw) {
@@ -404,8 +405,11 @@ export class IncomingDocumentsReadRepository {
     });
   }
 
-  async findByIdWithFile(id: string): Promise<IncomingDocumentEntity | null> {
-    return await this.repository.findOne({
+  async findByIdWithFile(
+    id: string,
+    manager?: EntityManager,
+  ): Promise<IncomingDocumentEntity | null> {
+    return (manager?.getRepository(IncomingDocumentEntity) ?? this.repository).findOne({
       where: { id },
       relations: {
         document_file: true,
@@ -432,6 +436,7 @@ export class IncomingDocumentsReadRepository {
         .leftJoinAndSelect("documentFile.uploader", "uploader")
         .leftJoinAndSelect("incoming.assignment_counts", "assignmentCounts")
         .where("incoming.id = :id", { id })
+        .andWhere("incoming.archived_at IS NULL")
         .getOne(),
 
       this.repository
@@ -439,6 +444,7 @@ export class IncomingDocumentsReadRepository {
         .leftJoin("incoming.routings", "routing")
         .select("COUNT(routing.id)", "assigned_division_count")
         .where("incoming.id = :id", { id })
+        .andWhere("incoming.archived_at IS NULL")
         .getRawOne<{ assigned_division_count: string }>(),
     ]);
 

@@ -72,7 +72,6 @@ export function useDivisionOutgoingDocumentsTable() {
     if (hasNextPage && !isFetchingNextPage) fetchNextPage();
   }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
 
-  // TODO: details page will be implemented later; route is a placeholder.
   const openDetails = useCallback(
     (doc: DivisionOutgoingDocument) => navigate(`/outgoing-route/${doc.id}`),
     [navigate],

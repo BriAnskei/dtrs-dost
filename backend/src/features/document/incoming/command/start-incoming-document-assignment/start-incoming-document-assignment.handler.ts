@@ -14,8 +14,8 @@ import {
   OfficeType,
 } from "../../entities/incoming-document-assignment.entity";
 import { AssignmentStatus } from "../../enums/assignment-status.enum";
-import { IncomingDocumentAssignmentsReadRepository } from "../../repository/incoming-document-assignment-repository/incoming-document-assignment.read.repository";
 import { IncomingDocumentAssignmentsWriteRepository } from "../../repository/incoming-document-assignment-repository/incoming-document-assignment.write.repository";
+import { IncomingDocumentsReadRepository } from "../../repository/incoming-document-repository/active/incoming-document.read.repository";
 import { IncomingDocumentRoutingRepository } from "../../repository/incoming-document-routing-repository";
 import { AssignmentCounterService } from "../../services/assignment-counter.service";
 import { IncomingDocumentActivityService } from "../../services/incoming-document-activity.service";
@@ -28,7 +28,6 @@ export class StartIncomingDocumentAssignmentHandler
 {
   constructor(
     private readonly dataSource: DataSource,
-    private readonly readRepository: IncomingDocumentAssignmentsReadRepository,
     private readonly writeRepository: IncomingDocumentAssignmentsWriteRepository,
     private readonly routingRepository: IncomingDocumentRoutingRepository,
     private readonly counterService: AssignmentCounterService,
@@ -36,6 +35,7 @@ export class StartIncomingDocumentAssignmentHandler
     private readonly divisionService: DivisionService,
     private readonly adminNotification: AdminNotificationService,
     private readonly realtimePublisher: NotificationRealtimePublisher,
+    private readonly incomingReadRepository: IncomingDocumentsReadRepository,
   ) {}
 
   async execute(command: StartIncomingDocumentAssignmentCommand): Promise<void> {
@@ -54,21 +54,39 @@ export class StartIncomingDocumentAssignmentHandler
 
       this.validatePendingStatus(assignment);
 
+      const division = await this.divisionService.findById(divisionId, manager);
+
+      if (!division) throw new NotFoundException("Division does not exist");
+
+      const incomingDocument = await this.incomingReadRepository.findByIdWithFile(
+        assignment.incoming_document_id,
+        manager,
+      );
+
+      if (!incomingDocument)
+        throw new NotFoundException("Incoming Document does not exist");
+
       await this.startAssignment(assignmentId, manager);
 
       await this.updateCounters(assignment, manager);
 
-      await this.logAcknowledgement(assignment, divisionId, actorId, manager);
+      await this.logAcknowledgement(
+        assignment,
+        division.id,
+        divisionId,
+        actorId,
+        manager,
+      );
 
       const notification =
         await this.adminNotification.notifyDivisionAssignmentAcknowledged(
           {
-            documentId: assignment.incoming_document.id,
+            documentId: assignment.incoming_document_id,
             assignmentId: assignment.id,
-            documentCode: assignment.incoming_document.document_file.code,
-            subject: assignment.incoming_document.subject,
-            divisionId: assignment.division_id,
-            divisionName: assignment.division?.division_name ?? "",
+            documentCode: incomingDocument.document_file.code,
+            subject: incomingDocument.subject,
+            divisionId: division.id,
+            divisionName: division.division_name,
             noticeOfAction: assignment.notice_of_action,
             noticeDescription: assignment.notice_description,
             actorId,
@@ -112,7 +130,7 @@ export class StartIncomingDocumentAssignmentHandler
     assignmentId: string,
     manager: EntityManager,
   ): Promise<IncomingDocumentAssignmentEntity> {
-    const assignment = await this.readRepository.findById(assignmentId, manager);
+    const assignment = await this.writeRepository.findForUpdate(assignmentId, manager);
 
     if (!assignment) {
       throw new NotFoundException(
@@ -188,19 +206,18 @@ export class StartIncomingDocumentAssignmentHandler
 
   private async logAcknowledgement(
     assignment: IncomingDocumentAssignmentEntity,
+    divisionName: string,
     divisionId: string,
     actorId: string,
     manager: EntityManager,
   ): Promise<void> {
-    const division = await this.divisionService.findById(divisionId);
-
     await this.activityService.assignmentAcknowledged(manager, {
       incomingDocumentId: assignment.incoming_document_id,
       assignmentId: assignment.id,
       actorId,
       officeType: assignment.office_type,
       divisionId,
-      divisionName: division.division_name,
+      divisionName,
       noticeOfAction: assignment.notice_of_action,
     });
   }

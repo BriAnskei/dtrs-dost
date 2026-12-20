@@ -1,8 +1,8 @@
 import { useCallback } from "react";
 import { useParams } from "react-router";
-import { useOutgoingDocumentDetails } from "../../shared/hooks/api/use-outgoing-document-details";
 import { useOutgoingDocumentFile } from "../../shared/hooks/api/use-outgoing-document-file";
 import type { OutgoingDocumentFileState } from "../../shared/types/outgoing-document-file.state.type";
+import { useDivisionOutgoingDocumentDetails } from "./api/use-outgoing-document-by-routing-id";
 
 /** Characters that aren't allowed in file names on common OSes. */
 const INVALID_FILE_NAME_CHARS = /[\\/:*?"<>|]+/g;
@@ -17,7 +17,12 @@ const INVALID_FILE_NAME_CHARS = /[\\/:*?"<>|]+/g;
  */
 export function useDivisionOutgoingDocumentDetailsPage() {
   const { id = "" } = useParams<{ id: string }>();
-  const { data: doc, isLoading, isError, refetch } = useOutgoingDocumentDetails(id);
+  const {
+    data: doc,
+    isLoading,
+    isError,
+    refetch,
+  } = useDivisionOutgoingDocumentDetails(id);
 
   const fileQuery = useOutgoingDocumentFile({ id, enabled: Boolean(id) });
   const { refetch: refetchFile } = fileQuery;

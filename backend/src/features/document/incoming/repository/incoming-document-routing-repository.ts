@@ -52,7 +52,8 @@ export class IncomingDocumentRoutingRepository {
         "documentFile.id",
         "documentFile.code",
       ])
-      .where("routing.division_id = :divisionId", { divisionId });
+      .where("routing.division_id = :divisionId", { divisionId })
+      .andWhere("incoming.archived_at IS NULL");
 
     this.applySearch(queryBuilder, search);
     this.applyStatusFilter(queryBuilder, status);
