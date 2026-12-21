@@ -10,6 +10,7 @@ import ProtectedRoute from "../features/auth/authorization/protectedRoute";
 import RoleRoute from "../features/auth/authorization/RoleRoutes";
 import AdminDashboard from "../features/dashboards/admin/components/AdminDashboard";
 import DivisionDashboard from "../features/dashboards/division/components/DivisionDashboard";
+import ReceiverDashboard from "../features/dashboards/reciever/components/RecieverDashboard";
 import SuperAdminDashboard from "../features/dashboards/super-admin/components/SuperAdminDashboard";
 import DisabledUsersPage from "../features/disabled-user-management/components/DisabledUsersPage";
 import DivisionManagementPage from "../features/divisions/components/DivisionManagementPage";
@@ -34,7 +35,6 @@ import OutgoingDocumentsPage from "../features/documents/outgoing/list/component
 import NotificationPage from "../features/notifications/notification-feed/components/NotificationPage";
 import UserManagementPage from "../features/user-management/components/UserManagementPage";
 import AppLayout from "../layout/AppLayout";
-import ReceiverDashboard from "../pages/Dashboard/ReceiverDashboard";
 import InvalidDocumentPage from "../pages/document/InvalidDocumentPage";
 import SystemLogsPage from "../pages/Logs/SystemLogsPage";
 import NotFound from "../pages/OtherPage/NotFound";

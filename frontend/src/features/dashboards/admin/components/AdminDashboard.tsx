@@ -3,12 +3,13 @@ import PageMeta from "../../../../components/common/PageMeta";
 import { useUser } from "../../../../context/currentUser/use-user";
 import { formatDisplayName } from "../../../../utils/formant-display-name";
 import AdminAssignmentFeed from "../../shared/components/assignments-tab/SuperAdminAssignmentFeed";
+import DivisionWorkload from "../../shared/components/division-workload/DivisionWorkload";
 import { useDashboardTab } from "../../shared/hooks/use-dashboard-tab";
 import AdminOverview from "./AdminOverview";
 import DashboardTabs, { type TabItem } from "./DashboardTabs";
 
 // Module-level constants so the hook gets a referentially stable array.
-const ADMIN_TABS = ["overview", "assignments"] as const;
+const ADMIN_TABS = ["overview", "assignments", "division-workload"] as const;
 type DashboardTab = (typeof ADMIN_TABS)[number];
 const DEFAULT_ADMIN_TAB: DashboardTab = "overview";
 
@@ -27,10 +28,12 @@ const TAB_DESCRIPTIONS: Record<DashboardTab, string> = {
     "Here's a summary of incoming and outgoing documents, their statuses and the validation queue.",
   assignments:
     "Every assignment created across incoming documents, with its latest action.",
+  "division-workload": "Documents routed and assignment progress for each division.",
 };
 
 const tabs: TabItem<DashboardTab>[] = [
   { id: "overview", label: "Overview" },
+  { id: "division-workload", label: "Division Workload" },
   { id: "assignments", label: "Assignment Activity" },
 ];
 
@@ -96,6 +99,9 @@ export default function AdminDashboard() {
               <AdminAssignmentFeed />
             </div>
           )}
+
+          {/* DivisionWorkload brings its own summary cards and panel, so no wrapper here. */}
+          {activeTab === "division-workload" && <DivisionWorkload />}
         </div>
       </div>
     </>
