@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import PageMeta from "../../../../components/common/PageMeta";
 import DashboardTabs, { type TabItem } from "../../division/components/DivisionTabs";
 import AdminAssignmentFeed from "../../shared/components/assignments-tab/SuperAdminAssignmentFeed";
+import DivisionWorkload from "../../shared/components/division-workload/DivisionWorkload";
 import {
   DEFAULT_SUPER_ADMIN_TAB,
   SUPER_ADMIN_TABS,
@@ -15,6 +16,7 @@ const ID_PREFIX = "sa-tab";
 
 const tabs: TabItem<SuperAdminTab>[] = [
   { id: "overview", label: "Overview" },
+  { id: "divisions", label: "Division Workload" },
   { id: "assignments", label: "Assignment Activity" },
 ];
 
@@ -36,7 +38,7 @@ export default function SuperAdminDashboard() {
     <>
       <PageMeta
         title="Super Admin Dashboard | Document Tracking System"
-        description="Full system visibility — user statistics, document overview, and assignment activity across all offices."
+        description="Full system visibility — user statistics, document overview, division workload, and assignment activity across all offices."
       />
 
       <DashboardTabs
@@ -72,6 +74,12 @@ export default function SuperAdminDashboard() {
               <SystemDocumentOverview />
             </div>
           </>
+        )}
+
+        {activeTab === "divisions" && (
+          <div className="col-span-12">
+            <DivisionWorkload />
+          </div>
         )}
 
         {activeTab === "assignments" && (

@@ -47,12 +47,19 @@ export interface DateRangeFilterProps<TField extends string = string> {
 
 type Side = "start" | "end";
 type Draft = { start: string; end: string };
+type Placement = "bottom" | "top" | "left" | "right";
 
 // Width / horizontal padding are added per state (icon-only vs. active) below.
 const TRIGGER_CLASS =
   "flex items-center gap-2 py-2 text-left text-theme-sm rounded-lg border bg-white text-gray-700 hover:border-secondary/40 focus:outline-none focus:ring-2 focus:ring-secondary/40 focus:border-secondary dark:bg-white/3 dark:text-gray-200 transition disabled:opacity-60 disabled:cursor-not-allowed";
 
 const VIEWPORT_MARGIN = 8;
+const PANEL_GAP = 6;
+
+// Order in which placements are tried; the first one where the whole panel fits wins.
+const PLACEMENT_ORDER: Placement[] = ["bottom", "top", "left", "right"];
+
+const clamp = (n: number, min: number, max: number) => Math.max(min, Math.min(n, max));
 
 const formatDay = (iso: string) =>
   iso
@@ -89,6 +96,9 @@ export default function DateRangeFilter<TField extends string = string>({
   const panelRef = useRef<HTMLDivElement>(null);
   const calendarInputRef = useRef<HTMLInputElement>(null);
   const fpRef = useRef<Instance | null>(null);
+  // The placement currently in use. It is tried first on every re-fit so the panel
+  // doesn't jump around when its size changes (e.g. the Apply button appears).
+  const placementRef = useRef<Placement | null>(null);
 
   // The calendar is created once per open; it reads the latest state through refs.
   const valueRef = useRef(value);
@@ -112,6 +122,7 @@ export default function DateRangeFilter<TField extends string = string>({
     setActive("start");
     setShowPresets(false);
     setPos(null);
+    placementRef.current = null;
     setOpen(true);
   };
 
@@ -181,7 +192,11 @@ export default function DateRangeFilter<TField extends string = string>({
     else fp.redraw();
   }, [open, draft, active]);
 
-  // 2) Position the panel under the trigger (flip above / clamp to the viewport).
+  // 2) Position the panel next to the trigger. Placements are tried in order
+  // (below -> above -> left -> right) and the first one where the WHOLE panel fits is used.
+  // Left/right placements slide along the trigger's edge so the panel stays on screen.
+  // If nothing fits (tiny viewports) the roomier of above/below is used and clamped into
+  // the viewport; the panel has a max height and scrolls internally.
   const reposition = useCallback(() => {
     const trigger = triggerRef.current;
     const panel = panelRef.current;
@@ -189,18 +204,63 @@ export default function DateRangeFilter<TField extends string = string>({
 
     const rect = trigger.getBoundingClientRect();
     const { width, height } = panel.getBoundingClientRect();
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
 
-    // Open left-aligned with the trigger; if that would run off the right edge,
-    // align the panel's right edge with the trigger's instead, then clamp to the viewport.
-    const maxLeft = window.innerWidth - width - VIEWPORT_MARGIN;
-    const preferred = rect.left <= maxLeft ? rect.left : rect.right - width;
-    const left = Math.max(VIEWPORT_MARGIN, Math.min(preferred, maxLeft));
-    const below = rect.bottom + 6;
-    const above = rect.top - 6 - height;
-    const fitsBelow = below + height <= window.innerHeight - VIEWPORT_MARGIN;
-    const top = !fitsBelow && above >= VIEWPORT_MARGIN ? above : below;
+    const maxLeft = vw - width - VIEWPORT_MARGIN;
+    const maxTop = vh - height - VIEWPORT_MARGIN;
+    const clampLeft = (n: number) => clamp(n, VIEWPORT_MARGIN, maxLeft);
+    const clampTop = (n: number) => clamp(n, VIEWPORT_MARGIN, maxTop);
 
-    setPos({ top, left });
+    // Free space on each side of the trigger, after the gap and the viewport margin.
+    const space: Record<Placement, number> = {
+      bottom: vh - rect.bottom - PANEL_GAP - VIEWPORT_MARGIN,
+      top: rect.top - PANEL_GAP - VIEWPORT_MARGIN,
+      left: rect.left - PANEL_GAP - VIEWPORT_MARGIN,
+      right: vw - rect.right - PANEL_GAP - VIEWPORT_MARGIN,
+    };
+
+    const fits: Record<Placement, boolean> = {
+      bottom: height <= space.bottom,
+      top: height <= space.top,
+      left: width <= space.left,
+      right: width <= space.right,
+    };
+
+    // Left-aligned with the trigger; if that runs off the right edge, right-aligned instead.
+    const alignedLeft = clampLeft(rect.left <= maxLeft ? rect.left : rect.right - width);
+    // Top-aligned with the trigger, slid up/down to stay inside the viewport.
+    const alignedTop = clampTop(rect.top);
+
+    const coordsFor = (placement: Placement) => {
+      switch (placement) {
+        case "bottom":
+          return { top: clampTop(rect.bottom + PANEL_GAP), left: alignedLeft };
+        case "top":
+          return { top: clampTop(rect.top - PANEL_GAP - height), left: alignedLeft };
+        case "left":
+          return { top: alignedTop, left: clampLeft(rect.left - PANEL_GAP - width) };
+        case "right":
+          return { top: alignedTop, left: clampLeft(rect.right + PANEL_GAP) };
+      }
+    };
+
+    // Keep the current placement while it still fits, so the panel doesn't flip
+    // back and forth as its height changes.
+    const current = placementRef.current;
+    const candidates = current
+      ? [current, ...PLACEMENT_ORDER.filter((p) => p !== current)]
+      : PLACEMENT_ORDER;
+    const chosen = candidates.find((p) => fits[p]);
+
+    const placement: Placement = chosen ?? (space.bottom >= space.top ? "bottom" : "top");
+    // Only remember a placement that truly fit; a forced fallback is re-evaluated next time.
+    placementRef.current = chosen ?? null;
+
+    const { top, left } = coordsFor(placement);
+    setPos((prev) =>
+      prev && prev.top === top && prev.left === left ? prev : { top, left },
+    );
   }, []);
 
   useLayoutEffect(() => {

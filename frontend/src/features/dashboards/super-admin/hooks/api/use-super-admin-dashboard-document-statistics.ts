@@ -1,9 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
+import type { DashboardDateRangeFilter } from "../../../shared/types/date-range-type";
 import { superAdminDashboardService } from "../../service/super-admmin-dashboard.service";
-import type { SuperAdminDashboardDateFilter } from "../../types/super-admin-dashboard-document-statistics.type";
 
 export function useSuperAdminDashboardDocumentStatistics(
-  params?: SuperAdminDashboardDateFilter,
+  params?: DashboardDateRangeFilter,
 ) {
   return useQuery({
     queryKey: ["super-admin-dashboard-documents", params],

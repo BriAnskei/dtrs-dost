@@ -1,4 +1,4 @@
-import { Injectable } from "@nestjs/common";
+import { BadRequestException, Injectable } from "@nestjs/common";
 import { getDefaultDateRange } from "../../utils/date-range.util";
 import { AdminDashboardDocumentRepository } from "../repository/admin-dashboard-document.repository";
 import { AdminDashboardDocumentCountResult } from "../types/admin-dashboard-document-counts.types";
@@ -18,6 +18,9 @@ export class AdminDashboardDocumentService {
 
     const resolvedStartDate = startDate ?? defaultDateRange.startDate;
     const resolvedEndDate = endDate ?? defaultDateRange.endDate;
+    if (resolvedStartDate > resolvedEndDate) {
+      throw new BadRequestException("startDate must not be later than endDate");
+    }
 
     return this.adminDashboardDocumentRepository.getDocumentCounts(
       resolvedStartDate,
@@ -33,6 +36,10 @@ export class AdminDashboardDocumentService {
 
     const resolvedStartDate = startDate ?? defaultDateRange.startDate;
     const resolvedEndDate = endDate ?? defaultDateRange.endDate;
+
+    if (resolvedStartDate > resolvedEndDate) {
+      throw new BadRequestException("startDate must not be later than endDate");
+    }
 
     return this.adminDashboardDocumentRepository.getDocumentStatusCounts(
       resolvedStartDate,

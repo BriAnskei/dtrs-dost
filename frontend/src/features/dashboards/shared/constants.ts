@@ -7,7 +7,7 @@ import type {
 
 /* ── Dashboard tabs ─────────────────────────────────────────────── */
 
-export const SUPER_ADMIN_TABS = ["overview", "assignments"] as const;
+export const SUPER_ADMIN_TABS = ["overview", "divisions", "assignments"] as const;
 export type SuperAdminTab = (typeof SUPER_ADMIN_TABS)[number];
 export const DEFAULT_SUPER_ADMIN_TAB: SuperAdminTab = "overview";
 

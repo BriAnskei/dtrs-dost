@@ -5,7 +5,7 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 import { useEffect } from "react";
-import { incomingAssignmentDashboardService } from "../../service/incoming-assignment-dashboard.service";
+import { sharedAdminDashboardService } from "../../service/incoming-assignment-dashboard.service";
 import type { SuperAdminDashboardAssignmentFilters } from "../../types/incoming-assignment-dashbaord.type";
 
 export type AssignmentFilters = Pick<
@@ -27,7 +27,7 @@ const assignmentsPageOptions = (filters: AssignmentFilters, cursor: string | und
       cursor ?? null,
     ] as const,
     queryFn: () =>
-      incomingAssignmentDashboardService.findAllAssignments({ ...filters, cursor }),
+      sharedAdminDashboardService.findAllAssignments({ ...filters, cursor }),
     staleTime: 30_000,
   });
 
