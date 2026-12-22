@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useDebounce } from "use-debounce";
 import { useCursorPagination } from "../../../../hooks/use-cursor-pagination";
 import { DEFAULT_PAGE_SIZE } from "../constants";
@@ -13,6 +13,7 @@ export function useDocumentAuditsTable() {
   const [direction, setDirection] = useState<DocumentAuditDirection | "">("");
   const [event, setEvent] = useState<DocumentAuditEvent | "">("");
   const [pageSize, setPageSize] = useState(DEFAULT_PAGE_SIZE);
+  const desktopScrollRef = useRef<HTMLDivElement>(null);
 
   const [debouncedSearch] = useDebounce(search.trim(), 400);
 
@@ -32,16 +33,20 @@ export function useDocumentAuditsTable() {
   const { cursor, pageIndex, hasPrevious, goNext, goPrevious, goFirst } =
     useCursorPagination(resetKey);
 
-  const { data, isLoading, isFetching, isError, error, refetch } = useDocumentAudits(
-    filters,
-    cursor,
-  );
+  const { data, isLoading, isFetching, isPlaceholderData, isError, error, refetch } =
+    useDocumentAudits(filters, cursor);
+
+  // Start each new page or result set at the top of the table.
+  useEffect(() => {
+    desktopScrollRef.current?.scrollTo({ top: 0 });
+  }, [cursor, resetKey]);
 
   const audits = useMemo(() => data?.data ?? [], [data]);
-  const nextCursor = data?.nextCursor ?? null;
+  // While placeholder rows are shown, their cursor belongs to the old page.
+  const nextCursor = isPlaceholderData ? null : (data?.nextCursor ?? null);
   const hasNext = nextCursor !== null;
 
-  const hasFilters = !!search || !!direction || !!event;
+  const hasFilters = !!search.trim() || !!direction || !!event;
 
   const clearFilters = useCallback(() => {
     setSearch("");
@@ -77,5 +82,7 @@ export function useDocumentAuditsTable() {
     goFirst,
     goPrevious,
     goNext: handleNext,
+    // layout
+    desktopScrollRef,
   };
 }

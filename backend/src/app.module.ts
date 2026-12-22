@@ -17,6 +17,7 @@ import { IdempotencyCleanupService } from "./common/idempotency/idempotency-clea
 import { TypeOrmIdempotencyStore } from "./common/idempotency/stores/typeorm-idempotency.store";
 import { getDatabaseConfig } from "./config/database.config";
 import { AdminDashboardDocumentModule } from "./features/dashboard/admins/admin-dashboard-document.module";
+import { DivisionDashboardModule } from "./features/dashboard/division/division-dashboard.module";
 import { ReceiverDashboardModule } from "./features/dashboard/reciever/reciever-dashboard.module";
 import { SuperAdminDashboardModule } from "./features/dashboard/super-admin/super-admin-dashboard.module";
 import { DocumentAuditModule } from "./features/document/audit/document-audit.module";
@@ -84,6 +85,7 @@ import { UserModule } from "./features/user/user.module";
     SuperAdminDashboardModule,
     AdminDashboardDocumentModule,
     ReceiverDashboardModule,
+    DivisionDashboardModule,
   ],
   controllers: [AppController],
   providers: [AppService, TypeOrmIdempotencyStore, IdempotencyCleanupService],

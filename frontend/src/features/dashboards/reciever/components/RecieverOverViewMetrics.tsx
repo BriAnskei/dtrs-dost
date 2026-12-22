@@ -6,8 +6,8 @@ import type {
   QueueStatusKey,
 } from "../hooks/user-reciever-dashboard-overview";
 
-// TODO: set to your My Uploads route to make the cards clickable, like the admin ones.
-const MY_UPLOADS_PATH: string | undefined = undefined;
+// My Uploads route — cards navigate here on click, like the admin metric cards.
+const MY_UPLOADS_PATH = "/my-uploads";
 
 const CARD_CLASS =
   "block min-w-0 flex-auto basis-[calc(50%-0.25rem)] rounded-2xl border border-[#fee8d6] bg-[#fffaf5] p-3.5 dark:border-gray-800 dark:bg-white/[0.03] md:p-4";

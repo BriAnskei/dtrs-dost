@@ -1,4 +1,3 @@
-// components/division/DashboardTabs.tsx
 import { useRef } from "react";
 
 export interface TabItem<T extends string> {

@@ -1,4 +1,3 @@
-// components/division/DivisionStatusBreakdown.tsx
 import type { ApexOptions } from "apexcharts";
 import Chart from "react-apexcharts";
 
