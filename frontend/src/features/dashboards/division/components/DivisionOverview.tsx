@@ -1,6 +1,6 @@
 import DateRangeFilter from "../../../../components/ui/date/DateRangeFilter";
 import { useDivisionDashboardOverview } from "../hooks/use-division-dashboard-overview";
-import DivisionAssignmentStatus from "./DivisionAssginmentStatus";
+import DivisionAssignmentStatus from "./DivisionAssignmentStatus";
 import DivisionOverviewMetrics from "./DivisionOverviewMetrics";
 import PendingNoticesPanel from "./PendingNoticesPanel";
 

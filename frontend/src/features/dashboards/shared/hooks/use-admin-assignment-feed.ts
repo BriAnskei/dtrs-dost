@@ -1,7 +1,6 @@
 import { useCallback, useMemo, useState } from "react";
 import { useCursorPagination } from "../../../../hooks/use-cursor-pagination";
 import { getApiErrorMessage, isNetworkError } from "../../../../lib/api-error";
-import { formatDayLabel } from "../../../../utils/dateFormatter";
 import {
   type AssignmentStatusFilter,
   DEFAULT_ASSIGNMENT_PAGE_SIZE,
@@ -10,44 +9,9 @@ import {
   DEFAULT_OFFICE_TYPE,
   type OfficeTypeFilter,
 } from "../constants";
-import type {
-  AssignmentSort,
-  SuperAdminDashboardAssignment,
-} from "../types/incoming-assignment-dashbaord.type";
+import type { AssignmentSort } from "../types/incoming-assignment-dashbaord.type";
+import { groupAssignmentsByDay } from "../utils/group-assignments-by-day";
 import { useAdminDashboardAssignments } from "./api/use-admin-dashboard-assignments";
-
-export interface AssignmentDayGroup {
-  /** Stable key for the calendar day (local time). */
-  key: string;
-  /** "Today", "Yesterday", or e.g. "Mon, Nov 17, 2026". */
-  label: string;
-  items: SuperAdminDashboardAssignment[];
-}
-
-/**
- * The server already sorts by created_at, so grouping consecutive items by
- * local calendar day keeps the order and gives us the day headers.
- */
-function groupByDay(
-  items: SuperAdminDashboardAssignment[],
-  now: Date,
-): AssignmentDayGroup[] {
-  const groups: AssignmentDayGroup[] = [];
-
-  for (const item of items) {
-    const date = new Date(item.created_at);
-    const key = date.toDateString();
-    const last = groups[groups.length - 1];
-
-    if (last && last.key === key) {
-      last.items.push(item);
-    } else {
-      groups.push({ key, label: formatDayLabel(date, now), items: [item] });
-    }
-  }
-
-  return groups;
-}
 
 export function useAdminAssignmentsFeed() {
   const [officeType, setOfficeType] = useState<OfficeTypeFilter>(DEFAULT_OFFICE_TYPE);
@@ -75,15 +39,10 @@ export function useAdminAssignmentsFeed() {
   const { data, isLoading, isFetching, isPlaceholderData, isError, error, refetch } =
     useAdminDashboardAssignments(filters, cursor);
 
-  const assignments = useMemo<SuperAdminDashboardAssignment[]>(
-    () => data?.data ?? [],
-    [data],
-  );
-
-  const groups = useMemo(() => groupByDay(assignments, new Date()), [assignments]);
+  const assignments = useMemo(() => data?.data ?? [], [data]);
+  const groups = useMemo(() => groupAssignmentsByDay(assignments), [assignments]);
 
   const nextCursor = data?.nextCursor ?? null;
-  const hasNext = nextCursor !== null;
   const handleNext = useCallback(() => goNext(nextCursor), [goNext, nextCursor]);
 
   const hasFilters =
@@ -97,18 +56,6 @@ export function useAdminAssignmentsFeed() {
     setSort(DEFAULT_ASSIGNMENT_SORT);
   }, []);
 
-  // ---- Expanded rows (several can be open at once) ----
-  const [expandedIds, setExpandedIds] = useState<ReadonlySet<string>>(new Set());
-
-  const toggleExpanded = useCallback((id: string) => {
-    setExpandedIds((prev) => {
-      const next = new Set(prev);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
-  }, []);
-
   const errorMessage = isError
     ? isNetworkError(error)
       ? "Can't reach the server. Check your connection and try again."
@@ -116,7 +63,6 @@ export function useAdminAssignmentsFeed() {
     : null;
 
   return {
-    // data
     assignments,
     groups,
     isLoading,
@@ -125,7 +71,6 @@ export function useAdminAssignmentsFeed() {
     isError,
     errorMessage,
     refetch,
-    // filters
     officeType,
     setOfficeType,
     status,
@@ -134,17 +79,13 @@ export function useAdminAssignmentsFeed() {
     setSort,
     hasFilters,
     clearFilters,
-    // pagination
     pageIndex,
     pageSize,
     setPageSize,
     hasPrevious,
-    hasNext,
+    hasNext: nextCursor !== null,
     goFirst,
     goPrevious,
     goNext: handleNext,
-    // expand / collapse
-    expandedIds,
-    toggleExpanded,
   };
 }

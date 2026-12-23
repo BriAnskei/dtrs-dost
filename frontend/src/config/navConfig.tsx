@@ -112,7 +112,7 @@ const RECEIVER_ROUTES: NavItem[] = [
 // Division
 const DIVISION_ROUTES: NavItem[] = [
   {
-    name: "Assigned",
+    name: "Routings",
     path: "/division/routed-documents",
     icon: <AssignedDocumentsIcon />,
     roles: [4],

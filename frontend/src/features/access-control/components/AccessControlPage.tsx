@@ -10,7 +10,7 @@ export default function AccessControlPage() {
         title="Access Control | Document Tracking System"
         description="Grant admins access to User Management and control which functions they can perform."
       />
-      <PageBreadcrumb pageTitle="Access Control" />
+      <PageBreadcrumb pageTitle="Access Control" variant="single" />
       <div className="space-y-6">
         <ComponentCard>
           <UserManagementAccessTable />

@@ -8,8 +8,9 @@ import {
 import type { AssignmentSort } from "../../types/incoming-assignment-dashbaord.type";
 
 interface AdminAssignmentFiltersProps {
-  officeType: OfficeTypeFilter;
-  onOfficeTypeChange: (value: OfficeTypeFilter) => void;
+  /** Omit both office props to hide the office filter. */
+  officeType?: OfficeTypeFilter;
+  onOfficeTypeChange?: (value: OfficeTypeFilter) => void;
   status: AssignmentStatusFilter;
   onStatusChange: (value: AssignmentStatusFilter) => void;
   sort: AssignmentSort;
@@ -39,7 +40,6 @@ export default function AdminAssignmentFilters({
 }: AdminAssignmentFiltersProps) {
   return (
     <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-      {/* Status chips, same look as the User Activity filters */}
       <div role="group" aria-label="Filter by status" className="flex flex-wrap gap-2">
         {ASSIGNMENT_STATUS_OPTIONS.map((o) => (
           <button
@@ -55,18 +55,20 @@ export default function AdminAssignmentFilters({
       </div>
 
       <div className="flex flex-wrap items-center gap-3">
-        <select
-          value={officeType}
-          onChange={(e) => onOfficeTypeChange(e.target.value as OfficeTypeFilter)}
-          aria-label="Filter by office"
-          className={SELECT_CLASS}
-        >
-          {OFFICE_TYPE_OPTIONS.map((o) => (
-            <option key={o.value || "all"} value={o.value}>
-              {o.label}
-            </option>
-          ))}
-        </select>
+        {officeType !== undefined && onOfficeTypeChange && (
+          <select
+            value={officeType}
+            onChange={(e) => onOfficeTypeChange(e.target.value as OfficeTypeFilter)}
+            aria-label="Filter by office"
+            className={SELECT_CLASS}
+          >
+            {OFFICE_TYPE_OPTIONS.map((o) => (
+              <option key={o.value || "all"} value={o.value}>
+                {o.label}
+              </option>
+            ))}
+          </select>
+        )}
 
         <select
           value={sort}

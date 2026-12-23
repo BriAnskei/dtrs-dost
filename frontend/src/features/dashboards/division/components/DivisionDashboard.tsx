@@ -3,6 +3,7 @@ import PageMeta from "../../../../components/common/PageMeta";
 import { useUser } from "../../../../context/currentUser/use-user";
 import { formatDisplayName } from "../../../../utils/formant-display-name";
 import { useDashboardTab } from "../../shared/hooks/use-dashboard-tab";
+import DivisionAssignmentFeed from "./DivisionAssignmentFeed";
 import DivisionOverview from "./DivisionOverview";
 import DashboardTabs, { type TabItem } from "./DivisionTabs";
 
@@ -70,19 +71,7 @@ export default function DivisionDashboard() {
           className="min-h-0 flex-1 overflow-y-auto custom-scrollbar"
         >
           {activeTab === "overview" && <DivisionOverview />}
-
-          {activeTab === "assignments" && (
-            // TODO: implement Assignment Activity (feed of every assignment
-            // routed to this division, with its latest action).
-            <div className="rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-white/[0.03] sm:p-6">
-              <h3 className="text-lg font-semibold text-gray-800 dark:text-white/90">
-                Assignment Activity
-              </h3>
-              <p className="mt-1 text-theme-sm text-gray-500 dark:text-gray-400">
-                Coming soon.
-              </p>
-            </div>
-          )}
+          {activeTab === "assignments" && <DivisionAssignmentFeed />}
         </div>
       </div>
     </>
