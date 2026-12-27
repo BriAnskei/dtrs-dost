@@ -10,7 +10,7 @@ export default function NotificationPage() {
         title="Notifications | Document Tracking System"
         description="Document activity, assignments and account updates addressed to you."
       />
-      <PageBreadcrumb pageTitle="Notifications page" variant="single" />
+      <PageBreadcrumb pageTitle="Notification page" variant="single" />
       <div className="space-y-6">
         <ComponentCard>
           <NotificationFeed />

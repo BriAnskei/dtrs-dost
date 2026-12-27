@@ -8,8 +8,6 @@ import UserDropdown from "../features/auth/authentication/components/UserDropdow
 import NotificationDropdown from "../features/notifications/dropdown/components/NotificationDropdown";
 import { Role } from "../features/user-management/user-role-enum";
 
-// The theme toggle now lives in the sidebar footer (SidebarFooter.tsx).
-
 const AppHeader: React.FC = () => {
   const [isApplicationMenuOpen, setApplicationMenuOpen] = useState(false);
   const user = useUser();

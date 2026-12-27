@@ -11,8 +11,7 @@ import NotificationDropdownSkeleton from "./NotificationDropdownSkeleton";
 const NOTIFICATIONS_PATH = "/notification";
 
 export default function NotificationDropdown() {
-  const { notifications, unreadCount, isLoading, isError, retry } =
-    useLatestNotifications();
+  const { notifications, isLoading, isError, retry } = useLatestNotifications();
   const { data: hasUnread = false, isLoading: isCheckingUnread } =
     useHasUnreadNotifications();
   const [isOpen, setIsOpen] = useState(false);
@@ -82,12 +81,13 @@ export default function NotificationDropdown() {
       >
         {/* ── Header ── */}
         <div className="flex items-center justify-between pb-3 mb-3 border-b border-gray-100 dark:border-gray-700">
-          <h5 className="text-lg font-semibold text-gray-800 dark:text-gray-200">
+          <h5 className="flex items-center gap-2 text-lg font-semibold text-gray-800 dark:text-gray-200">
             Notifications
-            {unreadCount > 0 && (
-              <span className="ml-2 inline-flex items-center justify-center px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-orange-400 text-white">
-                {unreadCount > 9 ? "9+" : unreadCount}
-              </span>
+            {hasUnread && (
+              <>
+                <span aria-hidden="true" className="h-2 w-2 rounded-full bg-orange-400" />
+                <span className="sr-only">(unread)</span>
+              </>
             )}
           </h5>
           <button
