@@ -1,8 +1,8 @@
 import { Archive, QrCode } from "lucide-react";
 import { useEffect } from "react";
 import PageMeta from "../../../../../components/common/PageMeta";
-import { useSidebar } from "../../../../../context/SidebarContext";
 import type { KebabAction } from "../../../../../components/ui/kebab-menu/KebabMenu";
+import { useSidebar } from "../../../../../context/SidebarContext";
 import { useNotificationRealtime } from "../../../../realtime/providers/notification-realtime.provider";
 import ActivityTab from "../../shared/activity/components/ActivityTab";
 import ArchiveDocumentModal from "../../shared/archive/compomemts/ArchiveDocumentModal";

@@ -92,17 +92,35 @@ export class IncomingDocumentRoutingRepository {
   }
 
   private applySearch(queryBuilder: RoutingQueryBuilder, search?: string): void {
-    if (!search?.trim()) {
+    const term = search?.trim();
+
+    if (!term) {
       return;
     }
 
-    const term = `%${escapeLike(search.trim())}%`;
+    const escaped = escapeLike(term);
 
-    queryBuilder.andWhere("incoming.subject ILIKE :search ESCAPE '\\'", {
-      search: term,
-    });
+    queryBuilder.andWhere(
+      `incoming.id IN (
+      SELECT subject_match.id
+      FROM incoming_documents subject_match
+      WHERE subject_match.archived_at IS NULL
+        AND subject_match.subject ILIKE :search ESCAPE '\\'
+
+      UNION ALL
+
+      SELECT code_match.id
+      FROM document_files code_file
+      INNER JOIN incoming_documents code_match
+        ON code_match.document_file_id = code_file.id
+      WHERE code_match.archived_at IS NULL
+        AND code_file.code ILIKE :search ESCAPE '\\'
+    )`,
+      {
+        search: `%${escaped}%`,
+      },
+    );
   }
-
   private applyStatusFilter(
     queryBuilder: RoutingQueryBuilder,
     status?: IncomingDocumentStatus,

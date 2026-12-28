@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
+import { useSidebar } from "../../../../../context/SidebarContext";
 import { WIZARD_STEPS } from "../../constans";
 import type { DocumentDirection, FieldKey } from "../../types/extraction-types";
 import { useExtraction } from "../hooks/use-extraction";
@@ -27,6 +28,7 @@ export default function DirectUploadPanel() {
   // Reviewer edits, keyed by field. A key is present only if the field was edited.
   const [edits, setEdits] = useState<Partial<Record<FieldKey, string>>>({});
   const { phase, logs, outcome, start, reset, isRunning } = useExtraction(direction);
+  const { isExpanded, setIsExpanded } = useSidebar();
 
   // Guards against toasting / navigating if the user left the page mid-extraction.
   const mountedRef = useRef(true);
@@ -44,6 +46,21 @@ export default function DirectUploadPanel() {
     const t = window.setTimeout(() => setStep(3), 900);
     return () => window.clearTimeout(t);
   }, [step, phase]);
+
+  // On the extraction-review step (step 4 of the wizard), shrink the sidebar so
+  // the review split view has more room. When the user leaves the step, restore
+  // whatever sidebar state was active before they entered it.
+  useEffect(() => {
+    if (step !== 3) return;
+
+    const wasExpanded = isExpanded;
+    setIsExpanded(false);
+
+    return () => {
+      setIsExpanded(wasExpanded);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [step, setIsExpanded]);
 
   const goTo = (i: number) => {
     if (isRunning) return;

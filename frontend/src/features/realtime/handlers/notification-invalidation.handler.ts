@@ -1,6 +1,10 @@
 import type { QueryClient } from "@tanstack/react-query";
 import { CURRENT_USER_QUERY_KEY } from "../../../context/currentUser/use-current-user";
 import {
+  adminDashboardKeys,
+  superAdminDashboardKeys,
+} from "../constants/dashboard-query-keys";
+import {
   DIVISION_ROUTED_DOCUMENT_KEYS,
   documentQueryKeys,
 } from "../constants/document-query-keys";
@@ -18,7 +22,12 @@ const NOTIFICATION_INVALIDATION_MAP: Record<
 > = {
   // Incoming documents
   incoming_created: {
-    queryKeys: [documentQueryKeys.incoming.all, documentQueryKeys.audits.all],
+    queryKeys: [
+      documentQueryKeys.incoming.all,
+      documentQueryKeys.audits.all,
+      superAdminDashboardKeys.documents,
+      superAdminDashboardKeys.monthlyDocuments,
+    ],
   },
 
   incoming_created_from_queue: {
@@ -26,6 +35,8 @@ const NOTIFICATION_INVALIDATION_MAP: Record<
       documentQueryKeys.incoming.all,
       documentQueryKeys.queues.extracted(),
       documentQueryKeys.audits.all,
+      superAdminDashboardKeys.documents,
+      superAdminDashboardKeys.monthlyDocuments,
     ],
   },
 
@@ -35,6 +46,7 @@ const NOTIFICATION_INVALIDATION_MAP: Record<
       documentQueryKeys.incoming.details(),
       documentQueryKeys.incoming.statusHistories(),
       documentQueryKeys.incoming.activities(),
+      superAdminDashboardKeys.documents,
     ],
   },
 
@@ -44,6 +56,8 @@ const NOTIFICATION_INVALIDATION_MAP: Record<
       documentQueryKeys.outgoing.all,
       documentQueryKeys.outgoing.detail(),
       documentQueryKeys.audits.all,
+      superAdminDashboardKeys.documents,
+      superAdminDashboardKeys.monthlyDocuments,
     ],
   },
 
@@ -52,6 +66,7 @@ const NOTIFICATION_INVALIDATION_MAP: Record<
       documentQueryKeys.outgoing.all,
       documentQueryKeys.outgoing.detail(),
       documentQueryKeys.audits.all,
+      superAdminDashboardKeys.documents,
     ],
   },
 
@@ -69,6 +84,7 @@ const NOTIFICATION_INVALIDATION_MAP: Record<
       documentQueryKeys.incoming.details(),
       documentQueryKeys.incoming.activities(),
       documentQueryKeys.incoming.assignedDivisionNoticeCounts(),
+      superAdminDashboardKeys.assignments,
     ],
   },
 
@@ -78,6 +94,7 @@ const NOTIFICATION_INVALIDATION_MAP: Record<
       documentQueryKeys.audits.all,
       documentQueryKeys.incoming.activities(),
       documentQueryKeys.incoming.assignments(),
+      superAdminDashboardKeys.assignments,
     ],
   },
 
@@ -99,6 +116,8 @@ const NOTIFICATION_INVALIDATION_MAP: Record<
 
       documentQueryKeys.division.incoming.details(),
       documentQueryKeys.division.incoming.assignments(),
+      superAdminDashboardKeys.assignments,
+      adminDashboardKeys.divisionDocumentCounts,
     ],
   },
 
@@ -109,6 +128,8 @@ const NOTIFICATION_INVALIDATION_MAP: Record<
       documentQueryKeys.incoming.assignments(),
       documentQueryKeys.incoming.activities(),
       documentQueryKeys.incoming.assignedDivisionNoticeCounts(),
+      superAdminDashboardKeys.assignments,
+      adminDashboardKeys.divisionDocumentCounts,
     ],
   },
 
