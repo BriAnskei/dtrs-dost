@@ -16,6 +16,6 @@ import { FindDocumentAuditsUseCase } from "./usecase/find-document-audits.usecas
     FindDocumentAuditsUseCase,
     DocumentAuditCleanupService,
   ],
-  exports: [DocumentAuditService],
+  exports: [DocumentAuditService, DocumentAuditCleanupService],
 })
 export class DocumentAuditModule {}

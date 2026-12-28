@@ -36,6 +36,7 @@ import { MarkNotificationAsReadUseCase } from "./usecase/mark-notification-as-re
     AdminNotificationService,
     DivisionNotificationService,
     UserNotificationService,
+    NotificationCleanupService,
   ],
 })
 export class NotificationModule {}

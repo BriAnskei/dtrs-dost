@@ -61,7 +61,7 @@ export class DivisionDashboardRepository {
         ) AS pending_assignments,
 
         (
-          SELECT COUNT(DISTINCT routing.incoming_document_id)::int
+          SELECT COUNT(*)::int
           FROM incoming_document_routings routing
           INNER JOIN incoming_documents document
             ON document.id = routing.incoming_document_id

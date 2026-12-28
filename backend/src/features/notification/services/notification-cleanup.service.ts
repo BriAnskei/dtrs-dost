@@ -1,5 +1,4 @@
 import { Injectable, Logger } from "@nestjs/common";
-import { Cron, CronExpression } from "@nestjs/schedule";
 import { DataSource } from "typeorm";
 
 @Injectable()
@@ -10,10 +9,7 @@ export class NotificationCleanupService {
 
   constructor(private readonly dataSource: DataSource) {}
 
-  @Cron(CronExpression.EVERY_1ST_DAY_OF_MONTH_AT_MIDNIGHT, {
-    waitForCompletion: true,
-  })
-  async cleanupExpiredNotifications(): Promise<void> {
+  async cleanupExpiredNotifications(): Promise<number> {
     const startedAt = Date.now();
 
     let totalDeleted = 0;
@@ -22,18 +18,18 @@ export class NotificationCleanupService {
     do {
       const deletedRows: Array<{ id: string }> = await this.dataSource.query(
         `
-            WITH expired_notifications AS (
-              SELECT id
-              FROM notifications
-              WHERE created_at < CURRENT_TIMESTAMP - INTERVAL '12 months'
-              ORDER BY created_at ASC, id ASC
-              LIMIT $1
-            )
-            DELETE FROM notifications AS notification
-            USING expired_notifications AS expired
-            WHERE notification.id = expired.id
-            RETURNING notification.id
-          `,
+          WITH expired_notifications AS (
+            SELECT id
+            FROM notifications
+            WHERE created_at < CURRENT_TIMESTAMP - INTERVAL '12 months'
+            ORDER BY created_at ASC, id ASC
+            LIMIT $1
+          )
+          DELETE FROM notifications AS notification
+          USING expired_notifications AS expired
+          WHERE notification.id = expired.id
+          RETURNING notification.id
+        `,
         [NotificationCleanupService.BATCH_SIZE],
       );
 
@@ -50,5 +46,7 @@ export class NotificationCleanupService {
     } else {
       this.logger.log(`No expired notifications found. Duration: ${duration}ms`);
     }
+
+    return totalDeleted;
   }
 }

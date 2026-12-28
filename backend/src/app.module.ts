@@ -29,6 +29,7 @@ import { NotificationModule } from "./features/notification/notification.module"
 import { NotificationRealtimeModule } from "./features/notification-realtime/notification-realtime.module";
 import { PermissionsModule } from "./features/permissions/permissions.module";
 import { UserModule } from "./features/user/user.module";
+import { CleanupJobsModule } from "./jobs/cleanup.jobs.module";
 
 @Module({
   imports: [
@@ -86,6 +87,8 @@ import { UserModule } from "./features/user/user.module";
     AdminDashboardDocumentModule,
     ReceiverDashboardModule,
     DivisionDashboardModule,
+
+    CleanupJobsModule,
   ],
   controllers: [AppController],
   providers: [AppService, TypeOrmIdempotencyStore, IdempotencyCleanupService],
