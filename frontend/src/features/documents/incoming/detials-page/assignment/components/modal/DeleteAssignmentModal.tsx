@@ -54,7 +54,7 @@ export default function DeleteAssignmentModal({
         onClick={m.requestClose}
         disabled={m.isSubmitting}
         aria-label="Close"
-        className="ml-3 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-gray-400 transition hover:bg-gray-100 hover:text-gray-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-secondary/40 disabled:opacity-50 dark:hover:bg-white/5 dark:hover:text-gray-200"
+        className="ml-3 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-gray-400 transition hover:bg-gray-100 hover:text-gray-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-secondary/40 disabled:opacity-50 dark:hover:bg-gray-900 dark:hover:text-gray-200"
       >
         <X className="h-4 w-4" aria-hidden="true" />
       </button>
@@ -77,7 +77,7 @@ export default function DeleteAssignmentModal({
         </p>
       )}
 
-      <div className="space-y-2 rounded-lg bg-gray-50 px-3 py-3 dark:bg-white/3">
+      <div className="space-y-2 rounded-lg bg-gray-50 px-3 py-3 dark:bg-gray-900">
         <div className="flex items-center justify-between gap-3">
           <span className="inline-flex min-w-0 items-center gap-1.5 text-theme-xs font-medium text-gray-600 dark:text-gray-300">
             <OfficeIcon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />

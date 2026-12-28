@@ -128,7 +128,7 @@ export default function StatusHistoryEntry({
           <p className="mb-1.5 text-theme-xs font-medium uppercase tracking-wide text-gray-400 dark:text-gray-500">
             Remarks
           </p>
-          <p className="wrap-break-word whitespace-pre-line rounded-lg bg-gray-50 px-3 py-2.5 text-theme-sm text-gray-800 dark:bg-white/3 dark:text-white/90">
+          <p className="wrap-break-word whitespace-pre-line rounded-lg bg-gray-50 px-3 py-2.5 text-theme-sm text-gray-800 dark:bg-gray-900 dark:text-white/90">
             {entry.remarks}
           </p>
         </div>
@@ -146,7 +146,7 @@ export function StatusHistoryEntrySkeleton() {
     <div className="relative space-y-1 pb-5 pl-5 last:pb-0 sm:pl-6">
       <span
         aria-hidden="true"
-        className={`${MARKER_BASE} bg-gray-200 dark:bg-white/10`}
+        className={`${MARKER_BASE} bg-gray-200 dark:bg-gray-900`}
       />
       <Skeleton width="70%" height={20} />
       <Skeleton width={120} height={16} />

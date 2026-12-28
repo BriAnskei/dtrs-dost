@@ -79,7 +79,7 @@ export default function DivisionStartAssignmentModal({
             <p className="text-theme-sm text-gray-500 dark:text-gray-400">
               Your division has received this notice of action:
             </p>
-            <p className="wrap-break-word rounded-lg bg-gray-50 px-3 py-2.5 text-theme-sm font-medium text-gray-800 dark:bg-white/3 dark:text-white/90">
+            <p className="wrap-break-word rounded-lg bg-gray-50 px-3 py-2.5 text-theme-sm font-medium text-gray-800 dark:bg-gray-900 dark:text-white/90">
               {assignment.notice_of_action}
             </p>
             <p className="text-theme-sm text-gray-500 dark:text-gray-400">

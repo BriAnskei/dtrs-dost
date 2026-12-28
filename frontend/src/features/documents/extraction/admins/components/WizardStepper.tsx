@@ -95,7 +95,7 @@ export default function WizardStepper({
               {i < steps.length - 1 && (
                 <span
                   aria-hidden="true"
-                  className={`mx-2 h-px flex-1 ${done ? "bg-primary" : "bg-gray-200 dark:bg-white/10"}`}
+                  className={`mx-2 h-px flex-1 ${done ? "bg-primary" : "bg-gray-200 dark:bg-gray-900"}`}
                 />
               )}
             </li>

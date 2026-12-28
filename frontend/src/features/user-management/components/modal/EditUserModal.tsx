@@ -1,8 +1,7 @@
 import Input from "../../../../components/form/input/InputField";
 import Modal from "../../../../components/Modal";
-import { ALL_ROLES } from "../../constants";
 import { useEditUserFormModal } from "../../hooks/use-edit-user-form-modal";
-import type { AssignableRole, UserFormState } from "../../types/create-user.type";
+import type { UserFormState } from "../../types/create-user.type";
 import DivisionCombobox from "../DivisionCombobox";
 
 export default function EditUserModal({
@@ -38,7 +37,7 @@ export default function EditUserModal({
             onClick={onClose}
             disabled={isSubmitting}
             aria-label="Close modal"
-            className="p-1.5 rounded-md text-gray-400 hover:text-gray-600 hover:bg-gray-100 dark:hover:bg-white/5 dark:hover:text-gray-200 transition-colors disabled:opacity-50"
+            className="p-1.5 rounded-md text-gray-400 hover:text-gray-600 hover:bg-gray-100 dark:hover:bg-gray-900 dark:hover:text-gray-200 transition-colors disabled:opacity-50"
           >
             <svg
               className="w-4 h-4"
@@ -85,65 +84,6 @@ export default function EditUserModal({
             placeholder="e.g. Highway Division Head"
             error={errors.position}
           />
-
-          <div className="flex flex-col gap-1">
-            <label
-              htmlFor="role"
-              className="text-theme-xs font-medium text-gray-600 dark:text-gray-400"
-            >
-              Role <span className="text-danger">*</span>
-            </label>
-            <select
-              id="role"
-              value={form.role}
-              onChange={(e) => {
-                const nextRole = e.target.value as AssignableRole | "";
-
-                setForm((f) => ({
-                  ...f,
-                  role: nextRole,
-                  division: nextRole === "Division" ? f.division : undefined,
-                }));
-              }}
-              className={`px-3 py-2 text-theme-sm rounded-lg border bg-white text-gray-700 focus:outline-none focus:ring-2 transition dark:bg-white/5 dark:text-gray-200 ${
-                errors.role
-                  ? "border-danger focus:ring-danger/30"
-                  : "border-gray-200 focus:ring-secondary/40 focus:border-secondary dark:border-white/8"
-              }`}
-            >
-              <option value="" disabled>
-                Select a role
-              </option>
-              {ALL_ROLES.map((r) => (
-                <option key={r} value={r}>
-                  {r}
-                </option>
-              ))}
-            </select>
-            {errors.role && (
-              <span className="text-theme-xs text-danger">{errors.role}</span>
-            )}
-            {form.role === "Super Admin" && (
-              <p className="text-theme-xs text-gray-400 dark:text-gray-500">
-                Manages documents and verifies PDF content.
-              </p>
-            )}
-            {form.role === "Admin" && (
-              <p className="text-theme-xs text-gray-400 dark:text-gray-500">
-                Provincial Engineers and Division Heads.
-              </p>
-            )}
-            {form.role === "Receiver" && (
-              <p className="text-theme-xs text-gray-400 dark:text-gray-500">
-                Updates document receipt and status.
-              </p>
-            )}
-            {form.role === "Division" && (
-              <p className="text-theme-xs text-gray-400 dark:text-gray-500">
-                Division units that submit and track documents.
-              </p>
-            )}
-          </div>
 
           {form.role === "Division" && (
             <DivisionCombobox

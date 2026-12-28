@@ -25,7 +25,7 @@ export default function NotFound() {
 
           <Link
             to="/"
-            className="inline-flex items-center justify-center rounded-lg border border-[#e2e8f0] bg-white px-5 py-3.5 text-sm font-medium text-[#475569] shadow-theme-xs hover:bg-gray-50 hover:text-gray-800 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-white/[0.03] dark:hover:text-gray-200"
+            className="inline-flex items-center justify-center rounded-lg border border-[#e2e8f0] bg-white px-5 py-3.5 text-sm font-medium text-[#475569] shadow-theme-xs hover:bg-gray-50 hover:text-gray-800 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-gray-900 dark:hover:text-gray-200"
           >
             Back to Home Page
           </Link>

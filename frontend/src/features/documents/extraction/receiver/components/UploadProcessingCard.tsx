@@ -9,7 +9,7 @@ interface Props {
 
 export default function UploadProcessingCard({ fileName, activeIdx, failed }: Props) {
   return (
-    <div className="space-y-5 rounded-xl border border-gray-200 bg-white p-5 dark:border-white/8 dark:bg-white/3">
+    <div className="space-y-5 rounded-xl border border-gray-200 bg-white p-5 dark:border-white/8 dark:bg-gray-900">
       <div className="min-w-0">
         <p className="truncate text-theme-sm font-medium text-gray-800 dark:text-white/90">
           {fileName}

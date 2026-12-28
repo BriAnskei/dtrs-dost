@@ -40,7 +40,7 @@ export default function InvalidateDocumentModal({
             onClick={onClose}
             disabled={isSubmitting}
             aria-label="Close modal"
-            className="p-1.5 rounded-md text-gray-400 hover:text-gray-600 hover:bg-gray-100 dark:hover:bg-white/5 dark:hover:text-gray-200 transition-colors"
+            className="p-1.5 rounded-md text-gray-400 hover:text-gray-600 hover:bg-gray-100 dark:hover:bg-gray-900 dark:hover:text-gray-200 transition-colors"
           >
             <svg
               className="w-4 h-4"
@@ -83,7 +83,7 @@ export default function InvalidateDocumentModal({
               onChange={(e) => setResponse(e.target.value)}
               disabled={isSubmitting}
               placeholder="e.g. The scan is unreadable. Please re-upload a clearer copy."
-              className="resize-none rounded-lg border border-gray-200 bg-white px-3 py-2 text-theme-sm text-gray-700 transition focus:border-secondary focus:outline-none focus:ring-2 focus:ring-secondary/40 disabled:opacity-50 dark:border-white/8 dark:bg-white/5 dark:text-gray-200"
+              className="resize-none rounded-lg border border-gray-200 bg-white px-3 py-2 text-theme-sm text-gray-700 transition focus:border-secondary focus:outline-none focus:ring-2 focus:ring-secondary/40 disabled:opacity-50 dark:border-white/8 dark:bg-gray-900 dark:text-gray-200"
             />
             <p className="text-theme-xs text-gray-400 dark:text-gray-500">
               Shown to the uploader so they know why it was invalidated.

@@ -1,6 +1,7 @@
 import { Archive, QrCode } from "lucide-react";
 import { useEffect } from "react";
 import PageMeta from "../../../../../components/common/PageMeta";
+import { useSidebar } from "../../../../../context/SidebarContext";
 import type { KebabAction } from "../../../../../components/ui/kebab-menu/KebabMenu";
 import { useNotificationRealtime } from "../../../../realtime/providers/notification-realtime.provider";
 import ActivityTab from "../../shared/activity/components/ActivityTab";
@@ -35,6 +36,22 @@ export default function IncomingDocumentDetailsPage() {
   } = useIncomingDocumentDetailsPage();
 
   const { joinIncomingDocument, leaveIncomingDocument } = useNotificationRealtime();
+  const { isExpanded, setIsExpanded } = useSidebar();
+
+  // While on the full details page, shrink the sidebar to the collapsed width
+  // so it auto-expands on hover. When the user leaves, restore whatever state
+  // the sidebar had before they entered (so a previously-collapsed sidebar
+  // stays collapsed instead of snapping back open).
+  useEffect(() => {
+    const wasExpanded = isExpanded;
+
+    setIsExpanded(false);
+
+    return () => {
+      setIsExpanded(wasExpanded);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [setIsExpanded]);
 
   // Join the dedicated room for this document so realtime assignment changes
   // (created for either division or main office) invalidate the details page queries.

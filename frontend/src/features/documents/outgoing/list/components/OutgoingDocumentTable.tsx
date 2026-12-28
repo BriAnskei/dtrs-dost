@@ -146,7 +146,7 @@ export default function OutgoingDocumentsTable({
           type="button"
           onClick={() => handleViewDetails(row)}
           aria-label={`View details for ${row.subject}`}
-          className="block w-full cursor-pointer rounded-xl border border-gray-200 bg-white dark:border-white/[0.08] dark:bg-white/[0.03] p-4 text-left space-y-3 transition-colors hover:bg-gray-50 dark:hover:bg-white/5 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
+          className="block w-full cursor-pointer rounded-xl border border-gray-200 bg-white dark:border-white/[0.08] dark:bg-gray-900 p-4 text-left space-y-3 transition-colors hover:bg-gray-50 dark:hover:bg-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
         >
           <span className="flex items-start justify-between gap-2">
             <span className="block min-w-0">

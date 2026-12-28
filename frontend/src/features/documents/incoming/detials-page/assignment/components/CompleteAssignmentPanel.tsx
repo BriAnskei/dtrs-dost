@@ -73,7 +73,7 @@ export default function CompleteAssignmentPanel({
         e.preventDefault();
         void f.submit();
       }}
-      className="space-y-2 rounded-lg border border-gray-200 bg-gray-50 p-3 dark:border-white/8 dark:bg-white/3"
+      className="space-y-2 rounded-lg border border-gray-200 bg-gray-50 p-3 dark:border-white/8 dark:bg-gray-900"
     >
       <label htmlFor={textareaId} className={labelClass}>
         Action taken <span className="text-error-500">*</span>

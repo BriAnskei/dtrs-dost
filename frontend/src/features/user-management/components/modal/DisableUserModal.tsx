@@ -59,7 +59,7 @@ export default function DisableUserModal({
             onClick={onClose}
             disabled={busy}
             aria-label="Close modal"
-            className="p-1.5 rounded-md text-gray-400 hover:text-gray-600 hover:bg-gray-100 dark:hover:bg-white/5 dark:hover:text-gray-200 transition-colors disabled:opacity-50"
+            className="p-1.5 rounded-md text-gray-400 hover:text-gray-600 hover:bg-gray-100 dark:hover:bg-gray-900 dark:hover:text-gray-200 transition-colors disabled:opacity-50"
           >
             <svg
               className="w-4 h-4"

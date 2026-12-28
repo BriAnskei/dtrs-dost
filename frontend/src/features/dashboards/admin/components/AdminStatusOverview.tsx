@@ -170,7 +170,7 @@ function StatusGroup({
     <section
       aria-label={`${title} documents by status`}
       aria-busy={isLoading}
-      className="rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-white/[0.03]"
+      className="rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-gray-900"
     >
       {/* Header: icon + title/subtitle + link to the list page */}
       <div className="flex items-center justify-between gap-3 border-b border-gray-100 pb-4 dark:border-white/[0.05]">
@@ -193,7 +193,7 @@ function StatusGroup({
         <Link
           to={path}
           aria-label={`View all ${title.toLowerCase()} documents`}
-          className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-secondary/40 dark:text-gray-400 dark:hover:bg-white/[0.06] dark:hover:text-white/90"
+          className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-secondary/40 dark:text-gray-400 dark:hover:bg-gray-900 dark:hover:text-white/90"
         >
           <ArrowUpRightIcon className="size-5" />
         </Link>

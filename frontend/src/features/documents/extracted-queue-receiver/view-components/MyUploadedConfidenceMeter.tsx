@@ -31,7 +31,7 @@ export default function MyUploadedConfidenceMeter({ field, align = "right" }: Pr
           aria-valuemax={100}
           aria-valuenow={effective ?? undefined}
           aria-valuetext={effective == null ? "Not available" : `${effective}%`}
-          className="h-1 flex-1 overflow-hidden rounded-full bg-gray-100 dark:bg-white/8"
+          className="h-1 flex-1 overflow-hidden rounded-full bg-gray-100 dark:bg-gray-900"
         >
           <div
             className={`h-full rounded-full ${

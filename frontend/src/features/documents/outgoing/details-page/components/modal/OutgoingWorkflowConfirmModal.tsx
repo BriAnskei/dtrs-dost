@@ -73,7 +73,7 @@ const DEFAULT_COPY: TransitionCopy = {
 };
 
 const TONE_ICON_CLASS: Record<TransitionCopy["tone"], string> = {
-  primary: "bg-primary/10 text-primary dark:bg-white/10 dark:text-secondary",
+  primary: "bg-primary/10 text-primary dark:bg-gray-900 dark:text-secondary",
   warning: "bg-warning-50 text-warning-600 dark:bg-warning-500/15 dark:text-warning-400",
 };
 
@@ -233,7 +233,7 @@ export default function OutgoingWorkflowConfirmModal({
             onClick={onClose}
             disabled={isPending}
             aria-label="Close"
-            className="ml-3 rounded-lg p-1.5 text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40 disabled:cursor-not-allowed disabled:opacity-50 dark:hover:bg-white/5 dark:hover:text-gray-200"
+            className="ml-3 rounded-lg p-1.5 text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40 disabled:cursor-not-allowed disabled:opacity-50 dark:hover:bg-gray-900 dark:hover:text-gray-200"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -249,7 +249,7 @@ export default function OutgoingWorkflowConfirmModal({
           </p>
 
           {/* Restates the request: which document, to whom, and the change. */}
-          <div className="space-y-3 rounded-xl border border-gray-200 bg-gray-50 p-4 dark:border-white/8 dark:bg-white/3">
+          <div className="space-y-3 rounded-xl border border-gray-200 bg-gray-50 p-4 dark:border-white/8 dark:bg-gray-900">
             <dl className="space-y-2 text-theme-sm">
               <div className="flex gap-3">
                 <dt className="w-20 shrink-0 text-gray-500 dark:text-gray-400">
@@ -383,7 +383,7 @@ export default function OutgoingWorkflowConfirmModal({
             type="button"
             onClick={onClose}
             disabled={isPending}
-            className="rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-theme-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40 disabled:cursor-not-allowed disabled:opacity-50 dark:border-gray-700 dark:bg-transparent dark:text-gray-300 dark:hover:bg-white/5"
+            className="rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-theme-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40 disabled:cursor-not-allowed disabled:opacity-50 dark:border-gray-700 dark:bg-transparent dark:text-gray-300 dark:hover:bg-gray-900"
           >
             Cancel
           </button>

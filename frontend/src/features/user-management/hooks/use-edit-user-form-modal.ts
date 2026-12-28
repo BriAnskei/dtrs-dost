@@ -1,7 +1,5 @@
 import { useState } from "react";
 import {
-  type AssignableRole,
-  ROLE_ID_MAP,
   type UserFormState,
 } from "../types/create-user.type";
 import type { UpdateUserPayload } from "../types/update-user.type";
@@ -27,9 +25,6 @@ export function useEditUserFormModal(
   function validate(): Partial<Record<keyof UserFormState, string>> {
     const e: Partial<Record<keyof UserFormState, string>> = {};
     if (!form.name.trim()) e.name = "Name is required.";
-    if (!form.role) e.role = "Role is required.";
-    if (form.role === "Division" && !form.division?.trim())
-      e.division = "Division is required.";
     if (!form.email.trim()) e.email = "Email is required.";
     else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email))
       e.email = "Enter a valid email.";
@@ -44,14 +39,6 @@ export function useEditUserFormModal(
 
     if (form.name !== initial.name) {
       payload.full_name = form.name;
-    }
-
-    if (form.role !== initial.role) {
-      payload.role_id = String(ROLE_ID_MAP[form.role as AssignableRole]);
-    }
-
-    if (form.role === "Division" && form.division !== initial.division) {
-      payload.division = form.division;
     }
 
     if (form.position !== initial.position) {

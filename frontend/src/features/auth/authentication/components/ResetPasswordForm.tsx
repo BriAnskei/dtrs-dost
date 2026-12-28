@@ -100,7 +100,7 @@ export default function ResetPasswordForm({ token }: { token: string | undefined
               className={`mb-5 flex items-center justify-between rounded-lg border px-3 py-2 text-theme-xs transition-colors ${
                 isUrgent
                   ? "border-danger/30 bg-danger/5 text-danger"
-                  : "border-gray-200 bg-gray-5 text-gray-500 dark:border-white/8 dark:bg-white/[0.03] dark:text-gray-400"
+                  : "border-gray-200 bg-gray-5 text-gray-500 dark:border-white/8 dark:bg-gray-900 dark:text-gray-400"
               }`}
             >
               <span>{isUrgent ? "Link expiring soon" : "This link will expire"}</span>

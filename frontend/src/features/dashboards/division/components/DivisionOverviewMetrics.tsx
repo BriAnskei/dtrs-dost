@@ -37,7 +37,7 @@ function formatTurnaround(days: number | null | undefined): string | undefined {
 }
 
 const CARD_CLASS =
-  "min-w-0 rounded-2xl border border-[#fee8d6] bg-[#fffaf5] p-3.5 dark:border-gray-800 dark:bg-white/[0.03] md:p-4";
+  "min-w-0 rounded-2xl border border-[#fee8d6] bg-[#fffaf5] p-3.5 dark:border-gray-800 dark:bg-gray-900 md:p-4";
 
 interface MetricCard {
   label: string;

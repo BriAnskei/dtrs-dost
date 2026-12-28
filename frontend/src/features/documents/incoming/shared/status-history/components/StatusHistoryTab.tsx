@@ -192,7 +192,7 @@ export default function StatusHistoryTab({
 
   return (
     <section className="space-y-4" aria-label="Status history">
-      <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white dark:border-white/8 dark:bg-white/3">
+      <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white dark:border-white/8 dark:bg-gray-900">
         {/* Header: description on the left, date filter on the right. The filter
             is just a calendar icon until a range is applied. */}
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-gray-200 p-4 dark:border-white/8">

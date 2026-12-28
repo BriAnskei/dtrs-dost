@@ -250,7 +250,7 @@ export default function ActionAssignmentsTab({
 
   return (
     <section className="space-y-4" aria-label="Action assignments">
-      <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white dark:border-white/8 dark:bg-white/3">
+      <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white dark:border-white/8 dark:bg-gray-900">
         {/* Header block: description + add button on top, then the search/filter row.
             One shared container, so there's no divider between them. */}
         <div className="space-y-4 border-b border-gray-200 p-4 dark:border-white/8">

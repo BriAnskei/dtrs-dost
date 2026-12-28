@@ -54,7 +54,7 @@ export default function KebabMenu({
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className="p-1.5 rounded-md text-gray-400 hover:text-gray-600 hover:bg-gray-100 dark:hover:bg-white/[0.06] dark:hover:text-gray-200 transition-colors focus:outline-none"
+        className="p-1.5 rounded-md text-gray-400 hover:text-gray-600 hover:bg-gray-100 dark:hover:bg-gray-900 dark:hover:text-gray-200 transition-colors focus:outline-none"
         title={title}
       >
         {icon ?? <MoreVertical className="w-5 h-5" />}
@@ -81,7 +81,7 @@ export default function KebabMenu({
                     ? "opacity-50 cursor-not-allowed text-gray-400 dark:text-gray-500"
                     : action.danger
                       ? "text-danger hover:bg-red-50 dark:hover:bg-red-500/10"
-                      : "text-gray-700 dark:text-gray-300 hover:bg-gray-5 dark:hover:bg-white/[0.05]"
+                      : "text-gray-700 dark:text-gray-300 hover:bg-gray-5 dark:hover:bg-gray-900"
                 }`}
             >
               {action.icon}

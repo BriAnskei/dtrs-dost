@@ -79,7 +79,7 @@ export default function AppShellSkeleton() {
         {/* ── Main column ─────────────────────────────────────── */}
         <div className="flex-1 lg:ml-[220px]">
           {/* Header */}
-          <header className="sticky top-0 z-10 flex h-16 w-full items-center justify-between border-b border-gray-200 bg-white px-4 lg:px-6">
+          <header className="sticky top-0 z-10 flex h-16 w-full items-center justify-between border-b border-gray-200 bg-white px-4 lg:px-6 dark:border-gray-800 dark:bg-gray-900">
             <div className="hidden lg:block">
               <Skeleton width={430} height={40} borderRadius={8} />
             </div>
@@ -102,7 +102,7 @@ export default function AppShellSkeleton() {
             <Skeleton height={64} borderRadius={12} className="mb-4" />
 
             {/* Tab pills */}
-            <div className="mb-4 flex w-fit gap-1 rounded-lg border border-gray-200 bg-gray-50 p-1">
+            <div className="mb-4 flex w-fit gap-1 rounded-lg border border-gray-200 bg-gray-50 p-1 dark:border-white/8 dark:bg-gray-900">
               <Skeleton width={90} height={28} borderRadius={6} />
               <Skeleton width={90} height={28} borderRadius={6} />
             </div>

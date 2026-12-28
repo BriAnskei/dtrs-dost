@@ -47,7 +47,7 @@ export default function PermanentDeleteUserModal({
             type="button"
             onClick={onClose}
             disabled={isDeleting}
-            className="px-4 py-2 text-theme-sm font-medium text-gray-600 hover:bg-gray-100 rounded-lg transition-colors dark:text-gray-300 dark:hover:bg-white/[0.06] disabled:opacity-40 disabled:cursor-not-allowed"
+            className="px-4 py-2 text-theme-sm font-medium text-gray-600 hover:bg-gray-100 rounded-lg transition-colors dark:text-gray-300 dark:hover:bg-gray-900 disabled:opacity-40 disabled:cursor-not-allowed"
           >
             Cancel
           </button>

@@ -8,7 +8,7 @@ import ConflictList, { countMatches } from "../ConflictList";
 const primaryBtn =
   "inline-flex items-center justify-center gap-2 px-4 py-2 text-theme-sm font-medium text-white bg-primary hover:bg-primary/90 rounded-lg transition-colors whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-primary";
 const secondaryBtn =
-  "px-4 py-2 text-theme-sm rounded-lg border border-gray-200 bg-white text-gray-700 hover:border-secondary/40 transition disabled:opacity-50 disabled:cursor-not-allowed dark:border-white/8 dark:bg-white/3 dark:text-gray-200";
+  "px-4 py-2 text-theme-sm rounded-lg border border-gray-200 bg-white text-gray-700 hover:border-secondary/40 transition disabled:opacity-50 disabled:cursor-not-allowed dark:border-white/8 dark:bg-gray-900 dark:text-gray-200";
 // Deliberately an outline, not a filled button: forcing must not be the eye-catching action.
 const forceBtn =
   "inline-flex items-center justify-center gap-2 px-4 py-2 text-theme-sm font-medium rounded-lg border border-warning-300 bg-white text-warning-700 hover:bg-warning-50 transition whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed dark:border-warning-500/40 dark:bg-transparent dark:text-warning-400 dark:hover:bg-warning-500/10";
@@ -193,7 +193,7 @@ export default function SaveOutgoingModal({
                 </p>
               </div>
 
-              <div className="flex items-center justify-between gap-3 rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 dark:border-white/8 dark:bg-white/3">
+              <div className="flex items-center justify-between gap-3 rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 dark:border-white/8 dark:bg-gray-900">
                 <div className="min-w-0">
                   <p className="text-theme-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">
                     Document code
@@ -243,7 +243,7 @@ export default function SaveOutgoingModal({
               {/* Covers both a plain failure and a failed forced save (no conflict view to show it in). */}
               {errorMessage && <ErrorBanner message={errorMessage} />}
 
-              <dl className="space-y-3 rounded-xl border border-gray-200 bg-gray-50 p-3 dark:border-white/8 dark:bg-white/3">
+              <dl className="space-y-3 rounded-xl border border-gray-200 bg-gray-50 p-3 dark:border-white/8 dark:bg-gray-900">
                 <SummaryRow
                   label="To"
                   value={draft.to}

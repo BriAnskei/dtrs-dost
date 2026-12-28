@@ -80,7 +80,7 @@ export default function DivisionAssignmentStatus({ data, isLoading }: Props) {
   return (
     <section
       aria-busy={isLoading}
-      className="flex h-full flex-col rounded-2xl border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-white/[0.03]"
+      className="flex h-full flex-col rounded-2xl border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-gray-900"
     >
       <div className="mb-3">
         <h3 className="text-base font-semibold text-gray-800 dark:text-white/90">
@@ -152,7 +152,7 @@ export default function DivisionAssignmentStatus({ data, isLoading }: Props) {
                       )}
                     </span>
                   </div>
-                  <div className="h-1.5 w-full rounded-full bg-gray-100 dark:bg-white/[0.05]">
+                  <div className="h-1.5 w-full rounded-full bg-gray-100 dark:bg-gray-900">
                     <div
                       className="h-1.5 rounded-full"
                       style={{

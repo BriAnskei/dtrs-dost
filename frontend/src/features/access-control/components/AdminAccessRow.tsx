@@ -112,7 +112,7 @@ export default function AdminAccessRow({
 
   return (
     <div
-      className={`border rounded-xl overflow-hidden bg-white dark:bg-white/[0.03] transition-colors ${
+      className={`border rounded-xl overflow-hidden bg-white dark:bg-gray-900 transition-colors ${
         hasChanges
           ? "border-amber-300 dark:border-amber-500/40"
           : "border-gray-200 dark:border-white/[0.08]"
@@ -122,7 +122,7 @@ export default function AdminAccessRow({
       <button
         type="button"
         onClick={() => setExpanded((v) => !v)}
-        className="w-full flex items-center gap-3 px-4 py-3.5 hover:bg-gray-50/70 dark:hover:bg-white/[0.02] transition-colors text-left"
+        className="w-full flex items-center gap-3 px-4 py-3.5 hover:bg-gray-50/70 dark:hover:bg-gray-900 transition-colors text-left"
       >
         <span
           className={`flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center text-theme-xs font-semibold ${avatarColors(admin.avatar)}`}
@@ -146,7 +146,7 @@ export default function AdminAccessRow({
             </span>
           )}
           {isSaving && (
-            <span className="text-theme-xs font-medium text-gray-500 bg-gray-100 dark:bg-white/[0.05] dark:text-gray-400 px-2 py-0.5 rounded-full">
+            <span className="text-theme-xs font-medium text-gray-500 bg-gray-100 dark:bg-gray-900 dark:text-gray-400 px-2 py-0.5 rounded-full">
               Saving…
             </span>
           )}
@@ -155,7 +155,7 @@ export default function AdminAccessRow({
               {savedGrantedCount} function{savedGrantedCount === 1 ? "" : "s"} granted
             </span>
           ) : (
-            <span className="text-theme-xs font-medium text-gray-400 bg-gray-100 dark:bg-white/[0.05] dark:text-gray-500 px-2 py-0.5 rounded-full">
+            <span className="text-theme-xs font-medium text-gray-400 bg-gray-100 dark:bg-gray-900 dark:text-gray-500 px-2 py-0.5 rounded-full">
               No access
             </span>
           )}
@@ -187,7 +187,7 @@ export default function AdminAccessRow({
                 key={perm.key}
                 className={`flex items-center justify-between gap-4 py-3 pr-4 ${
                   isMaster
-                    ? "px-4 bg-gray-50/60 dark:bg-white/[0.02]"
+                    ? "px-4 bg-gray-50/60 dark:bg-gray-900"
                     : "ml-6 pl-4 border-l-2 border-gray-100 dark:border-white/[0.06]"
                 }`}
               >
@@ -266,7 +266,7 @@ export default function AdminAccessRow({
           })}
 
           {/* Row-level save bar — scoped to this admin only */}
-          <div className="flex items-center justify-between gap-3 px-4 py-3 bg-gray-50/60 dark:bg-white/[0.02] border-t border-gray-100 dark:border-white/[0.05]">
+          <div className="flex items-center justify-between gap-3 px-4 py-3 bg-gray-50/60 dark:bg-gray-900 border-t border-gray-100 dark:border-white/[0.05]">
             <span className="text-theme-xs text-gray-400 dark:text-gray-500">
               {isSaving
                 ? "Saving your changes…"
@@ -293,7 +293,7 @@ export default function AdminAccessRow({
                 className={`px-3.5 py-1.5 text-theme-xs font-medium rounded-lg transition-colors ${
                   hasChanges && !isSaving
                     ? "text-white bg-primary hover:bg-primary/90"
-                    : "text-gray-400 bg-gray-100 dark:bg-white/[0.05] dark:text-gray-500 cursor-not-allowed"
+                    : "text-gray-400 bg-gray-100 dark:bg-gray-900 dark:text-gray-500 cursor-not-allowed"
                 }`}
               >
                 {isSaving ? "Saving…" : `Save for ${admin.name.split(" ")[0]}`}

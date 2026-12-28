@@ -162,7 +162,7 @@ export default function MyUploadedIncomingFields({ data, item }: Props) {
                   aria-expanded={isOpen}
                   aria-controls={panelId}
                   aria-label={`${isOpen ? "Hide" : "Show"} AI extraction for ${row.label}`}
-                  className="inline-flex shrink-0 items-center gap-1 rounded-md px-2 py-1 text-theme-xs text-gray-500 hover:bg-gray-100 hover:text-gray-800 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-white/90 transition-colors"
+                  className="inline-flex shrink-0 items-center gap-1 rounded-md px-2 py-1 text-theme-xs text-gray-500 hover:bg-gray-100 hover:text-gray-800 dark:text-gray-400 dark:hover:bg-gray-900 dark:hover:text-white/90 transition-colors"
                 >
                   AI extraction
                   <ChevronDown
@@ -175,7 +175,7 @@ export default function MyUploadedIncomingFields({ data, item }: Props) {
               <div
                 id={panelId}
                 hidden={!isOpen}
-                className="mt-2 space-y-3 rounded-lg border border-gray-100 bg-gray-50 p-3 dark:border-white/5 dark:bg-white/3"
+                className="mt-2 space-y-3 rounded-lg border border-gray-100 bg-gray-50 p-3 dark:border-white/5 dark:bg-gray-900"
               >
                 <div>
                   <p className="text-theme-xs text-gray-500 dark:text-gray-400">

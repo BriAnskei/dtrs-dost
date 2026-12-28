@@ -19,7 +19,7 @@ interface AssignmentActivityItemProps {
 }
 
 const FALLBACK_ICON_CLASS =
-  "bg-gray-100 text-gray-600 dark:bg-white/5 dark:text-gray-300";
+  "bg-gray-100 text-gray-600 dark:bg-gray-900 dark:text-gray-300";
 
 export default function AssignmentActivityItem({
   assignment,
@@ -123,7 +123,7 @@ export default function AssignmentActivityItem({
               aria-expanded={isExpanded}
               aria-controls={isExpanded ? panelId : undefined}
               aria-label={`${isExpanded ? "Hide" : "Show"} details for ${trackingCode}`}
-              className="inline-flex items-center gap-1 whitespace-nowrap rounded-lg border border-gray-200 px-2.5 py-1 text-theme-xs font-medium text-gray-700 transition-colors hover:bg-gray-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-secondary/40 dark:border-white/8 dark:text-gray-300 dark:hover:bg-white/5"
+              className="inline-flex items-center gap-1 whitespace-nowrap rounded-lg border border-gray-200 px-2.5 py-1 text-theme-xs font-medium text-gray-700 transition-colors hover:bg-gray-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-secondary/40 dark:border-white/8 dark:text-gray-300 dark:hover:bg-gray-900"
             >
               {isExpanded ? "Hide details" : "View details"}
               <ChevronDown

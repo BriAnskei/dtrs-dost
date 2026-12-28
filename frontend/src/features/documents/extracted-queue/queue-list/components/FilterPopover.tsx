@@ -43,7 +43,7 @@ export default function FilterPopover({
           className={`inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-theme-sm transition ${
             activeCount > 0
               ? "border-secondary/40 bg-secondary/5 text-secondary"
-              : "border-gray-200 bg-white text-gray-700 hover:bg-gray-50 dark:border-white/[0.08] dark:bg-white/[0.03] dark:text-gray-200 dark:hover:bg-white/[0.06]"
+              : "border-gray-200 bg-white text-gray-700 hover:bg-gray-50 dark:border-white/[0.08] dark:bg-gray-900 dark:text-gray-200 dark:hover:bg-gray-900"
           }`}
         >
           <Filter className="h-4 w-4" />
@@ -73,7 +73,7 @@ export default function FilterPopover({
                   className={`flex cursor-pointer items-center gap-2.5 rounded-md px-2 py-1.5 text-theme-sm transition-colors ${
                     checked
                       ? "bg-secondary/10 text-secondary"
-                      : "text-gray-700 hover:bg-gray-50 dark:text-gray-300 dark:hover:bg-white/[0.05]"
+                      : "text-gray-700 hover:bg-gray-50 dark:text-gray-300 dark:hover:bg-gray-900"
                   }`}
                 >
                   <input

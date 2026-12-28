@@ -79,7 +79,7 @@ export default function DashboardTabs<T extends string>({
                 className={`rounded-full px-2 py-0.5 text-theme-xs font-semibold ${
                   isActive
                     ? "bg-primary/10 text-primary dark:bg-secondary/15 dark:text-secondary"
-                    : "bg-gray-100 text-gray-500 dark:bg-white/[0.05] dark:text-gray-400"
+                    : "bg-gray-100 text-gray-500 dark:bg-gray-900 dark:text-gray-400"
                 }`}
               >
                 {t.count.toLocaleString()}

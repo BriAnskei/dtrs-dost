@@ -74,7 +74,7 @@ export default function ArchivedIncomingDocumentDetailsModal({
       type="button"
       onClick={() => copy("tracking no.", doc.code)}
       aria-label="Copy tracking no."
-      className="shrink-0 rounded-md p-1 text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-600 dark:hover:bg-white/5 dark:hover:text-gray-200"
+      className="shrink-0 rounded-md p-1 text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-600 dark:hover:bg-gray-900 dark:hover:text-gray-200"
     >
       {copiedKey === "tracking no." ? (
         <span className="text-theme-xs font-medium text-green-600 dark:text-green-400">
@@ -108,7 +108,7 @@ export default function ArchivedIncomingDocumentDetailsModal({
             type="button"
             onClick={onClose}
             aria-label="Close modal"
-            className="rounded-md p-1.5 text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-600 dark:hover:bg-white/5 dark:hover:text-gray-200"
+            className="rounded-md p-1.5 text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-600 dark:hover:bg-gray-900 dark:hover:text-gray-200"
           >
             <svg
               className="h-4 w-4"

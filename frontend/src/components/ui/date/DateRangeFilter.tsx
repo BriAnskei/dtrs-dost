@@ -51,7 +51,7 @@ type Placement = "bottom" | "top" | "left" | "right";
 
 // Width / horizontal padding are added per state (icon-only vs. active) below.
 const TRIGGER_CLASS =
-  "flex items-center gap-2 py-2 text-left text-theme-sm rounded-lg border bg-white text-gray-700 hover:border-secondary/40 focus:outline-none focus:ring-2 focus:ring-secondary/40 focus:border-secondary dark:bg-white/3 dark:text-gray-200 transition disabled:opacity-60 disabled:cursor-not-allowed";
+  "flex items-center gap-2 py-2 text-left text-theme-sm rounded-lg border bg-white text-gray-700 hover:border-secondary/40 focus:outline-none focus:ring-2 focus:ring-secondary/40 focus:border-secondary dark:border-gray-800 dark:bg-gray-900 dark:text-gray-200 transition disabled:opacity-60 disabled:cursor-not-allowed";
 
 const VIEWPORT_MARGIN = 8;
 const PANEL_GAP = 6;
@@ -394,7 +394,7 @@ export default function DateRangeFilter<TField extends string = string>({
           type="button"
           aria-label="Clear date range"
           onClick={() => onChange(EMPTY_RANGE)}
-          className="absolute right-1.5 top-1/2 -translate-y-1/2 inline-flex h-6 w-6 items-center justify-center rounded-md text-gray-400 hover:bg-gray-100 hover:text-danger dark:hover:bg-white/5 transition-colors"
+          className="absolute right-1.5 top-1/2 -translate-y-1/2 inline-flex h-6 w-6 items-center justify-center rounded-md text-gray-400 hover:bg-gray-100 hover:text-danger dark:hover:bg-gray-900 transition-colors"
         >
           <X className="h-3.5 w-3.5" aria-hidden="true" />
         </button>

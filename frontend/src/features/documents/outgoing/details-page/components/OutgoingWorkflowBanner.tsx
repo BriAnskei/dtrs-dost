@@ -23,7 +23,7 @@ export default function OutgoingWorkflowBanner({
   return (
     <section
       aria-label="Workflow progress"
-      className="shrink-0 rounded-2xl border border-gray-200 bg-white px-4 py-3 dark:border-gray-800 dark:bg-white/[0.03] sm:px-5"
+      className="shrink-0 rounded-2xl border border-gray-200 bg-white px-4 py-3 dark:border-gray-800 dark:bg-gray-900 sm:px-5"
     >
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
         <div className="min-w-0 flex-1 sm:max-w-xl">

@@ -135,7 +135,7 @@ export default function DivisionManagementTable({
               <select
                 value={sort}
                 onChange={(e) => setSort(e.target.value as "name_asc" | "most_users")}
-                className="px-3 py-2 text-theme-sm rounded-lg border border-gray-200 bg-white text-gray-700 focus:outline-none focus:ring-2 focus:ring-secondary/40 focus:border-secondary dark:border-white/[0.08] dark:bg-white/[0.03] dark:text-gray-200 transition"
+                className="px-3 py-2 text-theme-sm rounded-lg border border-gray-200 bg-white text-gray-700 focus:outline-none focus:ring-2 focus:ring-secondary/40 focus:border-secondary dark:border-white/[0.08] dark:bg-gray-900 dark:text-gray-200 transition"
               >
                 <option value="name_asc">Sort: Name (A–Z)</option>
                 <option value="most_users">Sort: Most Users</option>
@@ -156,7 +156,7 @@ export default function DivisionManagementTable({
         renderMobileCard={(d) => (
           <div
             key={d.id}
-            className="rounded-xl border border-gray-200 bg-white dark:border-white/[0.08] dark:bg-white/[0.03] p-4 space-y-3"
+            className="rounded-xl border border-gray-200 bg-white dark:border-white/[0.08] dark:bg-gray-900 p-4 space-y-3"
           >
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0 flex-1">

@@ -177,7 +177,7 @@ export default function ExtractedQueueTable({
                 value={sort}
                 onChange={(e) => setSort(e.target.value as ExtractedDocumentQueueSort)}
                 aria-label="Sort"
-                className="px-3 py-2 text-theme-sm rounded-lg border border-gray-200 bg-white text-gray-700 focus:outline-none focus:ring-2 focus:ring-secondary/40 focus:border-secondary dark:border-white/8 dark:bg-white/3 dark:text-gray-200 transition"
+                className="px-3 py-2 text-theme-sm rounded-lg border border-gray-200 bg-white text-gray-700 focus:outline-none focus:ring-2 focus:ring-secondary/40 focus:border-secondary dark:border-white/8 dark:bg-gray-900 dark:text-gray-200 transition"
               >
                 <option value="newest">Newest first</option>
                 <option value="oldest">Oldest first</option>
@@ -197,7 +197,7 @@ export default function ExtractedQueueTable({
       renderMobileCard={(q) => (
         <div
           key={q.id}
-          className="rounded-xl border border-gray-200 bg-white p-4 space-y-3 dark:border-white/8 dark:bg-white/3"
+          className="rounded-xl border border-gray-200 bg-white p-4 space-y-3 dark:border-white/8 dark:bg-gray-900"
         >
           <div className="flex items-start gap-3">
             <div className="min-w-0 flex-1">

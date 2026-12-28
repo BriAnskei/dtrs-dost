@@ -57,7 +57,7 @@ export default function AddUserModal({
             onClick={onClose}
             disabled={isSubmitting}
             aria-label="Close modal"
-            className="p-1.5 rounded-md text-gray-400 hover:text-gray-600 hover:bg-gray-100 dark:hover:bg-white/5 dark:hover:text-gray-200 transition-colors"
+            className="p-1.5 rounded-md text-gray-400 hover:text-gray-600 hover:bg-gray-100 dark:hover:bg-gray-900 dark:hover:text-gray-200 transition-colors"
           >
             <svg
               className="w-4 h-4"
@@ -126,7 +126,7 @@ export default function AddUserModal({
                 }));
                 setErrors((er) => ({ ...er, role: undefined, division: undefined }));
               }}
-              className={`px-3 py-2 text-theme-sm rounded-lg border bg-white text-gray-700 focus:outline-none focus:ring-2 transition dark:bg-white/5 dark:text-gray-200 ${
+              className={`px-3 py-2 text-theme-sm rounded-lg border bg-white text-gray-700 focus:outline-none focus:ring-2 transition dark:bg-gray-900 dark:text-gray-200 ${
                 errors.role
                   ? "border-danger focus:ring-danger/30"
                   : "border-gray-200 focus:ring-secondary/40 focus:border-secondary dark:border-white/8"
@@ -232,7 +232,7 @@ export default function AddUserModal({
                   type="button"
                   onClick={handleCopyPassword}
                   aria-label="Copy password"
-                  className="p-1.5 rounded-md text-gray-400 hover:text-gray-600 hover:bg-gray-100 dark:hover:bg-white/5 dark:hover:text-gray-200 transition-colors"
+                  className="p-1.5 rounded-md text-gray-400 hover:text-gray-600 hover:bg-gray-100 dark:hover:bg-gray-900 dark:hover:text-gray-200 transition-colors"
                 >
                   <CopyIcon className="size-4" />
                 </button>

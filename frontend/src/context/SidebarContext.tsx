@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useContext, useCallback, useEffect, useState } from "react";
 
 type SidebarContextType = {
   isExpanded: boolean;
@@ -8,6 +8,7 @@ type SidebarContextType = {
   openSubmenu: string | null;
   toggleSidebar: () => void;
   toggleMobileSidebar: () => void;
+  setIsExpanded: (isExpanded: boolean) => void;
   setIsHovered: (isHovered: boolean) => void;
   setActiveItem: (item: string | null) => void;
   toggleSubmenu: (item: string) => void;
@@ -62,6 +63,15 @@ export const SidebarProvider: React.FC<{ children: React.ReactNode }> = ({
     setOpenSubmenu((prev) => (prev === item ? null : item));
   };
 
+  // Lets a page (e.g. a full document details page) force the sidebar into a
+  // specific expanded/collapsed state instead of relying on the toggle.
+  // useCallback keeps the reference stable so consumer effects that depend on
+  // it don't re-run (and prematurely fire their cleanup) whenever the sidebar
+  // state itself changes.
+  const setSidebarExpanded = useCallback((next: boolean) => {
+    setIsExpanded(next);
+  }, []);
+
   return (
     <SidebarContext.Provider
       value={{
@@ -72,6 +82,7 @@ export const SidebarProvider: React.FC<{ children: React.ReactNode }> = ({
         openSubmenu,
         toggleSidebar,
         toggleMobileSidebar,
+        setIsExpanded: setSidebarExpanded,
         setIsHovered,
         setActiveItem,
         toggleSubmenu,

@@ -123,7 +123,7 @@ export default function IncomingDocumentDetailPanel({
             <button
               type="button"
               onClick={onAssignDivisions}
-              className="inline-flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-gray-200 bg-white px-4 py-2.5 text-theme-sm font-medium text-gray-700 transition hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-secondary/40 dark:border-white/8 dark:bg-white/3 dark:text-gray-200 dark:hover:bg-white/5 sm:flex-none"
+              className="inline-flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-gray-200 bg-white px-4 py-2.5 text-theme-sm font-medium text-gray-700 transition hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-secondary/40 dark:border-white/8 dark:bg-gray-900 dark:text-gray-200 dark:hover:bg-gray-900 sm:flex-none"
             >
               <GitBranch className="h-4 w-4" aria-hidden="true" />
               Assign Division
@@ -158,7 +158,7 @@ export default function IncomingDocumentDetailPanel({
                       aria-haspopup="dialog"
                       aria-label={`Change status. Current status: ${STATUS_LABEL[status]}`}
                       title="Change status"
-                      className="group -m-1 inline-flex items-center gap-1.5 rounded-full p-1 transition hover:bg-gray-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-secondary/40 dark:hover:bg-white/5"
+                      className="group -m-1 inline-flex items-center gap-1.5 rounded-full p-1 transition hover:bg-gray-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-secondary/40 dark:hover:bg-gray-900"
                     >
                       <StatusBadge config={INCOMING_STATUS_BADGE[status]} />
                       <Pencil
@@ -239,7 +239,7 @@ export default function IncomingDocumentDetailPanel({
                           {division.division_name}
                         </span>
                         <span
-                          className="shrink-0 rounded-full bg-gray-100 px-2 py-0.5 text-theme-xs font-medium text-gray-600 dark:bg-white/5 dark:text-gray-300"
+                          className="shrink-0 rounded-full bg-gray-100 px-2 py-0.5 text-theme-xs font-medium text-gray-600 dark:bg-gray-900 dark:text-gray-300"
                           title={`${division.total_assignments} assignment(s)`}
                         >
                           {division.total_assignments}

@@ -154,7 +154,7 @@ export default function ArchivedIncomingDocumentTable({
         renderMobileCard={(row) => (
           <div
             key={row.id}
-            className="rounded-xl border border-gray-200 bg-white dark:border-white/[0.08] dark:bg-white/[0.03] p-4 space-y-3"
+            className="rounded-xl border border-gray-200 bg-white dark:border-white/[0.08] dark:bg-gray-900 p-4 space-y-3"
           >
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0">

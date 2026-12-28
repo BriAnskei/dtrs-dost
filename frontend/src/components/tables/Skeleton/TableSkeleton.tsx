@@ -22,7 +22,7 @@ export default function TableSkeleton({
   scrollbarClassName = "",
 }: TableSkeletonProps) {
   return (
-    <div className="hidden md:flex md:flex-col rounded-xl border border-gray-200 bg-white dark:border-white/[0.05] dark:bg-white/[0.03] overflow-hidden">
+    <div className="hidden md:flex md:flex-col rounded-xl border border-gray-200 bg-white dark:border-white/[0.05] dark:bg-gray-900 overflow-hidden">
       <div className="w-full overflow-x-auto">
         <div
           className={`overflow-y-auto ${scrollbarClassName}`}

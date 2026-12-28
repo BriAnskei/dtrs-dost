@@ -306,7 +306,7 @@ export default function DivisionCombobox<
             if (requireSelection) setTouched(true);
           }}
           onKeyDown={handleKeyDown}
-          className={`w-full px-3 py-2 text-theme-sm rounded-lg border bg-white text-gray-700 placeholder-gray-400 focus:outline-none focus:ring-2 transition disabled:opacity-60 dark:bg-white/3 dark:text-gray-200 dark:placeholder-gray-500 ${
+          className={`w-full px-3 py-2 text-theme-sm rounded-lg border bg-white text-gray-700 placeholder-gray-400 focus:outline-none focus:ring-2 transition disabled:opacity-60 dark:bg-gray-900 dark:text-gray-200 dark:placeholder-gray-500 ${
             enhanced ? "pr-16" : ""
           } ${
             message

@@ -46,7 +46,7 @@ export default function ReceiverUploadActivity() {
   return (
     <section
       aria-busy={isLoading}
-      className="flex h-full flex-col rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-white/[0.03]"
+      className="flex h-full flex-col rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-gray-900"
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
@@ -65,7 +65,7 @@ export default function ReceiverUploadActivity() {
         <div
           role="group"
           aria-label="Upload activity period"
-          className="flex rounded-lg bg-gray-100 p-0.5 dark:bg-white/[0.05]"
+          className="flex rounded-lg bg-gray-100 p-0.5 dark:bg-gray-900"
         >
           {UPLOAD_PERIOD_OPTIONS.map((option) => (
             <button

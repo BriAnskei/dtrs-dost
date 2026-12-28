@@ -33,7 +33,7 @@ export default function MobileCardSkeleton({
       {Array.from({ length: count }).map((_, i) => (
         <div
           key={i}
-          className="rounded-xl border border-gray-200 bg-white dark:border-white/[0.08] dark:bg-white/[0.03] px-4 py-4"
+          className="rounded-xl border border-gray-200 bg-white dark:border-white/[0.08] dark:bg-gray-900 px-4 py-4"
         >
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0 flex-1 space-y-2">

@@ -113,7 +113,7 @@ export default function PaginatedTableShell<T>({
       {!isLoading && !isError && (
         <>
           {/* ── Mobile cards (< md) ── */}
-          <div className="md:hidden rounded-xl border border-gray-200 bg-white dark:border-white/[0.08] dark:bg-white/[0.03] overflow-hidden">
+          <div className="md:hidden rounded-xl border border-gray-200 bg-white dark:border-white/[0.08] dark:bg-gray-900 overflow-hidden">
             <div
               ref={mobileScrollRef}
               className={`overflow-y-auto space-y-3 p-3 transition-opacity ${THIN_SCROLLBAR} ${
@@ -134,7 +134,7 @@ export default function PaginatedTableShell<T>({
           </div>
 
           {/* ── Desktop table (≥ md) ── */}
-          <div className="hidden md:flex md:flex-col rounded-xl border border-gray-200 bg-white dark:border-white/[0.05] dark:bg-white/[0.03] overflow-hidden">
+          <div className="hidden md:flex md:flex-col rounded-xl border border-gray-200 bg-white dark:border-white/[0.05] dark:bg-gray-900 overflow-hidden">
             <div className="w-full overflow-x-auto">
               <div
                 ref={desktopScrollRef}
@@ -173,7 +173,7 @@ export default function PaginatedTableShell<T>({
                       data.map((item, index) => (
                         <TableRow
                           key={getRowKey(item, index)}
-                          className={`hover:bg-gray-50/60 dark:hover:bg-white/[0.02] transition-colors ${
+                          className={`hover:bg-gray-50/60 dark:hover:bg-gray-900 transition-colors ${
                             getRowClassName?.(item) ?? ""
                           }`}
                         >

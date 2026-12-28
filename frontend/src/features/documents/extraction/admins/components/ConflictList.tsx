@@ -70,7 +70,7 @@ export default function ConflictList({ conflicts }: Props) {
       {conflicts.map((conflict) => (
         <li
           key={conflict.id}
-          className="flex items-center justify-between gap-3 rounded-lg border border-warning-200 bg-white px-3 py-2 dark:border-warning-500/30 dark:bg-white/3"
+          className="flex items-center justify-between gap-3 rounded-lg border border-warning-200 bg-white px-3 py-2 dark:border-warning-500/30 dark:bg-gray-900"
         >
           <div className="min-w-0">
             <p className="text-theme-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">

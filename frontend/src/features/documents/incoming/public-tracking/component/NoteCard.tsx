@@ -11,11 +11,11 @@ interface Props {
 
 const VARIANT = {
   neutral: {
-    card: "border-gray-100 bg-white",
-    icon: "text-gray-400",
+    card: "border-gray-100 dark:border-white/8 bg-white dark:bg-gray-900",
+    icon: "text-gray-400 dark:text-gray-500",
   },
   danger: {
-    card: "border-error-200 bg-white",
+    card: "border-error-200 bg-white dark:bg-gray-900",
     icon: "text-error-600",
   },
 } as const;
@@ -26,14 +26,14 @@ export default function NoteCard({ title, date, variant = "neutral", children }:
 
   return (
     <section className={`rounded-2xl border p-4 shadow-theme-xs sm:p-5 ${styles.card}`}>
-      <h2 className="flex items-center gap-2 text-theme-sm font-semibold text-gray-800">
+      <h2 className="flex items-center gap-2 text-theme-sm font-semibold text-gray-800 dark:text-white/90">
         <MessageSquare className={`h-4 w-4 ${styles.icon}`} aria-hidden="true" />
         {title}
       </h2>
-      <div className="mt-2 whitespace-pre-line break-words text-theme-sm text-gray-600">
+      <div className="mt-2 whitespace-pre-line break-words text-theme-sm text-gray-600 dark:text-gray-300">
         {children}
       </div>
-      {date && <p className="mt-2 text-theme-xs text-gray-400">{date}</p>}
+      {date && <p className="mt-2 text-theme-xs text-gray-400 dark:text-gray-500">{date}</p>}
     </section>
   );
 }

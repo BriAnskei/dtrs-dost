@@ -20,7 +20,7 @@ interface DivisionIncomingDocumentsFiltersProps {
 }
 
 const SELECT_CLASS =
-  "flex-1 sm:flex-none min-w-40 px-3 py-2 text-theme-sm rounded-lg border border-gray-200 bg-white text-gray-700 focus:outline-none focus:ring-2 focus:ring-secondary/40 focus:border-secondary dark:border-white/8 dark:bg-white/3 dark:text-gray-200 dark:scheme-dark transition";
+  "flex-1 sm:flex-none min-w-40 px-3 py-2 text-theme-sm rounded-lg border border-gray-200 bg-white text-gray-700 focus:outline-none focus:ring-2 focus:ring-secondary/40 focus:border-secondary dark:border-white/8 dark:bg-gray-900 dark:text-gray-200 dark:scheme-dark transition";
 
 export default function DivisionIncomingDocumentsFilters({
   search,

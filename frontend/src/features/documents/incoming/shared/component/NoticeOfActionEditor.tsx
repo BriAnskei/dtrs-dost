@@ -116,7 +116,7 @@ export default function NoticeOfActionEditor({
                     onClick={() => onRemove(notice.key)}
                     disabled={disabled}
                     aria-label={`Remove notice of action ${position}`}
-                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-gray-400 transition hover:bg-gray-100 hover:text-gray-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-secondary/40 disabled:opacity-50 dark:hover:bg-white/5 dark:hover:text-gray-200"
+                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-gray-400 transition hover:bg-gray-100 hover:text-gray-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-secondary/40 disabled:opacity-50 dark:hover:bg-gray-900 dark:hover:text-gray-200"
                   >
                     <X className="h-4 w-4" aria-hidden="true" />
                   </button>

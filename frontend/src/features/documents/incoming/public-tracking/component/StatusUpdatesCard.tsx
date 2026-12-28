@@ -66,14 +66,14 @@ export default function StatusUpdatesCard({ token, latest }: Props) {
   const showFullList = expanded && history.entries.length > 0;
 
   return (
-    <section className="rounded-2xl border border-gray-100 bg-white p-4 shadow-theme-xs sm:p-5">
-      <h2 className="flex items-center gap-2 text-theme-sm font-semibold text-gray-800">
-        <MessageSquare className="h-4 w-4 text-gray-400" aria-hidden="true" />
+    <section className="rounded-2xl border border-gray-100 dark:border-white/8 bg-white dark:bg-gray-900 p-4 shadow-theme-xs sm:p-5">
+      <h2 className="flex items-center gap-2 text-theme-sm font-semibold text-gray-800 dark:text-white/90">
+        <MessageSquare className="h-4 w-4 text-gray-400 dark:text-gray-500" aria-hidden="true" />
         Updates from the office
       </h2>
 
       {!latest ? (
-        <p className="mt-2 text-theme-sm text-gray-500">
+        <p className="mt-2 text-theme-sm text-gray-500 dark:text-gray-400">
           There are no updates from the office yet. Please check back soon.
         </p>
       ) : (
@@ -94,7 +94,7 @@ export default function StatusUpdatesCard({ token, latest }: Props) {
 
                 {/* End of history: the reader has reached the first change. */}
                 {!history.hasMore && !history.isLoadingMore && (
-                  <p className="pt-4 text-center text-theme-xs text-gray-400">
+                  <p className="pt-4 text-center text-theme-xs text-gray-400 dark:text-gray-500">
                     Start of history
                   </p>
                 )}
@@ -136,7 +136,7 @@ export default function StatusUpdatesCard({ token, latest }: Props) {
             onClick={() => setExpanded((value) => !value)}
             aria-expanded={expanded}
             aria-controls={panelId}
-            className={`mt-4 inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 py-2 text-theme-sm font-medium text-gray-700 transition-colors hover:border-secondary/40 hover:text-secondary ${focusRing}`}
+            className={`mt-4 inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-gray-200 dark:border-white/8 bg-white dark:bg-gray-900 px-3 py-2 text-theme-sm font-medium text-gray-700 dark:text-gray-300 transition-colors hover:border-secondary/40 hover:text-secondary dark:hover:bg-white/10 ${focusRing}`}
           >
             {expanded ? "Show less" : "View all updates"}
             {expanded ? (

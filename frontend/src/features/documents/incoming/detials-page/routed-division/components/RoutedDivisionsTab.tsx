@@ -159,7 +159,7 @@ export default function RoutedDivisionsTab({ doc }: RoutedDivisionsTabProps) {
           {isComplete && (
             <p
               role="note"
-              className="rounded-lg bg-gray-50 px-3 py-2 text-theme-xs text-gray-500 dark:bg-white/3 dark:text-gray-400"
+              className="rounded-lg bg-gray-50 px-3 py-2 text-theme-xs text-gray-500 dark:bg-gray-900 dark:text-gray-400"
             >
               {completeHint}
             </p>
@@ -196,7 +196,7 @@ export default function RoutedDivisionsTab({ doc }: RoutedDivisionsTabProps) {
               onRowClick={openDetails}
               getRowClassName={(row) =>
                 row.division_id === detailTarget?.division_id
-                  ? "bg-gray-100/70 dark:bg-white/[0.06]"
+                  ? "bg-gray-100/70 dark:bg-gray-900"
                   : ""
               }
               renderToolbar={() => null}
@@ -206,7 +206,7 @@ export default function RoutedDivisionsTab({ doc }: RoutedDivisionsTabProps) {
                   type="button"
                   onClick={() => openDetails(row)}
                   aria-label={`View details for ${row.division_name}`}
-                  className={`block w-full cursor-pointer rounded-xl border bg-white dark:bg-white/[0.03] p-4 text-left space-y-3 transition-colors hover:bg-gray-50 dark:hover:bg-white/5 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40 ${
+                  className={`block w-full cursor-pointer rounded-xl border bg-white dark:bg-gray-900 p-4 text-left space-y-3 transition-colors hover:bg-gray-50 dark:hover:bg-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40 ${
                     row.division_id === detailTarget?.division_id
                       ? "border-secondary/50 dark:border-secondary/50"
                       : "border-gray-200 dark:border-white/[0.08]"

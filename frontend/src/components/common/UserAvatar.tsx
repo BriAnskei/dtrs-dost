@@ -9,7 +9,7 @@ const PALETTE = [
   "bg-cyan-100 text-cyan-700 dark:bg-cyan-500/15 dark:text-cyan-300",
 ];
 
-const UNKNOWN_TONE = "bg-gray-100 text-gray-400 dark:bg-white/[0.06] dark:text-gray-500";
+const UNKNOWN_TONE = "bg-gray-100 text-gray-400 dark:bg-gray-900 dark:text-gray-500";
 
 /** Same name → same colour, every time. */
 function colorFor(name: string) {

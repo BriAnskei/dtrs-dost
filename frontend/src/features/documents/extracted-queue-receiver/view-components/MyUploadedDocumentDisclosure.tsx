@@ -19,7 +19,7 @@ export default function MyUploadedDocumentDisclosure({
   const panelId = useId();
 
   return (
-    <div className="rounded-xl border border-gray-200 bg-white dark:border-white/8 dark:bg-white/3">
+    <div className="rounded-xl border border-gray-200 bg-white dark:border-white/8 dark:bg-gray-900">
       <button
         type="button"
         onClick={() => setOpen((prev) => !prev)}

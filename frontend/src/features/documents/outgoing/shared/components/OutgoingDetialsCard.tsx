@@ -18,7 +18,7 @@ export default function OutgoingDetailsCard({
 }: OutgoingDetailsCardProps) {
   return (
     <section
-      className={`rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-white/[0.03] sm:p-6 ${className}`}
+      className={`rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-gray-900 sm:p-6 ${className}`}
     >
       <div className="mb-5 flex items-start justify-between gap-3">
         <div>

@@ -16,7 +16,7 @@ import WizardStepper from "./WizardStepper";
 const primaryBtn =
   "px-4 py-2 text-theme-sm font-medium text-white bg-primary hover:bg-primary/90 rounded-lg transition-colors whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-primary";
 const secondaryBtn =
-  "px-4 py-2 text-theme-sm rounded-lg border border-gray-200 bg-white text-gray-700 hover:border-secondary/40 transition dark:border-white/8 dark:bg-white/3 dark:text-gray-200 disabled:opacity-50 disabled:cursor-not-allowed";
+  "px-4 py-2 text-theme-sm rounded-lg border border-gray-200 bg-white text-gray-700 hover:border-secondary/40 transition dark:border-white/8 dark:bg-gray-900 dark:text-gray-200 disabled:opacity-50 disabled:cursor-not-allowed";
 
 const UPLOAD_STEP = 1;
 

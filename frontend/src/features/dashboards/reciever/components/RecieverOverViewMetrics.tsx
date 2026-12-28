@@ -10,7 +10,7 @@ import type {
 const MY_UPLOADS_PATH = "/my-uploads";
 
 const CARD_CLASS =
-  "block min-w-0 flex-auto basis-[calc(50%-0.25rem)] rounded-2xl border border-[#fee8d6] bg-[#fffaf5] p-3.5 dark:border-gray-800 dark:bg-white/[0.03] md:p-4";
+  "block min-w-0 flex-auto basis-[calc(50%-0.25rem)] rounded-2xl border border-[#fee8d6] bg-[#fffaf5] p-3.5 dark:border-gray-800 dark:bg-gray-900 md:p-4";
 
 const CARD_META: Record<
   QueueStatusKey | "total",

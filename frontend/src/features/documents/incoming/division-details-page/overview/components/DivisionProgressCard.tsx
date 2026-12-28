@@ -19,7 +19,7 @@ function StatTile({
   hint: string;
 }) {
   return (
-    <div className="rounded-xl bg-gray-50 p-4 dark:bg-white/3">
+    <div className="rounded-xl bg-gray-50 p-4 dark:bg-gray-900">
       <dt className="text-theme-xs text-gray-500 dark:text-gray-400">{label}</dt>
       <dd className="mt-1 text-3xl font-semibold text-gray-800 dark:text-white/90">
         {value.toLocaleString()}

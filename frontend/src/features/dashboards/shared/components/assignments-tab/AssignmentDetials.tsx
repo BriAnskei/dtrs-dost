@@ -231,7 +231,7 @@ export default function AssignmentDetails({
   };
 
   return (
-    <div className="rounded-xl border border-gray-200 bg-gray-50/60 dark:border-white/[0.08] dark:bg-white/[0.02]">
+    <div className="rounded-xl border border-gray-200 bg-gray-50/60 dark:border-white/[0.08] dark:bg-gray-900">
       <div
         role="tablist"
         aria-label="Assignment details"

@@ -404,7 +404,7 @@ function actionMeta(action: ActionType): {
       ),
     },
     Logout: {
-      color: "text-gray-500 bg-gray-100 dark:bg-white/[0.06] dark:text-gray-400",
+      color: "text-gray-500 bg-gray-100 dark:bg-gray-900 dark:text-gray-400",
       icon: (
         <svg
           className={cls("")}
@@ -637,7 +637,7 @@ function StatCard({
   accent?: string;
 }) {
   return (
-    <div className="rounded-xl border border-gray-200 dark:border-white/[0.08] bg-white dark:bg-white/[0.03] px-5 py-4 flex flex-col gap-1">
+    <div className="rounded-xl border border-gray-200 dark:border-white/[0.08] bg-white dark:bg-gray-900 px-5 py-4 flex flex-col gap-1">
       <p className="text-theme-xs text-gray-400 dark:text-gray-500 font-medium uppercase tracking-wide">
         {label}
       </p>
@@ -685,7 +685,7 @@ function MultiSelectFilter<T extends string>({
     <div ref={ref} className="relative">
       <button
         onClick={() => setOpen((v) => !v)}
-        className="flex items-center gap-2 px-3 py-2 text-theme-sm rounded-lg border border-gray-200 bg-white text-gray-700 focus:outline-none focus:ring-2 focus:ring-secondary/40 focus:border-secondary dark:border-white/[0.08] dark:bg-white/[0.03] dark:text-gray-200 transition whitespace-nowrap"
+        className="flex items-center gap-2 px-3 py-2 text-theme-sm rounded-lg border border-gray-200 bg-white text-gray-700 focus:outline-none focus:ring-2 focus:ring-secondary/40 focus:border-secondary dark:border-white/[0.08] dark:bg-gray-900 dark:text-gray-200 transition whitespace-nowrap"
       >
         <span>{allSelected ? label : `${label} (${selected.length})`}</span>
         <svg
@@ -703,7 +703,7 @@ function MultiSelectFilter<T extends string>({
           {options.map((opt) => (
             <label
               key={opt}
-              className="flex items-center gap-2.5 px-3 py-2 cursor-pointer hover:bg-gray-50 dark:hover:bg-white/[0.05] text-theme-xs text-gray-700 dark:text-gray-300"
+              className="flex items-center gap-2.5 px-3 py-2 cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-900 text-theme-xs text-gray-700 dark:text-gray-300"
             >
               <input
                 type="checkbox"
@@ -727,7 +727,7 @@ function MobileLogCard({ log }: { log: SystemLog }) {
   const meta = actionMeta(log.action);
 
   return (
-    <div className="rounded-xl border border-gray-200 dark:border-white/[0.08] bg-white dark:bg-white/[0.03] p-4 space-y-3">
+    <div className="rounded-xl border border-gray-200 dark:border-white/[0.08] bg-white dark:bg-gray-900 p-4 space-y-3">
       <div className="flex items-start justify-between gap-2">
         <div className="flex items-center gap-2 flex-wrap">
           <span
@@ -912,7 +912,7 @@ export default function SystemLogsPage() {
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="Search by user, action, or document code…"
-                  className="w-full pl-9 pr-4 py-2 text-theme-sm rounded-lg border border-gray-200 bg-white text-gray-700 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-secondary/40 focus:border-secondary dark:border-white/[0.08] dark:bg-white/[0.03] dark:text-gray-200 dark:placeholder-gray-500 transition"
+                  className="w-full pl-9 pr-4 py-2 text-theme-sm rounded-lg border border-gray-200 bg-white text-gray-700 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-secondary/40 focus:border-secondary dark:border-white/[0.08] dark:bg-gray-900 dark:text-gray-200 dark:placeholder-gray-500 transition"
                 />
               </div>
               {/* Dropdowns */}
@@ -948,7 +948,7 @@ export default function SystemLogsPage() {
                   type="date"
                   value={filterDateFrom}
                   onChange={(e) => setFilterDateFrom(e.target.value)}
-                  className="px-3 py-2 text-theme-sm rounded-lg border border-gray-200 bg-white text-gray-700 focus:outline-none focus:ring-2 focus:ring-secondary/40 focus:border-secondary dark:border-white/[0.08] dark:bg-white/[0.03] dark:text-gray-200 transition"
+                  className="px-3 py-2 text-theme-sm rounded-lg border border-gray-200 bg-white text-gray-700 focus:outline-none focus:ring-2 focus:ring-secondary/40 focus:border-secondary dark:border-white/[0.08] dark:bg-gray-900 dark:text-gray-200 transition"
                 />
               </div>
               <div className="flex flex-col gap-1">
@@ -959,7 +959,7 @@ export default function SystemLogsPage() {
                   type="date"
                   value={filterDateTo}
                   onChange={(e) => setFilterDateTo(e.target.value)}
-                  className="px-3 py-2 text-theme-sm rounded-lg border border-gray-200 bg-white text-gray-700 focus:outline-none focus:ring-2 focus:ring-secondary/40 focus:border-secondary dark:border-white/[0.08] dark:bg-white/[0.03] dark:text-gray-200 transition"
+                  className="px-3 py-2 text-theme-sm rounded-lg border border-gray-200 bg-white text-gray-700 focus:outline-none focus:ring-2 focus:ring-secondary/40 focus:border-secondary dark:border-white/[0.08] dark:bg-gray-900 dark:text-gray-200 transition"
                 />
               </div>
               {hasFilters && (
@@ -976,7 +976,7 @@ export default function SystemLogsPage() {
           {/* ── Mobile Cards ── */}
           <div className="md:hidden space-y-3">
             {paginated.length === 0 ? (
-              <div className="rounded-xl border border-gray-200 dark:border-white/[0.08] bg-white dark:bg-white/[0.03] px-5 py-10 text-center text-gray-400 text-theme-sm">
+              <div className="rounded-xl border border-gray-200 dark:border-white/[0.08] bg-white dark:bg-gray-900 px-5 py-10 text-center text-gray-400 text-theme-sm">
                 No log entries match your filters.
               </div>
             ) : (
@@ -985,7 +985,7 @@ export default function SystemLogsPage() {
           </div>
 
           {/* ── Desktop Table ── */}
-          <div className="hidden md:block rounded-xl border border-gray-200 dark:border-white/[0.05] bg-white dark:bg-white/[0.03] overflow-hidden @container">
+          <div className="hidden md:block rounded-xl border border-gray-200 dark:border-white/[0.05] bg-white dark:bg-gray-900 overflow-hidden @container">
             <div className="w-full overflow-x-auto">
               <table className="w-full min-w-[700px] text-left border-collapse">
                 <thead>
@@ -1024,7 +1024,7 @@ export default function SystemLogsPage() {
                       return (
                         <tr
                           key={log.id}
-                          className="hover:bg-gray-50/60 dark:hover:bg-white/[0.02] transition-colors group"
+                          className="hover:bg-gray-50/60 dark:hover:bg-gray-900 transition-colors group"
                         >
                           {/* Timestamp */}
                           <td className="px-4 py-3 whitespace-nowrap">
@@ -1163,7 +1163,7 @@ export default function SystemLogsPage() {
                     setPageSize(Number(e.target.value));
                     setPage(1);
                   }}
-                  className="px-2 py-1 text-theme-xs rounded-md border border-gray-200 dark:border-white/[0.08] bg-white dark:bg-white/[0.03] text-gray-600 dark:text-gray-300 focus:outline-none"
+                  className="px-2 py-1 text-theme-xs rounded-md border border-gray-200 dark:border-white/[0.08] bg-white dark:bg-gray-900 text-gray-600 dark:text-gray-300 focus:outline-none"
                 >
                   {PAGE_SIZE_OPTIONS.map((n) => (
                     <option key={n} value={n}>
@@ -1178,14 +1178,14 @@ export default function SystemLogsPage() {
                 <button
                   onClick={() => setPage(1)}
                   disabled={page === 1}
-                  className="px-2 py-1 rounded-md text-theme-xs text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-white/[0.06] disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                  className="px-2 py-1 rounded-md text-theme-xs text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-900 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
                 >
                   «
                 </button>
                 <button
                   onClick={() => setPage((p) => Math.max(1, p - 1))}
                   disabled={page === 1}
-                  className="px-2 py-1 rounded-md text-theme-xs text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-white/[0.06] disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                  className="px-2 py-1 rounded-md text-theme-xs text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-900 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
                 >
                   ‹
                 </button>
@@ -1212,7 +1212,7 @@ export default function SystemLogsPage() {
                           ${
                             page === n
                               ? "bg-secondary text-white"
-                              : "text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-white/[0.06]"
+                              : "text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-900"
                           }`}
                       >
                         {n}
@@ -1222,14 +1222,14 @@ export default function SystemLogsPage() {
                 <button
                   onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
                   disabled={page === totalPages}
-                  className="px-2 py-1 rounded-md text-theme-xs text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-white/[0.06] disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                  className="px-2 py-1 rounded-md text-theme-xs text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-900 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
                 >
                   ›
                 </button>
                 <button
                   onClick={() => setPage(totalPages)}
                   disabled={page === totalPages}
-                  className="px-2 py-1 rounded-md text-theme-xs text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-white/[0.06] disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                  className="px-2 py-1 rounded-md text-theme-xs text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-900 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
                 >
                   »
                 </button>

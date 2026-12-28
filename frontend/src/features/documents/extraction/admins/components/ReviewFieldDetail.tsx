@@ -7,10 +7,10 @@ import type { ChunkLocation, ResultRow } from "../../types/extraction-types";
 const pct = (v: number | null) => (v === null ? "—" : `${v}%`);
 
 const inputCls =
-  "min-w-0 flex-1 rounded-lg border border-gray-200 bg-white px-3 py-2 text-theme-sm text-gray-800 focus:border-secondary focus:outline-none focus:ring-2 focus:ring-secondary/30 dark:border-white/8 dark:bg-white/3 dark:text-white/90";
+  "min-w-0 flex-1 rounded-lg border border-gray-200 bg-white px-3 py-2 text-theme-sm text-gray-800 focus:border-secondary focus:outline-none focus:ring-2 focus:ring-secondary/30 dark:border-white/8 dark:bg-gray-900 dark:text-white/90";
 
 const iconBtn =
-  "flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-gray-200 bg-white text-gray-600 transition hover:border-secondary/40 hover:text-secondary focus:outline-none focus-visible:ring-2 focus-visible:ring-secondary/40 dark:border-white/8 dark:bg-white/3 dark:text-gray-300";
+  "flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-gray-200 bg-white text-gray-600 transition hover:border-secondary/40 hover:text-secondary focus:outline-none focus-visible:ring-2 focus-visible:ring-secondary/40 dark:border-white/8 dark:bg-gray-900 dark:text-gray-300";
 
 const svgProps = {
   className: "h-3.5 w-3.5",
@@ -123,7 +123,7 @@ export default function ReviewFieldDetail({
   };
 
   return (
-    <div className="shrink-0 space-y-2 rounded-xl border border-gray-200 bg-gray-50 p-3 dark:border-white/8 dark:bg-white/3">
+    <div className="shrink-0 space-y-2 rounded-xl border border-gray-200 bg-gray-50 p-3 dark:border-white/8 dark:bg-gray-900">
       <div className="flex items-center justify-between gap-2">
         <p className="text-theme-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">
           {label}

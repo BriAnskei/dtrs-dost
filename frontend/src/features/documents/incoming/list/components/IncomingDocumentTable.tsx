@@ -123,7 +123,7 @@ export default function IncomingDocumentsTable({
         getRowKey={(row) => row.id}
         onRowClick={handleViewDetails}
         getRowClassName={(row) =>
-          row.id === detailTarget?.id ? "bg-gray-100/70 dark:bg-white/[0.06]" : ""
+          row.id === detailTarget?.id ? "bg-gray-100/70 dark:bg-gray-900" : ""
         }
         renderToolbar={() => (
           <IncomingDocumentsFilters
@@ -147,7 +147,7 @@ export default function IncomingDocumentsTable({
             type="button"
             onClick={() => handleViewDetails(row)}
             aria-label={`View details for ${row.subject}`}
-            className={`block w-full cursor-pointer rounded-xl border bg-white dark:bg-white/[0.03] p-4 text-left space-y-3 transition-colors hover:bg-gray-50 dark:hover:bg-white/5 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40 ${
+            className={`block w-full cursor-pointer rounded-xl border bg-white dark:bg-gray-900 p-4 text-left space-y-3 transition-colors hover:bg-gray-50 dark:hover:bg-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40 ${
               row.id === detailTarget?.id
                 ? "border-secondary/50 dark:border-secondary/50"
                 : "border-gray-200 dark:border-white/[0.08]"

@@ -17,7 +17,7 @@ function NotificationItemSkeleton({ index }: { index: number }) {
   return (
     <li
       aria-hidden="true"
-      className="rounded-xl border border-gray-100 bg-white dark:border-white/[0.05] dark:bg-white/[0.02]"
+      className="rounded-xl border border-gray-100 bg-white dark:border-white/[0.05] dark:bg-gray-900"
     >
       <div className="flex items-start gap-3 py-3.5 pl-4 pr-3">
         {/* Icon */}

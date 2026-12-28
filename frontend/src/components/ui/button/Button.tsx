@@ -32,7 +32,7 @@ const Button: React.FC<ButtonProps> = ({
     primary:
       "bg-[var(--color-secondary)] text-white shadow-theme-xs hover:bg-[#1d4ed8] disabled:bg-blue-300",
     outline:
-      "bg-white text-[#475569] border border-[#e2e8f0] hover:bg-gray-50 dark:bg-white/[0.03] dark:text-gray-400 dark:border-gray-700 dark:hover:bg-white/[0.03] dark:hover:text-gray-300",
+      "bg-white text-[#475569] border border-[#e2e8f0] hover:bg-gray-50 dark:bg-gray-900 dark:text-gray-400 dark:border-gray-700 dark:hover:bg-gray-900 dark:hover:text-gray-300",
   };
 
   return (

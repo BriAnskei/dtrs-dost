@@ -2,7 +2,7 @@ import Skeleton from "react-loading-skeleton";
 import { BODY_GRID, FILE_AREA } from "../layout";
 
 const CARD =
-  "rounded-2xl border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-white/[0.03] sm:p-5";
+  "rounded-2xl border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-gray-900 sm:p-5";
 
 /** Mirrors the real layout (same grid, same caps), so nothing jumps on load. */
 export default function OutgoingDetailsSkeleton() {
@@ -61,7 +61,7 @@ export default function OutgoingDetailsSkeleton() {
         <div
           className={`${FILE_AREA} flex flex-col overflow-hidden rounded-xl border border-gray-200 dark:border-white/8`}
         >
-          <div className="flex shrink-0 items-center justify-between gap-2 border-b border-gray-200 bg-gray-50 px-3 py-2 dark:border-white/8 dark:bg-white/3">
+          <div className="flex shrink-0 items-center justify-between gap-2 border-b border-gray-200 bg-gray-50 px-3 py-2 dark:border-white/8 dark:bg-gray-900">
             <Skeleton width={160} height={14} />
             <Skeleton width={56} height={16} />
           </div>

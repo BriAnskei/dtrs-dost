@@ -10,7 +10,7 @@ export default function OutgoingDetailsErrorState({
   return (
     <div
       role="alert"
-      className="flex flex-1 flex-col items-center justify-center gap-3 rounded-2xl border border-gray-200 bg-white px-6 py-12 text-center dark:border-gray-800 dark:bg-white/[0.03]"
+      className="flex flex-1 flex-col items-center justify-center gap-3 rounded-2xl border border-gray-200 bg-white px-6 py-12 text-center dark:border-gray-800 dark:bg-gray-900"
     >
       <AlertCircle className="h-8 w-8 text-error-500" aria-hidden="true" />
       <div className="space-y-1">

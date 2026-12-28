@@ -17,7 +17,7 @@ const STATS_ERROR_TOAST_ID = "super-admin-user-stats-error";
 // space, so a card with a big value grows. min-w-0 lets it shrink safely.
 // sm+: the card is a grid item, so the flex utilities have no effect.
 const CARD_CLASS =
-  "min-w-0 flex-auto rounded-2xl border border-[#fee8d6] bg-[#fffaf5] p-3.5 dark:border-gray-800 dark:bg-white/[0.03] md:p-4";
+  "min-w-0 flex-auto rounded-2xl border border-[#fee8d6] bg-[#fffaf5] p-3.5 dark:border-gray-800 dark:bg-gray-900 md:p-4";
 
 interface MetricCardProps {
   label: string;

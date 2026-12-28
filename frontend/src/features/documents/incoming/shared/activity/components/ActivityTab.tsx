@@ -51,7 +51,7 @@ const RAIL =
  */
 const TONE = {
   info: "bg-blue-light-50 text-blue-light-600 dark:bg-blue-light-500/15 dark:text-blue-light-400",
-  neutral: "bg-gray-100 text-gray-600 dark:bg-white/5 dark:text-gray-300",
+  neutral: "bg-gray-100 text-gray-600 dark:bg-gray-900 dark:text-gray-300",
   success: "bg-success-50 text-success-600 dark:bg-success-500/15 dark:text-success-400",
   danger: "bg-error-50 text-error-600 dark:bg-error-500/15 dark:text-error-400",
 } as const;
@@ -194,7 +194,7 @@ function ExpandableText({ text }: { text: string }) {
   const isLong = text.length > CLAMP_THRESHOLD;
 
   return (
-    <div className="rounded-lg bg-gray-50 px-3 py-2.5 dark:bg-white/3">
+    <div className="rounded-lg bg-gray-50 px-3 py-2.5 dark:bg-gray-900">
       <p
         className={`wrap-break-word whitespace-pre-line text-theme-sm text-gray-800 dark:text-white/90 ${
           isLong && !expanded ? "line-clamp-3" : ""
@@ -387,7 +387,7 @@ function ActivityEntrySkeleton() {
     <div className="relative space-y-1 pb-5 pl-6 last:pb-0 sm:pl-7">
       <span
         aria-hidden="true"
-        className={`${MARKER_BASE} bg-gray-200 dark:bg-white/10`}
+        className={`${MARKER_BASE} bg-gray-200 dark:bg-gray-900`}
       />
       <Skeleton width="70%" height={20} />
       <Skeleton width={120} height={16} />
@@ -496,7 +496,7 @@ export default function ActivityTab({
 
   return (
     <section className="space-y-4" aria-label="Activity">
-      <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white dark:border-white/8 dark:bg-white/3">
+      <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white dark:border-white/8 dark:bg-gray-900">
         <div className="border-b border-gray-200 p-4 dark:border-white/8">
           <p className="text-theme-sm text-gray-500 dark:text-gray-400">
             Everything that happened to this document: status changes, routing, and

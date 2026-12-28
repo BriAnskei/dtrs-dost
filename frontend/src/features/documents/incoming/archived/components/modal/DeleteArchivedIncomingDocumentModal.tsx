@@ -46,7 +46,7 @@ export default function DeleteArchivedIncomingDocumentModal({
             onClick={onClose}
             disabled={isDeleting}
             aria-label="Close modal"
-            className="rounded-md p-1.5 text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-600 disabled:opacity-50 dark:hover:bg-white/5 dark:hover:text-gray-200"
+            className="rounded-md p-1.5 text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-600 disabled:opacity-50 dark:hover:bg-gray-900 dark:hover:text-gray-200"
           >
             <svg
               className="h-4 w-4"
@@ -75,7 +75,7 @@ export default function DeleteArchivedIncomingDocumentModal({
             recovered or restored.
           </div>
 
-          <div className="space-y-1 rounded-lg border border-gray-200 bg-gray-50 p-3 dark:border-white/8 dark:bg-white/3">
+          <div className="space-y-1 rounded-lg border border-gray-200 bg-gray-50 p-3 dark:border-white/8 dark:bg-gray-900">
             <p className="text-theme-xs font-medium text-primary dark:text-secondary">
               {doc.trackingNo}
             </p>

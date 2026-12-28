@@ -220,8 +220,8 @@ export default function NotificationFeed({
             </button>
           </div>
         ) : notifications.length === 0 ? (
-          <div className="flex flex-col items-center rounded-xl border border-gray-200 bg-white px-5 py-12 text-center dark:border-white/[0.08] dark:bg-white/[0.03]">
-            <span className="mb-3 flex h-11 w-11 items-center justify-center rounded-full bg-gray-100 text-gray-400 dark:bg-white/[0.06] dark:text-gray-500">
+          <div className="flex flex-col items-center rounded-xl border border-gray-200 bg-white px-5 py-12 text-center dark:border-white/[0.08] dark:bg-gray-900">
+            <span className="mb-3 flex h-11 w-11 items-center justify-center rounded-full bg-gray-100 text-gray-400 dark:bg-gray-900 dark:text-gray-500">
               <Bell className="h-5 w-5" aria-hidden="true" />
             </span>
             <p className="text-theme-sm font-medium text-gray-700 dark:text-gray-200">

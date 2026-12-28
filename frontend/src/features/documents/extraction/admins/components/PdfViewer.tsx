@@ -29,7 +29,7 @@ const ZOOMS = [0.75, 1, 1.25, 1.5, 2]; // multiples of fit-to-width
 const PAD = 32;
 
 const btn =
-  "px-2.5 py-1 text-theme-xs rounded-lg border border-gray-200 bg-white text-gray-700 hover:border-secondary/40 transition disabled:opacity-50 disabled:cursor-not-allowed dark:border-white/8 dark:bg-white/3 dark:text-gray-200";
+  "px-2.5 py-1 text-theme-xs rounded-lg border border-gray-200 bg-white text-gray-700 hover:border-secondary/40 transition disabled:opacity-50 disabled:cursor-not-allowed dark:border-white/8 dark:bg-gray-900 dark:text-gray-200";
 
 function PdfViewerImpl({ file, highlights, selectedId, onFieldClick }: Props) {
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -183,7 +183,7 @@ function PdfViewerImpl({ file, highlights, selectedId, onFieldClick }: Props) {
 
   return (
     <div className="flex h-full flex-col overflow-hidden rounded-xl border border-gray-200 dark:border-white/8">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-gray-200 bg-gray-50 px-3 py-2 dark:border-white/8 dark:bg-white/3">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-gray-200 bg-gray-50 px-3 py-2 dark:border-white/8 dark:bg-gray-900">
         <span className="text-theme-xs text-gray-600 dark:text-gray-300">
           Page {currentPage} / {numPages || "—"}
         </span>

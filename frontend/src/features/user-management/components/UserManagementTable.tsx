@@ -197,7 +197,7 @@ export default function UserManagementTable({
                     e.target.value as Exclude<UserRole, "Super Admin"> | "All",
                   )
                 }
-                className="flex-1 min-w-32.5 px-3 py-2 text-theme-sm rounded-lg border border-gray-200 bg-white text-gray-700 focus:outline-none focus:ring-2 focus:ring-secondary/40 focus:border-secondary dark:border-white/8 dark:bg-white/3 dark:text-gray-200 transition"
+                className="flex-1 min-w-32.5 px-3 py-2 text-theme-sm rounded-lg border border-gray-200 bg-white text-gray-700 focus:outline-none focus:ring-2 focus:ring-secondary/40 focus:border-secondary dark:border-white/8 dark:bg-gray-900 dark:text-gray-200 transition"
               >
                 <option value="All">All Roles</option>
                 {ALL_ROLES.map((r) => (
@@ -211,7 +211,7 @@ export default function UserManagementTable({
                 type="button"
                 onClick={toggleSort}
                 title={sort === "newest" ? "Newest first" : "Oldest first"}
-                className="flex items-center gap-1.5 px-3 py-2 text-theme-sm rounded-lg border border-gray-200 bg-white text-gray-700 hover:border-secondary/40 dark:border-white/8 dark:bg-white/3 dark:text-gray-200 transition whitespace-nowrap"
+                className="flex items-center gap-1.5 px-3 py-2 text-theme-sm rounded-lg border border-gray-200 bg-white text-gray-700 hover:border-secondary/40 dark:border-white/8 dark:bg-gray-900 dark:text-gray-200 transition whitespace-nowrap"
               >
                 <svg
                   className={`w-4 h-4 transition-transform ${
@@ -273,7 +273,7 @@ export default function UserManagementTable({
         renderMobileCard={(user) => (
           <div
             key={user.id}
-            className="rounded-xl border border-gray-200 bg-white dark:border-white/[0.08] dark:bg-white/[0.03] p-4 space-y-3"
+            className="rounded-xl border border-gray-200 bg-white dark:border-white/[0.08] dark:bg-gray-900 p-4 space-y-3"
           >
             <div className="flex items-start justify-between gap-2">
               <div>

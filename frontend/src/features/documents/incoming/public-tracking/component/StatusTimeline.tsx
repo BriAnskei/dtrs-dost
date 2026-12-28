@@ -27,7 +27,7 @@ export default function StatusTimeline({ entries }: Props) {
             {!isLast && (
               <span
                 aria-hidden="true"
-                className="absolute -bottom-1 left-[7px] top-5 w-0.5 bg-gray-200"
+                className="absolute -bottom-1 left-[7px] top-5 w-0.5 bg-gray-200 dark:bg-white/10"
               />
             )}
 
@@ -36,7 +36,7 @@ export default function StatusTimeline({ entries }: Props) {
               className={`relative z-10 mt-1 h-4 w-4 shrink-0 rounded-full border-2 ${
                 isLatest
                   ? "border-secondary bg-secondary ring-4 ring-secondary/15"
-                  : "border-gray-300 bg-white"
+                  : "border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900"
               }`}
             />
 
@@ -59,7 +59,7 @@ export default function StatusTimeline({ entries }: Props) {
               )}
 
               {entry.remarks && (
-                <div className="mt-2 rounded-lg bg-gray-50 px-3 py-2">
+                <div className="mt-2 rounded-lg bg-gray-50 dark:bg-gray-900/30 px-3 py-2">
                   <p className="text-[11px] font-medium uppercase tracking-wide text-gray-400">
                     Remarks
                   </p>

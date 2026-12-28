@@ -56,7 +56,7 @@ export default function LinkResetStep({ modal }: Props) {
         their own new password.
       </p>
 
-      <div className="p-3 rounded-xl border border-gray-200 bg-white dark:border-white/8">
+      <div className="p-3 rounded-xl border border-gray-200 bg-white dark:border-white/8 dark:bg-gray-900">
         <QRCodeSVG value={resetLinkUrl} size={160} />
       </div>
 
@@ -72,7 +72,7 @@ export default function LinkResetStep({ modal }: Props) {
         <input
           readOnly
           value={resetLinkUrl}
-          className="flex-1 px-3 py-2 text-theme-xs rounded-lg border border-gray-200 bg-gray-50 text-gray-500 truncate dark:border-white/8 dark:bg-white/[0.03] dark:text-gray-400"
+          className="flex-1 px-3 py-2 text-theme-xs rounded-lg border border-gray-200 bg-gray-50 text-gray-500 truncate dark:border-white/8 dark:bg-gray-900 dark:text-gray-400"
         />
         <button
           type="button"

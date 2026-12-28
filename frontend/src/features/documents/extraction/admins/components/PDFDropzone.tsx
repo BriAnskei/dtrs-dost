@@ -32,7 +32,7 @@ export default function PdfDropzone({ file, onSelect, disabled }: Props) {
 
   if (file) {
     return (
-      <div className="flex items-center justify-between gap-3 rounded-xl border border-gray-200 bg-white p-4 dark:border-white/8 dark:bg-white/3">
+      <div className="flex items-center justify-between gap-3 rounded-xl border border-gray-200 bg-white p-4 dark:border-white/8 dark:bg-gray-900">
         <div className="min-w-0">
           <p className="truncate text-theme-sm font-medium text-gray-800 dark:text-white/90">
             {file.name}

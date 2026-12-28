@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import PageMeta from "../../../../../components/common/PageMeta";
 import { useNotificationRealtime } from "../../../../realtime/providers/notification-realtime.provider";
+import { useSidebar } from "../../../../../context/SidebarContext";
 import DetailsPageHeader from "../../detials-page/components/DetialsPageHeader";
 import DetailsPageSkeleton from "../../detials-page/components/DetialsPageSkeleton";
 import { panelDomId, tabDomId } from "../../detials-page/constant";
@@ -19,6 +20,20 @@ export default function DivisionIncomingDocumentDetailsPage() {
     useDivisionIncomingDocumentDetailsPage();
 
   const { joinIncomingDocument, leaveIncomingDocument } = useNotificationRealtime();
+  const { isExpanded, setIsExpanded } = useSidebar();
+
+  // Shrink the sidebar while on the full details view; restore the previous
+  // state (expanded or shrunk) when the user leaves the page.
+  useEffect(() => {
+    const wasExpanded = isExpanded;
+
+    setIsExpanded(false);
+
+    return () => {
+      setIsExpanded(wasExpanded);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [setIsExpanded]);
 
   // Join the dedicated room for this document so realtime assignment changes
   // (created for either division or main office) invalidate the details page queries.

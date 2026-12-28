@@ -63,7 +63,7 @@ export default function OutgoingRouteDivisionModal({
             change the document&apos;s workflow status.
           </p>
 
-          <div className="rounded-lg border border-gray-100 bg-gray-50 px-3 py-2.5 dark:border-white/8 dark:bg-white/3">
+          <div className="rounded-lg border border-gray-100 bg-gray-50 px-3 py-2.5 dark:border-white/8 dark:bg-gray-900">
             <p className="text-theme-xs font-medium uppercase tracking-wide text-gray-400 dark:text-gray-500">
               Subject
             </p>

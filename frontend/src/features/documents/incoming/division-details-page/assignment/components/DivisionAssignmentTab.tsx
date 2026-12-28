@@ -241,7 +241,7 @@ export default function DivisionAssignmentsTab({
 
   return (
     <section className="space-y-4" aria-label="Division assignments">
-      <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white dark:border-white/8 dark:bg-white/3">
+      <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white dark:border-white/8 dark:bg-gray-900">
         {/* Header block: description, then the search/filter row. */}
         <div className="space-y-4 border-b border-gray-200 p-4 dark:border-white/8">
           <p className="text-theme-sm text-gray-500 dark:text-gray-400">

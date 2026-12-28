@@ -120,10 +120,10 @@ const STAT_ITEMS: StatItem[] = [
 ];
 
 const STAT_CARD_BASE_CLASS =
-  "flex items-center gap-3 rounded-2xl border border-gray-200 bg-white p-3 dark:border-gray-800 dark:bg-white/[0.03]";
+  "flex items-center gap-3 rounded-2xl border border-gray-200 bg-white p-3 dark:border-gray-800 dark:bg-gray-900";
 
 const STAT_CARD_INTERACTIVE_CLASS =
-  "w-full text-left cursor-pointer transition hover:border-secondary/40 hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-secondary/40 dark:hover:bg-white/[0.06]";
+  "w-full text-left cursor-pointer transition hover:border-secondary/40 hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-secondary/40 dark:hover:bg-gray-900";
 
 export default function SystemDocumentOverview() {
   const { filter, stats, chart } = useSystemDocumentOverview();
@@ -135,7 +135,7 @@ export default function SystemDocumentOverview() {
   );
 
   return (
-    <div className="rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-white/[0.03] sm:p-6">
+    <div className="rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-gray-900 sm:p-6">
       {/* Header: title on the left, date filter on the right */}
       <div className="mb-5 flex items-start justify-between gap-3">
         <div className="min-w-0">
@@ -169,7 +169,7 @@ export default function SystemDocumentOverview() {
 
           const content = (
             <>
-              <div className="flex items-center justify-center w-8 h-8 rounded-lg bg-white dark:bg-white/[0.05] flex-shrink-0">
+              <div className="flex items-center justify-center w-8 h-8 rounded-lg bg-white dark:bg-gray-900 flex-shrink-0">
                 {item.icon}
               </div>
               <div className="flex-1 min-w-0">
@@ -253,7 +253,7 @@ export default function SystemDocumentOverview() {
             <button
               type="button"
               onClick={chart.retry}
-              className="rounded-lg border border-gray-200 px-3 py-1.5 text-theme-sm text-gray-700 hover:bg-gray-100 dark:border-gray-800 dark:text-gray-300 dark:hover:bg-white/5"
+              className="rounded-lg border border-gray-200 px-3 py-1.5 text-theme-sm text-gray-700 hover:bg-gray-100 dark:border-gray-800 dark:text-gray-300 dark:hover:bg-gray-900"
             >
               Retry
             </button>

@@ -72,7 +72,7 @@ export default function AddAssignmentModal({
         onClick={m.requestClose}
         disabled={m.isSubmitting}
         aria-label="Close"
-        className="ml-3 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-gray-400 transition hover:bg-gray-100 hover:text-gray-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-secondary/40 disabled:opacity-50 dark:hover:bg-white/5 dark:hover:text-gray-200"
+        className="ml-3 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-gray-400 transition hover:bg-gray-100 hover:text-gray-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-secondary/40 disabled:opacity-50 dark:hover:bg-gray-900 dark:hover:text-gray-200"
       >
         <X className="h-4 w-4" aria-hidden="true" />
       </button>
@@ -131,7 +131,7 @@ export default function AddAssignmentModal({
                 />
                 <label
                   htmlFor={id}
-                  className="flex h-full cursor-pointer items-start gap-3 rounded-xl border border-gray-200 p-3 transition hover:bg-gray-50 peer-checked:border-primary peer-checked:bg-primary/5 peer-focus-visible:ring-2 peer-focus-visible:ring-secondary/40 peer-disabled:cursor-not-allowed peer-disabled:opacity-60 dark:border-white/8 dark:hover:bg-white/3"
+                  className="flex h-full cursor-pointer items-start gap-3 rounded-xl border border-gray-200 p-3 transition hover:bg-gray-50 peer-checked:border-primary peer-checked:bg-primary/5 peer-focus-visible:ring-2 peer-focus-visible:ring-secondary/40 peer-disabled:cursor-not-allowed peer-disabled:opacity-60 dark:border-white/8 dark:hover:bg-gray-900"
                 >
                   <Icon
                     className="mt-0.5 h-5 w-5 shrink-0 text-gray-500 dark:text-gray-400"
@@ -194,7 +194,7 @@ export default function AddAssignmentModal({
           </div>
         </div>
       ) : (
-        <p className="rounded-lg bg-gray-50 px-3 py-2 text-theme-xs text-gray-500 dark:bg-white/3 dark:text-gray-400">
+        <p className="rounded-lg bg-gray-50 px-3 py-2 text-theme-xs text-gray-500 dark:bg-gray-900 dark:text-gray-400">
           {m.officeType === OfficeTypeEnum.DIVISION
             ? "Pick a division to start writing notices."
             : "Choose where this goes to start writing notices."}

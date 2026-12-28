@@ -277,7 +277,7 @@ export function DetailSection({
 /** The tinted "key facts" card. One column on phones, two from `sm`. */
 export function DetailFieldGrid({ children }: { children: ReactNode }) {
   return (
-    <dl className="grid grid-cols-1 gap-x-6 gap-y-4 rounded-xl bg-gray-50 p-4 dark:bg-white/3 sm:grid-cols-2">
+    <dl className="grid grid-cols-1 gap-x-6 gap-y-4 rounded-xl bg-gray-50 p-4 dark:border-white/8 dark:bg-gray-900 sm:grid-cols-2">
       {children}
     </dl>
   );

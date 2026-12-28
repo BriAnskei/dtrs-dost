@@ -94,7 +94,7 @@ export default function AccessControlTable({
         style={scrollStyle}
       >
         {isLoading ? (
-          <div className="rounded-xl border border-gray-200 bg-white dark:border-white/[0.08] dark:bg-white/[0.03] px-5 py-10 text-center text-gray-400 text-theme-sm">
+          <div className="rounded-xl border border-gray-200 bg-white dark:border-white/[0.08] dark:bg-gray-900 px-5 py-10 text-center text-gray-400 text-theme-sm">
             Loading admins…
           </div>
         ) : isError ? (
@@ -102,7 +102,7 @@ export default function AccessControlTable({
             Couldn't load admins. Please try again.
           </div>
         ) : admins.length === 0 ? (
-          <div className="rounded-xl border border-gray-200 bg-white dark:border-white/[0.08] dark:bg-white/[0.03] px-5 py-10 text-center text-gray-400 text-theme-sm">
+          <div className="rounded-xl border border-gray-200 bg-white dark:border-white/[0.08] dark:bg-gray-900 px-5 py-10 text-center text-gray-400 text-theme-sm">
             No admins match your search.
           </div>
         ) : (

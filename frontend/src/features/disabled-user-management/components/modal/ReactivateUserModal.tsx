@@ -31,7 +31,7 @@ export default function ReactivateUserModal({ user, onClose }: ReactivateUserMod
             type="button"
             onClick={onClose}
             disabled={isSubmitting}
-            className="px-4 py-2 text-theme-sm font-medium text-gray-600 hover:bg-gray-100 rounded-lg transition-colors dark:text-gray-300 dark:hover:bg-white/[0.06] disabled:opacity-50 disabled:cursor-not-allowed"
+            className="px-4 py-2 text-theme-sm font-medium text-gray-600 hover:bg-gray-100 rounded-lg transition-colors dark:text-gray-300 dark:hover:bg-gray-900 disabled:opacity-50 disabled:cursor-not-allowed"
           >
             Cancel
           </button>

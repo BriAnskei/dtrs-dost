@@ -6,7 +6,7 @@ export default function DivisionAssignmentFeed() {
   const feed = useDivisionAssignmentFeed();
 
   return (
-    <section className="rounded-2xl border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-white/[0.03] sm:p-5">
+    <section className="rounded-2xl border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-gray-900 sm:p-5">
       <h3 className="mb-3 text-base font-semibold text-gray-800 dark:text-white/90">
         Assignment Activity
       </h3>

@@ -125,7 +125,7 @@ export default function AssignmentFeedView({
             <button
               type="button"
               onClick={onRetry}
-              className="rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-theme-sm text-gray-700 hover:bg-gray-100 dark:border-gray-800 dark:bg-transparent dark:text-gray-300 dark:hover:bg-white/5"
+              className="rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-theme-sm text-gray-700 hover:bg-gray-100 dark:border-gray-800 dark:bg-transparent dark:text-gray-300 dark:hover:bg-gray-900"
             >
               Retry
             </button>

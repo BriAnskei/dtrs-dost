@@ -43,7 +43,7 @@ function ReviewFieldListImpl({
           <button
             type="button"
             onClick={onNextFlagged}
-            className="px-2.5 py-1 text-theme-xs rounded-lg border border-gray-200 bg-white text-gray-700 hover:border-secondary/40 transition whitespace-nowrap dark:border-white/8 dark:bg-white/3 dark:text-gray-200"
+            className="px-2.5 py-1 text-theme-xs rounded-lg border border-gray-200 bg-white text-gray-700 hover:border-secondary/40 transition whitespace-nowrap dark:border-white/8 dark:bg-gray-900 dark:text-gray-200"
           >
             Next flagged ⚑
           </button>
@@ -81,7 +81,7 @@ function ReviewFieldListImpl({
                   ? "border-secondary bg-secondary/5 ring-2 ring-secondary/30 dark:bg-secondary/10"
                   : flagged
                     ? "border-warning-200 bg-warning-50/60 hover:border-secondary/40 dark:border-warning-500/30 dark:bg-warning-500/5"
-                    : "border-gray-200 bg-white hover:border-secondary/40 dark:border-white/8 dark:bg-white/3"
+                    : "border-gray-200 bg-white hover:border-secondary/40 dark:border-white/8 dark:bg-gray-900"
               }`}
             >
               <div className="flex items-center justify-between gap-2">

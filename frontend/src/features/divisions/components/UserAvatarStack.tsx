@@ -39,7 +39,7 @@ export default function UserAvatarStack({
         />
       ))}
       {overflow > 0 && (
-        <span className="inline-flex items-center justify-center w-7 h-7 rounded-full text-[10px] font-semibold bg-gray-100 text-gray-500 ring-2 ring-white dark:bg-white/[0.06] dark:text-gray-400 dark:ring-gray-900">
+        <span className="inline-flex items-center justify-center w-7 h-7 rounded-full text-[10px] font-semibold bg-gray-100 text-gray-500 ring-2 ring-white dark:bg-gray-900 dark:text-gray-400 dark:ring-gray-900">
           +{overflow}
         </span>
       )}

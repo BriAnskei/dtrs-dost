@@ -20,13 +20,13 @@ interface AdminAssignmentFiltersProps {
 }
 
 const SELECT_CLASS =
-  "flex-1 sm:flex-none min-w-36 px-3 py-2 text-theme-sm rounded-lg border border-gray-200 bg-white text-gray-700 focus:outline-none focus:ring-2 focus:ring-secondary/40 focus:border-secondary dark:border-white/8 dark:bg-white/3 dark:text-gray-200 dark:scheme-dark transition";
+  "flex-1 sm:flex-none min-w-36 px-3 py-2 text-theme-sm rounded-lg border border-gray-200 bg-white text-gray-700 focus:outline-none focus:ring-2 focus:ring-secondary/40 focus:border-secondary dark:border-white/8 dark:bg-gray-900 dark:text-gray-200 dark:scheme-dark transition";
 
 const CHIP_BASE =
   "px-3 py-1 rounded-full text-theme-xs font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-secondary/40";
 const CHIP_ACTIVE = "bg-primary text-white dark:bg-secondary";
 const CHIP_IDLE =
-  "bg-gray-100 text-gray-500 hover:bg-gray-200 dark:bg-white/[0.05] dark:text-gray-400 dark:hover:bg-white/[0.08]";
+  "bg-gray-100 text-gray-500 hover:bg-gray-200 dark:bg-gray-900 dark:text-gray-400 dark:hover:bg-gray-900";
 
 export default function AdminAssignmentFilters({
   officeType,

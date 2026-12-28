@@ -18,10 +18,10 @@ interface CursorPaginationBarProps {
 }
 
 const SELECT_CLASS =
-  "px-2 py-1.5 text-theme-xs rounded-lg border border-gray-200 bg-white text-gray-700 focus:outline-none focus:ring-2 focus:ring-secondary/40 focus:border-secondary dark:border-white/8 dark:bg-white/3 dark:text-gray-200 dark:scheme-dark transition";
+  "px-2 py-1.5 text-theme-xs rounded-lg border border-gray-200 bg-white text-gray-700 focus:outline-none focus:ring-2 focus:ring-secondary/40 focus:border-secondary dark:border-white/8 dark:bg-gray-900 dark:text-gray-200 dark:scheme-dark transition";
 
 const NAV_BUTTON_CLASS =
-  "inline-flex h-8 items-center justify-center gap-1 rounded-lg border border-gray-200 bg-white px-2.5 text-theme-xs font-medium text-gray-600 transition-colors hover:bg-gray-50 hover:text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-secondary/40 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-white disabled:hover:text-gray-600 dark:border-white/8 dark:bg-white/3 dark:text-gray-300 dark:hover:bg-white/6 dark:disabled:hover:bg-white/3";
+  "inline-flex h-8 items-center justify-center gap-1 rounded-lg border border-gray-200 bg-white px-2.5 text-theme-xs font-medium text-gray-600 transition-colors hover:bg-gray-50 hover:text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-secondary/40 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-white disabled:hover:text-gray-600 dark:border-white/8 dark:bg-gray-900 dark:text-gray-300 dark:hover:bg-gray-900 dark:disabled:hover:bg-white/5";
 
 export default function CursorPaginationBar({
   pageIndex,

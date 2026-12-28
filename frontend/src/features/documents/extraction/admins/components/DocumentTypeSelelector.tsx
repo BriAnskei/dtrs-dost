@@ -25,7 +25,7 @@ export default function DocumentTypeSelector({ value, onChange, disabled }: Prop
             } ${
               active
                 ? "border-secondary bg-secondary/5 ring-2 ring-secondary/30 dark:bg-secondary/10"
-                : "border-gray-200 bg-white hover:border-secondary/40 dark:border-white/8 dark:bg-white/3"
+                : "border-gray-200 bg-white hover:border-secondary/40 dark:border-white/8 dark:bg-gray-900"
             }`}
           >
             <input

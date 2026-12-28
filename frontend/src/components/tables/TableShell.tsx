@@ -136,7 +136,7 @@ export default function TableShell<T>({
               style={{ height: maxMobileHeight, overflowAnchor: "none" }}
             >
               {data.length === 0 ? (
-                <div className="rounded-xl border border-gray-200 bg-white dark:border-white/[0.08] dark:bg-white/[0.03] px-5 py-10 text-center text-gray-400 text-theme-sm">
+                <div className="rounded-xl border border-gray-200 bg-white dark:border-white/[0.08] dark:bg-gray-900 px-5 py-10 text-center text-gray-400 dark:text-gray-300 text-theme-sm">
                   {emptyMessage}
                 </div>
               ) : (
@@ -169,7 +169,7 @@ export default function TableShell<T>({
           </div>
 
           {/* ── Desktop table (≥ md) ── */}
-          <div className="hidden md:flex md:flex-col rounded-xl border border-gray-200 bg-white dark:border-white/[0.05] dark:bg-white/[0.03] overflow-hidden">
+          <div className="hidden md:flex md:flex-col rounded-xl border border-gray-200 bg-white dark:border-white/[0.05] dark:bg-gray-900 overflow-hidden">
             <div className="w-full overflow-x-auto">
               <div
                 ref={desktopScrollRef}
@@ -205,7 +205,7 @@ export default function TableShell<T>({
                       data.map((item, index) => (
                         <TableRow
                           key={getRowKey(item, index)}
-                          className={`hover:bg-gray-50/60 dark:hover:bg-white/[0.02] transition-colors ${
+                          className={`hover:bg-gray-50/60 dark:hover:bg-gray-900 transition-colors ${
                             onRowClick ? CLICKABLE_ROW : ""
                           } ${getRowClassName?.(item) ?? ""}`}
                           {...getRowInteractionProps(item)}

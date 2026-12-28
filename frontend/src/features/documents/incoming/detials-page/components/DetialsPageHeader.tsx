@@ -65,7 +65,7 @@ export default function DetailsPageHeader({
               aria-haspopup="dialog"
               aria-label={`Change status. Current status: ${STATUS_LABEL[status]}`}
               title="Change status"
-              className="group -m-1 inline-flex items-center gap-1.5 rounded-full p-1 transition hover:bg-gray-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-secondary/40 dark:hover:bg-white/5"
+              className="group -m-1 inline-flex items-center gap-1.5 rounded-full p-1 transition hover:bg-gray-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-secondary/40 dark:hover:bg-gray-900"
             >
               {badge}
               <Pencil

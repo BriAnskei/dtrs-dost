@@ -27,7 +27,7 @@ const TABLE_HEIGHT = CHART_HEIGHT + TABLE_HEIGHT_OFFSET;
 
 // Same card look as SuperAdminUserStats (yellowish card, bigger icon square).
 const CARD_CLASS =
-  "min-w-0 flex-auto rounded-2xl border border-[#fee8d6] bg-[#fffaf5] p-3.5 dark:border-gray-800 dark:bg-white/[0.03] md:p-4";
+  "min-w-0 flex-auto rounded-2xl border border-[#fee8d6] bg-[#fffaf5] p-3.5 dark:border-gray-800 dark:bg-gray-900 md:p-4";
 
 const formatPercent = (rate: number | null) =>
   rate === null ? "—" : `${Math.round(rate * 100)}%`;
@@ -77,7 +77,7 @@ function StatusBar({ row }: { row: DivisionWorkloadRow }) {
   if (total === 0) {
     return (
       <div
-        className="h-1.5 w-full rounded-full bg-gray-100 dark:bg-white/[0.06]"
+        className="h-1.5 w-full rounded-full bg-gray-100 dark:bg-gray-900"
         aria-hidden="true"
       />
     );
@@ -91,7 +91,7 @@ function StatusBar({ row }: { row: DivisionWorkloadRow }) {
 
   return (
     <div
-      className="flex h-1.5 w-full overflow-hidden rounded-full bg-gray-100 dark:bg-white/[0.06]"
+      className="flex h-1.5 w-full overflow-hidden rounded-full bg-gray-100 dark:bg-gray-900"
       role="img"
       aria-label={`${row.pending} pending, ${row.ongoing} ongoing, ${row.complete} complete`}
     >
@@ -209,7 +209,7 @@ export default function DivisionWorkload() {
       </div>
 
       {/* Panel */}
-      <div className="rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-white/[0.03] sm:p-6">
+      <div className="rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-gray-900 sm:p-6">
         {/* 1. Header text */}
         <div className="mb-4 min-w-0">
           <h3 className="text-lg font-semibold text-gray-800 dark:text-white/90">
@@ -237,7 +237,7 @@ export default function DivisionWorkload() {
               placeholder="Search division"
               aria-label="Search division"
               disabled={hasNoData}
-              className="w-full rounded-lg border border-gray-200 bg-white py-2 pl-9 pr-3 text-theme-sm text-gray-700 placeholder:text-gray-400 focus:border-secondary focus:outline-none focus:ring-2 focus:ring-secondary/40 disabled:cursor-not-allowed disabled:opacity-60 dark:border-white/8 dark:bg-white/3 dark:text-gray-200"
+              className="w-full rounded-lg border border-gray-200 bg-white py-2 pl-9 pr-3 text-theme-sm text-gray-700 placeholder:text-gray-400 focus:border-secondary focus:outline-none focus:ring-2 focus:ring-secondary/40 disabled:cursor-not-allowed disabled:opacity-60 dark:border-white/8 dark:bg-gray-900 dark:text-gray-200"
             />
           </div>
 
@@ -263,7 +263,7 @@ export default function DivisionWorkload() {
             <button
               type="button"
               onClick={status.retry}
-              className="rounded-lg border border-gray-200 px-3 py-1.5 text-theme-sm text-gray-700 hover:bg-gray-100 dark:border-gray-800 dark:text-gray-300 dark:hover:bg-white/5"
+              className="rounded-lg border border-gray-200 px-3 py-1.5 text-theme-sm text-gray-700 hover:bg-gray-100 dark:border-gray-800 dark:text-gray-300 dark:hover:bg-gray-900"
             >
               Retry
             </button>
@@ -333,7 +333,7 @@ export default function DivisionWorkload() {
                         <tr
                           key={row.division_id}
                           // TODO: open a division details panel on row click.
-                          className="hover:bg-gray-50 dark:hover:bg-white/[0.03]"
+                          className="hover:bg-gray-50 dark:hover:bg-gray-900"
                         >
                           <td className="min-w-56 px-4 py-3">
                             <p className="font-medium text-gray-800 dark:text-white/90">

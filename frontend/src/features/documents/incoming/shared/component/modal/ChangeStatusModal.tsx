@@ -106,7 +106,7 @@ export default function ChangeStatusModal({
             onClick={onClose}
             disabled={isSubmitting}
             aria-label="Close modal"
-            className={`p-1.5 rounded-md text-gray-400 hover:text-gray-600 hover:bg-gray-100 dark:hover:bg-white/5 dark:hover:text-gray-200 transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${fieldFocus}`}
+            className={`p-1.5 rounded-md text-gray-400 hover:text-gray-600 hover:bg-gray-100 dark:hover:bg-gray-900 dark:hover:text-gray-200 transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${fieldFocus}`}
           >
             <X className="w-4 h-4" aria-hidden="true" />
           </button>
@@ -181,7 +181,7 @@ export default function ChangeStatusModal({
                   onChange={() => setTarget(status)}
                   className="peer sr-only"
                 />
-                <span className="flex items-center justify-between gap-3 rounded-lg border border-gray-200 px-3 py-2.5 transition peer-checked:border-primary peer-checked:bg-primary/5 peer-focus-visible:ring-2 peer-focus-visible:ring-secondary/40 peer-disabled:cursor-not-allowed peer-disabled:opacity-60 hover:bg-gray-50 dark:border-white/8 dark:hover:bg-white/5 dark:peer-checked:border-secondary dark:peer-checked:bg-secondary/10">
+                <span className="flex items-center justify-between gap-3 rounded-lg border border-gray-200 px-3 py-2.5 transition peer-checked:border-primary peer-checked:bg-primary/5 peer-focus-visible:ring-2 peer-focus-visible:ring-secondary/40 peer-disabled:cursor-not-allowed peer-disabled:opacity-60 hover:bg-gray-50 dark:border-white/8 dark:hover:bg-gray-900 dark:peer-checked:border-secondary dark:peer-checked:bg-secondary/10">
                   <span className="min-w-0">
                     <span className="block text-theme-sm font-medium text-gray-700 dark:text-gray-200">
                       {STATUS_LABEL[status]}
@@ -233,7 +233,7 @@ export default function ChangeStatusModal({
                   remarksError ? `${remarksHintId} ${remarksErrorId}` : remarksHintId
                 }
                 placeholder="Why is this being rolled back?"
-                className={`w-full resize-y px-3 py-2 text-theme-sm rounded-lg border bg-white text-gray-700 placeholder:text-gray-400 focus:outline-none focus:ring-2 transition disabled:opacity-60 dark:bg-white/5 dark:text-gray-200 ${
+                className={`w-full resize-y px-3 py-2 text-theme-sm rounded-lg border bg-white text-gray-700 placeholder:text-gray-400 focus:outline-none focus:ring-2 transition disabled:opacity-60 dark:bg-gray-900 dark:text-gray-200 ${
                   remarksError
                     ? "border-danger focus:ring-danger/30"
                     : "border-gray-200 focus:ring-secondary/40 focus:border-secondary dark:border-white/8"

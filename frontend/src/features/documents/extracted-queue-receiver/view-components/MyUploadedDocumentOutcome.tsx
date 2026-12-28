@@ -21,7 +21,7 @@ interface Props {
 }
 
 const PANEL_CLASS =
-  "rounded-xl border border-gray-200 bg-white p-4 dark:border-white/8 dark:bg-white/3";
+  "rounded-xl border border-gray-200 bg-white p-4 dark:border-white/8 dark:bg-gray-900";
 
 /** Text color only (no badge) for the incoming document's tracking status. */
 const TRACKING_TEXT_CLASS: Record<IncomingDocumentDetailsDto["status"], string> = {
@@ -59,7 +59,7 @@ function Notice({ tone, children }: { tone: "muted" | "error"; children: ReactNo
       : "border-gray-200 text-gray-500 dark:border-white/8 dark:text-gray-400";
   return (
     <div
-      className={`rounded-xl border bg-white p-4 text-theme-sm dark:bg-white/3 ${toneClass}`}
+      className={`rounded-xl border bg-white p-4 text-theme-sm dark:bg-gray-900 ${toneClass}`}
     >
       {children}
     </div>
@@ -84,9 +84,9 @@ export default function MyUploadedDocumentOutcome({
   if (isLoading) {
     return (
       <div className={`${PANEL_CLASS} animate-pulse space-y-3`} aria-busy="true">
-        <div className="h-4 w-40 rounded bg-gray-100 dark:bg-white/8" />
-        <div className="h-3 w-full rounded bg-gray-100 dark:bg-white/8" />
-        <div className="h-3 w-2/3 rounded bg-gray-100 dark:bg-white/8" />
+        <div className="h-4 w-40 rounded bg-gray-100 dark:bg-gray-900" />
+        <div className="h-3 w-full rounded bg-gray-100 dark:bg-gray-900" />
+        <div className="h-3 w-2/3 rounded bg-gray-100 dark:bg-gray-900" />
       </div>
     );
   }

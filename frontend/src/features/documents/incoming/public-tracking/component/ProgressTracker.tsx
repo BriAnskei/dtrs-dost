@@ -22,15 +22,15 @@ export default function ProgressTracker({ step, finished }: Props) {
       accent === "success"
         ? "border-success bg-success text-white"
         : "border-secondary bg-secondary text-white",
-    current: "border-secondary bg-white text-secondary ring-4 ring-secondary/15",
-    upcoming: "border-gray-200 bg-white text-gray-300",
+    current: "border-secondary bg-white dark:border-gray-700 dark:bg-gray-900 text-secondary ring-4 ring-secondary/15",
+    upcoming: "border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-300 dark:text-gray-500",
   };
   const lineReached = accent === "success" ? "bg-success" : "bg-secondary";
 
   return (
     <ol
       aria-label="Document progress"
-      className="flex rounded-2xl border border-gray-100 bg-white px-2 py-5 shadow-theme-xs sm:px-4"
+      className="flex rounded-2xl border border-gray-100 dark:border-white/8 bg-white dark:bg-gray-900 px-2 py-5 shadow-theme-xs sm:px-4"
     >
       {PROGRESS_STEPS.map((label, i) => {
         const state = getState(i, step, finished);

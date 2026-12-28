@@ -94,7 +94,7 @@ export default function NotificationDropdown() {
             type="button"
             onClick={closeDropdown}
             aria-label="Close notifications"
-            className="p-1.5 rounded-lg text-gray-400 hover:text-gray-600 hover:bg-gray-100 dark:hover:bg-white/[0.05] dark:hover:text-gray-200 transition-colors"
+            className="p-1.5 rounded-lg text-gray-400 hover:text-gray-600 hover:bg-gray-100 dark:hover:bg-gray-900 dark:hover:text-gray-200 transition-colors"
           >
             <svg
               className="fill-current w-5 h-5"
@@ -147,7 +147,7 @@ export default function NotificationDropdown() {
                       to={NOTIFICATIONS_PATH}
                       onItemClick={closeDropdown}
                       baseClassName="flex w-full gap-3 rounded-lg text-left"
-                      className={`px-3 py-2.5 transition-colors hover:bg-gray-100 dark:hover:bg-white/[0.05] ${
+                      className={`px-3 py-2.5 transition-colors hover:bg-gray-100 dark:hover:bg-gray-900 ${
                         unread ? "bg-primary/[0.03] dark:bg-secondary/[0.04]" : ""
                       }`}
                     >
@@ -193,7 +193,7 @@ export default function NotificationDropdown() {
         <Link
           to={NOTIFICATIONS_PATH}
           onClick={closeDropdown}
-          className="block px-4 py-2 mt-3 text-sm font-medium text-center text-gray-700 border border-gray-200 rounded-lg hover:bg-gray-50 dark:border-gray-800 dark:bg-white/[0.03] dark:text-gray-400 dark:hover:bg-white/[0.05]"
+          className="block px-4 py-2 mt-3 text-sm font-medium text-center text-gray-700 border border-gray-200 rounded-lg hover:bg-gray-50 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-400 dark:hover:bg-gray-900"
         >
           View All Notifications
         </Link>

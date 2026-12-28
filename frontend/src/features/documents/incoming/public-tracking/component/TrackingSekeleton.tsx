@@ -1,7 +1,7 @@
 import Skeleton from "react-loading-skeleton";
 import "react-loading-skeleton/dist/skeleton.css";
 
-const card = "rounded-2xl border border-gray-100 bg-white p-4 shadow-theme-xs sm:p-5";
+const card = "rounded-2xl border border-gray-100 dark:border-white/8 bg-white dark:bg-gray-900 p-4 shadow-theme-xs sm:p-5";
 
 export default function TrackingSkeleton() {
   return (

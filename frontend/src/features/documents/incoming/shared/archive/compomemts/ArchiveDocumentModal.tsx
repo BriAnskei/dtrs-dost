@@ -73,7 +73,7 @@ export default function ArchiveDocumentModal({
             onClick={onClose}
             disabled={isSubmitting}
             aria-label="Close modal"
-            className={`p-1.5 rounded-md text-gray-400 hover:text-gray-600 hover:bg-gray-100 dark:hover:bg-white/5 dark:hover:text-gray-200 transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${fieldFocus}`}
+            className={`p-1.5 rounded-md text-gray-400 hover:text-gray-600 hover:bg-gray-100 dark:hover:bg-gray-900 dark:hover:text-gray-200 transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${fieldFocus}`}
           >
             <X className="w-4 h-4" aria-hidden="true" />
           </button>
@@ -125,7 +125,7 @@ export default function ArchiveDocumentModal({
           </div>
 
           {subject && (
-            <div className="rounded-lg border border-gray-200 bg-gray-50 px-3 py-2.5 dark:border-white/8 dark:bg-white/3">
+            <div className="rounded-lg border border-gray-200 bg-gray-50 px-3 py-2.5 dark:border-white/8 dark:bg-gray-900">
               <p className="text-theme-xs text-gray-400 dark:text-gray-500">Subject</p>
               <p className="mt-0.5 line-clamp-2 text-theme-sm font-medium text-gray-700 wrap-break-word dark:text-gray-200">
                 {subject}

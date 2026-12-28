@@ -130,7 +130,7 @@ export class UpdateIncomingDocumentStatusHandler
             subject: incomingDocument.subject,
             actorId: changedBy,
             previousStatus: statusFrom,
-            newStatus: incomingDocument.status,
+            newStatus: statusTo,
             divisions: routedDivisions.map((routing) => ({
               divisionId: routing.division_id,
               divisionName: routing.division.division_name,

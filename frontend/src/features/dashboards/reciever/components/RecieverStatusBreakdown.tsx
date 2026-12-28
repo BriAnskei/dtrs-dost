@@ -53,7 +53,7 @@ export default function ReceiverStatusBreakdown({ statuses, total, isLoading }: 
   return (
     <section
       aria-busy={isLoading}
-      className="flex h-full flex-col rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-white/[0.03]"
+      className="flex h-full flex-col rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-gray-900"
     >
       <h3 className="text-lg font-semibold text-gray-800 dark:text-white/90">
         Status breakdown

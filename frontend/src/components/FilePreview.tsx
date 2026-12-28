@@ -36,7 +36,7 @@ type FileKind = "pdf" | "image" | "other";
 const PAD = 24; // matches p-3 on the scroll container (both sides)
 
 const ICON_BTN =
-  "flex h-8 w-8 items-center justify-center rounded-lg text-gray-500 transition hover:bg-gray-200/70 hover:text-gray-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-secondary/40 dark:text-gray-400 dark:hover:bg-white/10 dark:hover:text-gray-100";
+  "flex h-8 w-8 items-center justify-center rounded-lg text-gray-500 transition hover:bg-gray-200/70 hover:text-gray-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-secondary/40 dark:text-gray-400 dark:hover:bg-gray-900 dark:hover:text-gray-100";
 
 function detectKind(blob: Blob, fileName?: string): FileKind {
   const name = fileName?.toLowerCase() ?? "";
@@ -95,7 +95,7 @@ export default function FilePreview({
           <button
             type="button"
             onClick={onRetry}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-theme-xs text-gray-700 transition hover:border-secondary/40 dark:border-white/8 dark:bg-white/3 dark:text-gray-200"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-theme-xs text-gray-700 transition hover:border-secondary/40 dark:border-white/8 dark:bg-gray-900 dark:text-gray-200"
           >
             <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
             Try again
@@ -113,7 +113,7 @@ export default function FilePreview({
         <img
           src={url}
           alt={name}
-          className="h-auto max-w-full rounded bg-white shadow-sm"
+          className="h-auto max-w-full rounded bg-white shadow-sm dark:bg-gray-900"
         />
       </div>
     );
@@ -141,7 +141,7 @@ export default function FilePreview({
       }`}
     >
       <div
-        className={`flex items-center justify-between gap-2 border-b border-gray-200 bg-gray-50 px-3 py-1.5 dark:border-white/8 dark:bg-white/3 ${
+        className={`flex items-center justify-between gap-2 border-b border-gray-200 bg-gray-50 px-3 py-1.5 dark:border-white/8 dark:bg-gray-900 ${
           fill ? "shrink-0" : ""
         }`}
       >
@@ -197,7 +197,7 @@ function PreviewSkeleton({ label, fit }: { label: string; fit: boolean }) {
       role="status"
       aria-label={label}
     >
-      <div className="aspect-[1/1.414] w-full max-w-sm animate-pulse rounded bg-white shadow-sm dark:bg-white/5" />
+      <div className="aspect-[1/1.414] w-full max-w-sm animate-pulse rounded bg-white shadow-sm dark:bg-gray-900" />
     </div>
   );
 }
@@ -362,7 +362,7 @@ function PdfPage({
   return (
     <div
       ref={wrapRef}
-      className="mx-auto mb-3 bg-white shadow-sm last:mb-0"
+      className="mx-auto mb-3 bg-white shadow-sm dark:bg-gray-900 last:mb-0"
       style={{ width, height: width * ratio }}
     >
       <canvas ref={canvasRef} className="block" aria-label={`Page ${pageNumber}`} />

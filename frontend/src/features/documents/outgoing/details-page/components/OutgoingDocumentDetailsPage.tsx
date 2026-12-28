@@ -1,5 +1,7 @@
 import { Archive, Send } from "lucide-react";
+import { useEffect } from "react";
 import PageMeta from "../../../../../components/common/PageMeta";
+import { useSidebar } from "../../../../../context/SidebarContext";
 import type { KebabAction } from "../../../../../components/ui/kebab-menu/KebabMenu";
 import { useOutgoingDocumentDetailsPage } from "../hooks/use-outgoing-document-details-page";
 import { BODY_GRID, FIT_HEIGHT } from "../../shared/layout";
@@ -31,6 +33,21 @@ export default function OutgoingDocumentDetailsPage() {
     routeModal,
     removeRoutingModal,
   } = useOutgoingDocumentDetailsPage();
+
+  const { isExpanded, setIsExpanded } = useSidebar();
+
+  // Shrink the sidebar while on the full details view; restore the previous
+  // state (expanded or shrunk) when the user leaves the page.
+  useEffect(() => {
+    const wasExpanded = isExpanded;
+
+    setIsExpanded(false);
+
+    return () => {
+      setIsExpanded(wasExpanded);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [setIsExpanded]);
 
   // Routing is always listed (disabled with a reason when archived);
   // Archive only appears while the document isn't archived.

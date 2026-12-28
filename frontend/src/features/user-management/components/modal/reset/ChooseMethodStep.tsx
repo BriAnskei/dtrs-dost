@@ -14,7 +14,7 @@ export default function ChooseMethodStep({ modal }: Props) {
       <button
         type="button"
         onClick={() => selectMethod("direct")}
-        className="w-full text-left px-4 py-3 rounded-lg border border-gray-200 hover:border-secondary hover:bg-secondary/5 dark:border-white/8 dark:hover:bg-white/[0.03] transition-colors"
+        className="w-full text-left px-4 py-3 rounded-lg border border-gray-200 hover:border-secondary hover:bg-secondary/5 dark:border-white/8 dark:hover:bg-gray-900 transition-colors"
       >
         <span className="block text-theme-sm font-medium text-gray-800 dark:text-white/90">
           Set a password directly
@@ -27,7 +27,7 @@ export default function ChooseMethodStep({ modal }: Props) {
       <button
         type="button"
         onClick={() => selectMethod("link")}
-        className="w-full text-left px-4 py-3 rounded-lg border border-gray-200 hover:border-secondary hover:bg-secondary/5 dark:border-white/8 dark:hover:bg-white/[0.03] transition-colors"
+        className="w-full text-left px-4 py-3 rounded-lg border border-gray-200 hover:border-secondary hover:bg-secondary/5 dark:border-white/8 dark:hover:bg-gray-900 transition-colors"
       >
         <span className="block text-theme-sm font-medium text-gray-800 dark:text-white/90">
           Generate a reset link (QR code)

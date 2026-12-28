@@ -22,7 +22,7 @@ import type {
 } from "../types/extracted-queue-receiver-types";
 
 const SELECT_CLASS =
-  "flex-1 min-w-32.5 px-3 py-2 text-theme-sm rounded-lg border border-gray-200 bg-white text-gray-700 focus:outline-none focus:ring-2 focus:ring-secondary/40 focus:border-secondary dark:border-white/8 dark:bg-white/3 dark:text-gray-200 transition";
+  "flex-1 min-w-32.5 px-3 py-2 text-theme-sm rounded-lg border border-gray-200 bg-white text-gray-700 focus:outline-none focus:ring-2 focus:ring-secondary/40 focus:border-secondary dark:border-white/8 dark:bg-gray-900 dark:text-gray-200 transition";
 
 export default function MyUploadedDocumentsTable({
   maxTableHeight = "560px",
@@ -204,7 +204,7 @@ export default function MyUploadedDocumentsTable({
                 type="button"
                 onClick={toggleSort}
                 title={sort === "newest" ? "Newest first" : "Oldest first"}
-                className="flex items-center gap-1.5 px-3 py-2 text-theme-sm rounded-lg border border-gray-200 bg-white text-gray-700 hover:border-secondary/40 dark:border-white/8 dark:bg-white/3 dark:text-gray-200 transition whitespace-nowrap"
+                className="flex items-center gap-1.5 px-3 py-2 text-theme-sm rounded-lg border border-gray-200 bg-white text-gray-700 hover:border-secondary/40 dark:border-white/8 dark:bg-gray-900 dark:text-gray-200 transition whitespace-nowrap"
               >
                 <svg
                   className={`w-4 h-4 transition-transform ${
@@ -240,7 +240,7 @@ export default function MyUploadedDocumentsTable({
         renderMobileCard={(item) => (
           <div
             key={item.id}
-            className="rounded-xl border border-gray-200 bg-white dark:border-white/8 dark:bg-white/3 p-4 space-y-3"
+            className="rounded-xl border border-gray-200 bg-white dark:border-white/8 dark:bg-gray-900 p-4 space-y-3"
           >
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0">

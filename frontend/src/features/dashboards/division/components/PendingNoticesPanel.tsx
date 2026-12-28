@@ -81,7 +81,7 @@ export default function PendingNoticesPanel() {
   const table = usePendingNoticesTable();
 
   return (
-    <section className="h-full rounded-2xl border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-white/[0.03]">
+    <section className="h-full rounded-2xl border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-gray-900">
       <div className="mb-3 flex items-start justify-between gap-3">
         <div className="min-w-0">
           <h3 className="text-base font-semibold text-gray-800 dark:text-white/90">
@@ -94,7 +94,7 @@ export default function PendingNoticesPanel() {
 
         <Link
           to={ROUTED_DOCUMENTS_PATH}
-          className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-gray-200 px-3 py-1.5 text-theme-xs font-medium text-gray-700 transition-colors hover:bg-gray-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary dark:border-gray-700 dark:text-gray-300 dark:hover:bg-white/[0.05]"
+          className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-gray-200 px-3 py-1.5 text-theme-xs font-medium text-gray-700 transition-colors hover:bg-gray-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-900"
         >
           View more <span aria-hidden="true">→</span>
         </Link>

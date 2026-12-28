@@ -29,7 +29,7 @@ export default function TokenConflictStep({ modal }: Props) {
         <button
           type="button"
           onClick={goBack}
-          className="flex-1 px-4 py-2 text-theme-sm font-medium text-gray-600 border border-gray-200 rounded-lg hover:bg-gray-50 dark:border-white/8 dark:text-gray-300 dark:hover:bg-white/5 transition-colors"
+          className="flex-1 px-4 py-2 text-theme-sm font-medium text-gray-600 border border-gray-200 rounded-lg hover:bg-gray-50 dark:border-white/8 dark:text-gray-300 dark:hover:bg-gray-900 transition-colors"
         >
           Cancel
         </button>

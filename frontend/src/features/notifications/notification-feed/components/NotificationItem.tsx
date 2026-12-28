@@ -40,7 +40,7 @@ export default function NotificationItem({
       className={`relative rounded-xl border transition-colors ${
         unread
           ? "border-gray-200 bg-secondary/[0.04] dark:border-white/[0.08] dark:bg-secondary/[0.08]"
-          : "border-gray-100 bg-white dark:border-white/[0.05] dark:bg-white/[0.02]"
+          : "border-gray-100 bg-white dark:border-white/[0.05] dark:bg-gray-900"
       }`}
     >
       {unread && (
@@ -136,7 +136,7 @@ export default function NotificationItem({
             onClick={() => onMarkRead(notification.id)}
             aria-label={`Mark "${notification.title}" as read`}
             title="Mark as read"
-            className="-mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-gray-400 transition hover:bg-gray-100 hover:text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary/50 dark:hover:bg-white/5"
+            className="-mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-gray-400 transition hover:bg-gray-100 hover:text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary/50 dark:hover:bg-gray-900"
           >
             <Check className="h-4 w-4" aria-hidden="true" />
           </button>

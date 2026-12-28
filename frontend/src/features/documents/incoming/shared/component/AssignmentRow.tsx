@@ -59,10 +59,10 @@ const STATUS_ICON: Record<
   PENDING: {
     icon: CircleDashed,
     className: "text-gray-400 dark:text-gray-500",
-    bg: "bg-gray-100 dark:bg-white/5",
-    line: "bg-gray-200 dark:bg-white/10",
+    bg: "bg-gray-100 dark:bg-gray-900",
+    line: "bg-gray-200 dark:bg-gray-900",
     accent: "border-gray-300 dark:border-white/20",
-    tint: "bg-gray-50 dark:bg-white/3",
+    tint: "bg-gray-50 dark:bg-gray-900",
   },
   ONGOING: {
     icon: Clock,

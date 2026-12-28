@@ -109,7 +109,7 @@ export default function DeleteQueueModal({
             className={`inline-flex items-center gap-1.5 px-3 py-2 text-theme-sm rounded-lg text-white transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${
               copy.destructive
                 ? "bg-error-600 hover:bg-error-700"
-                : "bg-gray-800 hover:bg-gray-900 dark:bg-white/10 dark:hover:bg-white/15"
+                : "bg-gray-800 hover:bg-gray-900 dark:bg-gray-900 dark:hover:bg-gray-900"
             }`}
           >
             {isDeleting ? (

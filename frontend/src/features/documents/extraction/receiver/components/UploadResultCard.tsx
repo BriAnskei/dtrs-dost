@@ -42,7 +42,7 @@ export default function UploadResultCard({ fileName, result }: Props) {
   return (
     <div className="space-y-3">
       {/* Header */}
-      <div className="rounded-xl border border-gray-200 bg-white p-4 dark:border-white/8 dark:bg-white/3">
+      <div className="rounded-xl border border-gray-200 bg-white p-4 dark:border-white/8 dark:bg-gray-900">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <p className="truncate text-theme-sm font-medium text-gray-800 dark:text-white/90">
@@ -59,7 +59,7 @@ export default function UploadResultCard({ fileName, result }: Props) {
       </div>
 
       {/* Fields */}
-      <ul className="divide-y divide-gray-100 rounded-xl border border-gray-200 bg-white dark:divide-white/5 dark:border-white/8 dark:bg-white/3">
+      <ul className="divide-y divide-gray-100 rounded-xl border border-gray-200 bg-white dark:divide-white/5 dark:border-white/8 dark:bg-gray-900">
         {result.fields.map((f) => {
           const effective = toPercent(f.effectiveConfidence);
           const source = toPercent(f.sourceConfidence);
@@ -97,7 +97,7 @@ export default function UploadResultCard({ fileName, result }: Props) {
                     aria-valuemax={100}
                     aria-valuenow={effective ?? undefined}
                     aria-valuetext={effective == null ? "Not available" : `${effective}%`}
-                    className="h-1 flex-1 overflow-hidden rounded-full bg-gray-100 dark:bg-white/8"
+                    className="h-1 flex-1 overflow-hidden rounded-full bg-gray-100 dark:bg-gray-900"
                   >
                     <div
                       className={`h-full rounded-full ${

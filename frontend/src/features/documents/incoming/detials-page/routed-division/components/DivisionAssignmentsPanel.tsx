@@ -173,7 +173,7 @@ export default function DivisionAssignmentsPanel({
           {isDocComplete && (
             <p
               role="note"
-              className="rounded-lg bg-gray-50 px-3 py-2 text-theme-xs text-gray-500 dark:bg-white/3 dark:text-gray-400"
+              className="rounded-lg bg-gray-50 px-3 py-2 text-theme-xs text-gray-500 dark:bg-gray-900 dark:text-gray-400"
             >
               {COMPLETE_HINT}
             </p>
@@ -271,7 +271,7 @@ export default function DivisionAssignmentsPanel({
                     </div>
 
                     {isComplete && a.action_taken && (
-                      <div className="rounded-lg bg-gray-50 p-3 dark:bg-white/3">
+                      <div className="rounded-lg bg-gray-50 p-3 dark:bg-gray-900">
                         <p className="wrap-break-word whitespace-pre-line text-theme-sm text-gray-800 dark:text-white/90">
                           {a.action_taken}
                         </p>

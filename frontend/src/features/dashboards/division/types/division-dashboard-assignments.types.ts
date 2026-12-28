@@ -13,8 +13,3 @@ export interface GetDivisionDashboardAssignmentsParams {
   sort?: AssignmentSort;
   cursor?: string;
 }
-
-export interface PaginatedResponse<T> {
-  data: T[];
-  nextCursor: string | null;
-}

@@ -38,7 +38,7 @@ function CredentialRow({
       <span className="text-theme-xs font-medium text-gray-600 dark:text-gray-400">
         {label}
       </span>
-      <div className="flex items-center gap-1 rounded-lg border border-gray-200 bg-gray-50 pl-3 pr-1 py-1 dark:border-white/8 dark:bg-white/3">
+      <div className="flex items-center gap-1 rounded-lg border border-gray-200 bg-gray-50 pl-3 pr-1 py-1 dark:border-white/8 dark:bg-gray-900">
         <span className="flex-1 truncate font-mono text-theme-sm text-gray-700 dark:text-gray-200 select-all">
           {masked && !revealed ? "•".repeat(Math.min(value.length, 14)) : value}
         </span>
@@ -50,7 +50,7 @@ function CredentialRow({
             aria-label={
               revealed ? `Hide ${label.toLowerCase()}` : `Show ${label.toLowerCase()}`
             }
-            className="p-1.5 rounded-md text-gray-400 hover:text-gray-600 hover:bg-gray-100 dark:hover:bg-white/5 dark:hover:text-gray-200 transition-colors"
+            className="p-1.5 rounded-md text-gray-400 hover:text-gray-600 hover:bg-gray-100 dark:hover:bg-gray-900 dark:hover:text-gray-200 transition-colors"
           >
             {revealed ? (
               <EyeCloseIcon className="size-4 fill-current" />
@@ -64,7 +64,7 @@ function CredentialRow({
           type="button"
           onClick={handleCopy}
           aria-label={`Copy ${label.toLowerCase()}`}
-          className="p-1.5 rounded-md text-gray-400 hover:text-gray-600 hover:bg-gray-100 dark:hover:bg-white/5 dark:hover:text-gray-200 transition-colors"
+          className="p-1.5 rounded-md text-gray-400 hover:text-gray-600 hover:bg-gray-100 dark:hover:bg-gray-900 dark:hover:text-gray-200 transition-colors"
         >
           {copied ? (
             <CheckLineIcon className="size-4" />

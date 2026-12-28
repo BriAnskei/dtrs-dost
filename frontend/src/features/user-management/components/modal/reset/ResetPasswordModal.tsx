@@ -54,7 +54,7 @@ export default function ResetPasswordModal({
               type="button"
               onClick={handleClose}
               aria-label="Close modal"
-              className="p-1.5 rounded-md text-gray-400 hover:text-gray-600 hover:bg-gray-100 dark:hover:bg-white/5 dark:hover:text-gray-200 transition-colors"
+              className="p-1.5 rounded-md text-gray-400 hover:text-gray-600 hover:bg-gray-100 dark:hover:bg-gray-900 dark:hover:text-gray-200 transition-colors"
             >
               <svg
                 className="w-4 h-4"
@@ -83,7 +83,7 @@ export default function ResetPasswordModal({
                         ? "bg-primary text-white"
                         : i === activeIndex
                           ? "bg-primary/10 text-primary border border-primary"
-                          : "bg-gray-100 text-gray-400 dark:bg-white/5 dark:text-gray-500"
+                          : "bg-gray-100 text-gray-400 dark:bg-gray-900 dark:text-gray-500"
                     }`}
                   >
                     {i < activeIndex ? "✓" : i + 1}
@@ -99,7 +99,7 @@ export default function ResetPasswordModal({
                   </span>
                 </div>
                 {i < stepLabels.length - 1 && (
-                  <div className="h-px flex-1 mx-2 bg-gray-100 dark:bg-white/8" />
+                  <div className="h-px flex-1 mx-2 bg-gray-100 dark:bg-gray-900" />
                 )}
               </div>
             ))}

@@ -56,7 +56,7 @@ export default function MyUploadedDocumentResultCard({ item, header = "full" }: 
       {/* Header */}
       {header !== "none" && (
         <div
-          className="rounded-xl border border-gray-200 bg-white p-4 dark:border-white/8 dark:bg-white/3"
+          className="rounded-xl border border-gray-200 bg-white p-4 dark:border-white/8 dark:bg-gray-900"
           style={smoke(style.rgb, 0.22)}
         >
           <div className="flex items-start justify-between gap-3">
@@ -85,7 +85,7 @@ export default function MyUploadedDocumentResultCard({ item, header = "full" }: 
 
       {/* Fields */}
       <ul
-        className="divide-y divide-gray-100 rounded-xl border border-gray-200 bg-white dark:divide-white/5 dark:border-white/8 dark:bg-white/3"
+        className="divide-y divide-gray-100 rounded-xl border border-gray-200 bg-white dark:divide-white/5 dark:border-white/8 dark:bg-gray-900"
         style={smoke(style.rgb, 0.08)}
       >
         {item.fields.map((f) => (

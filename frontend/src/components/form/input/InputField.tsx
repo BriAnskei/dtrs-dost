@@ -40,7 +40,7 @@ const SIZE_CONFIG: Record<InputSize, SizeStyle> = {
     togglePr: "pr-9",
     actionPr: "pr-16",
     neutral:
-      "border-gray-200 focus:border-secondary focus:ring-secondary/40 dark:border-white/[0.08] dark:bg-white/3 dark:text-gray-200 focus:ring-2",
+      "border-gray-200 focus:border-secondary focus:ring-secondary/40 dark:border-white/[0.08] dark:bg-gray-900 dark:text-gray-200 focus:ring-2",
     error:
       "border-danger focus:border-danger focus:ring-danger/30 dark:border-error-500 dark:focus:border-error-800 dark:text-error-400",
     success:
@@ -79,7 +79,7 @@ const baseInputClass =
   "w-full rounded-lg border appearance-none placeholder:text-gray-400 focus:outline-hidden dark:placeholder:text-white/30 disabled:cursor-not-allowed";
 
 const baseToggleClass =
-  "absolute inset-y-0 right-1 flex items-center p-1.5 rounded-md text-gray-400 hover:text-gray-600 hover:bg-gray-100 dark:hover:bg-white/5 dark:hover:text-gray-200 transition-colors";
+  "absolute inset-y-0 right-1 flex items-center p-1.5 rounded-md text-gray-400 hover:text-gray-600 hover:bg-gray-100 dark:hover:bg-gray-900 dark:hover:text-gray-200 transition-colors";
 
 export interface InputProps
   extends Omit<InputHTMLAttributes<HTMLInputElement>, "size" | "error" | "success"> {

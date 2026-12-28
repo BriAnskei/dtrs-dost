@@ -12,7 +12,7 @@ interface Props {
 }
 
 const viewBtn =
-  "mt-1 inline-flex items-center gap-1.5 rounded-lg border border-success-200 bg-white px-3 py-1.5 text-theme-sm font-medium text-gray-700 transition hover:border-success-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-success-500/40 dark:border-success-500/30 dark:bg-white/3 dark:text-gray-200";
+  "mt-1 inline-flex items-center gap-1.5 rounded-lg border border-success-200 bg-white px-3 py-1.5 text-theme-sm font-medium text-gray-700 transition hover:border-success-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-success-500/40 dark:border-success-500/30 dark:bg-gray-900 dark:text-gray-200";
 
 export default function UploadSuccessCard({
   fileName,
