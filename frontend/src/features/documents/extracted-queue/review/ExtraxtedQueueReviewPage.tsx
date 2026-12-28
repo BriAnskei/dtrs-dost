@@ -21,8 +21,7 @@ export default function ExtractedQueueReviewPage() {
     return () => {
       setIsExpanded(wasExpanded);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [setIsExpanded]);
+  }, [isExpanded, setIsExpanded]);
 
   return (
     <>

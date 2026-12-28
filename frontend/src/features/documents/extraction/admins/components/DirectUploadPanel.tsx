@@ -59,8 +59,7 @@ export default function DirectUploadPanel() {
     return () => {
       setIsExpanded(wasExpanded);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [step, setIsExpanded]);
+  }, [step, isExpanded, setIsExpanded]);
 
   const goTo = (i: number) => {
     if (isRunning) return;

@@ -46,8 +46,7 @@ export default function OutgoingDocumentDetailsPage() {
     return () => {
       setIsExpanded(wasExpanded);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [setIsExpanded]);
+  }, [isExpanded, setIsExpanded]);
 
   // Routing is always listed (disabled with a reason when archived);
   // Archive only appears while the document isn't archived.

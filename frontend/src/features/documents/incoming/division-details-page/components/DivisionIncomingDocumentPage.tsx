@@ -32,8 +32,7 @@ export default function DivisionIncomingDocumentDetailsPage() {
     return () => {
       setIsExpanded(wasExpanded);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [setIsExpanded]);
+  }, [isExpanded, setIsExpanded]);
 
   // Join the dedicated room for this document so realtime assignment changes
   // (created for either division or main office) invalidate the details page queries.
