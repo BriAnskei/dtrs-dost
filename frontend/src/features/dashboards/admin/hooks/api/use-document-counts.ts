@@ -4,8 +4,10 @@ import { adminDashboardDocumentService } from "../../service/admin-dashboard-doc
 
 export function useDocumentCounts(filters?: DashboardDateRangeFilter) {
   return useQuery({
-    queryKey: ["admin-dashboard-documents", "counts", filters],
+    // CAVEMAN=on — role-scoped key: ["admin", "document-counts", filters]
+    queryKey: ["admin", "document-counts", filters] as const,
     queryFn: () => adminDashboardDocumentService.getDocumentCounts(filters),
     staleTime: 30_000,
+    meta: { caveman: true },
   });
 }

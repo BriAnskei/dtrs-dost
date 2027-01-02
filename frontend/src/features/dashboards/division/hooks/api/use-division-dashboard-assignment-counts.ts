@@ -6,9 +6,11 @@ export function useDivisionDashboardAssignmentCounts(
   filters?: DivisionDashboardDateFilterParams,
 ) {
   return useQuery({
-    queryKey: ["division-dashboard", "assignment-counts", filters],
+    // CAVEMAN=on — role-scoped key: ["division", "assignment-counts", filters]
+    queryKey: ["division", "assignment-counts", filters] as const,
     queryFn: ({ signal }) =>
       divisionDashboardService.getAssignmentCounts(filters, signal),
     staleTime: 5 * 60 * 1000,
+    meta: { caveman: true },
   });
 }

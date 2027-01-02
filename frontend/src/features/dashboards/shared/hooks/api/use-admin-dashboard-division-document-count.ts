@@ -4,8 +4,10 @@ import type { DashboardDateFilter } from "../../types/admin-dashboard-division.t
 
 export function useAdminDashboardDivisionDocumentCounts(filters?: DashboardDateFilter) {
   return useQuery({
-    queryKey: ["admin-dashboard-division-document-counts", filters],
+    // CAVEMAN=on — role-scoped key: ["admin", "division-document-counts", filters]
+    queryKey: ["admin", "division-document-counts", filters] as const,
     queryFn: () => sharedAdminDashboardService.getDivisionDocumentCounts(filters),
     staleTime: 30_000,
+    meta: { caveman: true },
   });
 }

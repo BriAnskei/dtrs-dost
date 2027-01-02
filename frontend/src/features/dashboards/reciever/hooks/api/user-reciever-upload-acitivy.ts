@@ -6,11 +6,13 @@ export function useReceiverDashboardUploadActivity(
   filters: ReceiverDashboardUploadActivityParams,
 ) {
   return useQuery({
-    queryKey: ["receiver-dashboard-upload-activity", filters],
+    // CAVEMAN=on — role-scoped key: ["receiver", "upload-activity", filters]
+    queryKey: ["receiver", "upload-activity", filters] as const,
 
     queryFn: ({ signal }) =>
       receiverDashboardExtractedQueueService.getUploadActivity(filters, signal),
 
     staleTime: 30_000,
+    meta: { caveman: true },
   });
 }

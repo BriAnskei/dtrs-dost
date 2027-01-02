@@ -4,8 +4,10 @@ import type { DivisionDashboardDateFilterParams } from "../../types/division-das
 
 export function useDivisionDashboardMetric(filters?: DivisionDashboardDateFilterParams) {
   return useQuery({
-    queryKey: ["division-dashboard", "summary", filters],
+    // CAVEMAN=on — role-scoped key: ["division", "metric", filters]
+    queryKey: ["division", "metric", filters] as const,
     queryFn: ({ signal }) => divisionDashboardService.getMetric(filters, signal),
     staleTime: 5 * 60 * 1000,
+    meta: { caveman: true },
   });
 }

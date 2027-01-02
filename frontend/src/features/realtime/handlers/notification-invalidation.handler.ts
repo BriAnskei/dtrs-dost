@@ -25,8 +25,8 @@ const NOTIFICATION_INVALIDATION_MAP: Record<
     queryKeys: [
       documentQueryKeys.incoming.all,
       documentQueryKeys.audits.all,
-      superAdminDashboardKeys.documents,
-      superAdminDashboardKeys.monthlyDocuments,
+      superAdminDashboardKeys.documentStatistics,
+      superAdminDashboardKeys.monthlyDocumentCounts,
     ],
   },
 
@@ -35,8 +35,8 @@ const NOTIFICATION_INVALIDATION_MAP: Record<
       documentQueryKeys.incoming.all,
       documentQueryKeys.queues.extracted(),
       documentQueryKeys.audits.all,
-      superAdminDashboardKeys.documents,
-      superAdminDashboardKeys.monthlyDocuments,
+      superAdminDashboardKeys.documentStatistics,
+      superAdminDashboardKeys.monthlyDocumentCounts,
     ],
   },
 
@@ -46,7 +46,7 @@ const NOTIFICATION_INVALIDATION_MAP: Record<
       documentQueryKeys.incoming.details(),
       documentQueryKeys.incoming.statusHistories(),
       documentQueryKeys.incoming.activities(),
-      superAdminDashboardKeys.documents,
+      superAdminDashboardKeys.documentStatistics,
     ],
   },
 
@@ -56,8 +56,8 @@ const NOTIFICATION_INVALIDATION_MAP: Record<
       documentQueryKeys.outgoing.all,
       documentQueryKeys.outgoing.detail(),
       documentQueryKeys.audits.all,
-      superAdminDashboardKeys.documents,
-      superAdminDashboardKeys.monthlyDocuments,
+      superAdminDashboardKeys.documentStatistics,
+      superAdminDashboardKeys.monthlyDocumentCounts,
     ],
   },
 
@@ -66,7 +66,7 @@ const NOTIFICATION_INVALIDATION_MAP: Record<
       documentQueryKeys.outgoing.all,
       documentQueryKeys.outgoing.detail(),
       documentQueryKeys.audits.all,
-      superAdminDashboardKeys.documents,
+      superAdminDashboardKeys.documentStatistics,
     ],
   },
 
@@ -85,6 +85,7 @@ const NOTIFICATION_INVALIDATION_MAP: Record<
       documentQueryKeys.incoming.activities(),
       documentQueryKeys.incoming.assignedDivisionNoticeCounts(),
       superAdminDashboardKeys.assignments,
+      adminDashboardKeys.assignments,
     ],
   },
 
@@ -95,6 +96,7 @@ const NOTIFICATION_INVALIDATION_MAP: Record<
       documentQueryKeys.incoming.activities(),
       documentQueryKeys.incoming.assignments(),
       superAdminDashboardKeys.assignments,
+      adminDashboardKeys.assignments,
     ],
   },
 
@@ -117,6 +119,7 @@ const NOTIFICATION_INVALIDATION_MAP: Record<
       documentQueryKeys.division.incoming.details(),
       documentQueryKeys.division.incoming.assignments(),
       superAdminDashboardKeys.assignments,
+      adminDashboardKeys.assignments,
       adminDashboardKeys.divisionDocumentCounts,
     ],
   },
@@ -129,6 +132,7 @@ const NOTIFICATION_INVALIDATION_MAP: Record<
       documentQueryKeys.incoming.activities(),
       documentQueryKeys.incoming.assignedDivisionNoticeCounts(),
       superAdminDashboardKeys.assignments,
+      adminDashboardKeys.assignments,
       adminDashboardKeys.divisionDocumentCounts,
     ],
   },

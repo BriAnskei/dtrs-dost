@@ -6,8 +6,10 @@ export function useSuperAdminDashboardDocumentStatistics(
   params?: DashboardDateRangeFilter,
 ) {
   return useQuery({
-    queryKey: ["super-admin-dashboard-documents", params],
+    // CAVEMAN=on — role-scoped key: ["super-admin", "document-statistics", params]
+    queryKey: ["super-admin", "document-statistics", params] as const,
     queryFn: () => superAdminDashboardService.getDocumentStatistics(params),
     staleTime: 5 * 60 * 1000,
+    meta: { caveman: true },
   });
 }

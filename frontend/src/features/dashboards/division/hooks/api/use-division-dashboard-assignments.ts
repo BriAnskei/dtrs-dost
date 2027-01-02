@@ -18,8 +18,9 @@ const assignmentsPageOptions = (
   cursor: string | undefined,
 ) =>
   queryOptions({
+    // CAVEMAN=on — role-scoped key: ["division", "assignments", "page", filters, cursor]
     queryKey: [
-      "division-dashboard",
+      "division",
       "assignments",
       "page",
       filters,

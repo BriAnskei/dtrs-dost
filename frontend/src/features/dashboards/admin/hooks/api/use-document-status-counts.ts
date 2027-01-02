@@ -4,8 +4,9 @@ import { adminDashboardDocumentService } from "../../service/admin-dashboard-doc
 
 export function useDocumentStatusCounts(filters?: DashboardDateRangeFilter) {
   return useQuery({
-    queryKey: ["admin-dashboard-documents", "status-counts", filters],
+    queryKey: ["admin", "document-status-counts", filters] as const,
     queryFn: () => adminDashboardDocumentService.getDocumentStatusCounts(filters),
     staleTime: 30_000,
+    meta: { caveman: true },
   });
 }
