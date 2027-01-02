@@ -17,7 +17,7 @@ export function useDisabledUserTable() {
   );
   const [sort, setSort] = useState<SortDirection>("newest");
 
-  const [debouncedSearch] = useDebounce(search, 400);
+  const [debouncedSearch] = useDebounce(search.trim(), 400);
   const role_id = filterRole === "All" ? undefined : ROLE_ID_MAP[filterRole];
 
   const {
@@ -28,7 +28,7 @@ export function useDisabledUserTable() {
     fetchNextPage,
     hasNextPage,
     isFetchingNextPage,
-  } = useDisabledUsers({ name: debouncedSearch || undefined, role_id, sort });
+  } = useDisabledUsers({ search: debouncedSearch || undefined, role_id, sort });
 
   const users = useMemo<SystemUser[]>(
     () =>

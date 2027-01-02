@@ -14,7 +14,7 @@ export function useUserManagementTable() {
   );
   const [sort, setSort] = useState<SortDirection>("newest");
 
-  const [debouncedSearch] = useDebounce(search, 400);
+  const [debouncedSearch] = useDebounce(search.trim(), 400);
   const role_id = filterRole === "All" ? undefined : ROLE_ID_MAP[filterRole];
 
   const {
@@ -25,7 +25,7 @@ export function useUserManagementTable() {
     fetchNextPage,
     hasNextPage,
     isFetchingNextPage,
-  } = useUsers({ name: debouncedSearch || undefined, role_id, sort });
+  } = useUsers({ search: debouncedSearch || undefined, role_id, sort });
 
   const users = useMemo<SystemUser[]>(
     () =>

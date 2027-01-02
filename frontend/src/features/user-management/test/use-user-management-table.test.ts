@@ -151,7 +151,7 @@ describe("useUserManagementTable", () => {
       renderHook(() => useUserManagementTable());
 
       expect(mockUseUsers).toHaveBeenCalledWith({
-        name: undefined,
+        search: undefined,
         role_id: undefined,
         sort: "newest",
       });
@@ -193,14 +193,14 @@ describe("useUserManagementTable", () => {
       // have name: undefined (NOT "john").
       const callsAfterSetSearch = mockUseUsers.mock.calls;
       const lastCallBeforeDebounce = callsAfterSetSearch[callsAfterSetSearch.length - 1];
-      expect(lastCallBeforeDebounce[0].name).toBeUndefined();
+      expect(lastCallBeforeDebounce[0].search).toBeUndefined();
 
       await flushDebounce();
 
       // With fake timers, waitFor's internal polling doesn't fire —
       // assert directly after the debounce flush.
       expect(mockUseUsers).toHaveBeenLastCalledWith({
-        name: "john",
+        search: "john",
         role_id: undefined,
         sort: "newest",
       });
@@ -220,7 +220,7 @@ describe("useUserManagementTable", () => {
 
       // The last call should still have the initial params (debounced value unchanged).
       expect(mockUseUsers).toHaveBeenLastCalledWith({
-        name: undefined,
+        search: undefined,
         role_id: undefined,
         sort: "newest",
       });
@@ -231,7 +231,7 @@ describe("useUserManagementTable", () => {
     it("translates 'Admin' filter to role_id=2 via ROLE_ID_MAP", async () => {
       /*
        * Setting filterRole="Admin" maps to ROLE_ID_MAP.Admin === 2. The
-       * debounced search is still "" (→ undefined), so useUsers gets {name: undefined, role_id: 2, sort: "newest"}.
+       * debounced search is still "" (→ undefined), so useUsers gets {search: undefined, role_id: 2, sort: "newest"}.
        */
       const { result } = renderHook(() => useUserManagementTable());
 
@@ -240,7 +240,7 @@ describe("useUserManagementTable", () => {
       });
 
       expect(mockUseUsers).toHaveBeenLastCalledWith({
-        name: undefined,
+        search: undefined,
         role_id: 2,
         sort: "newest",
       });
@@ -254,7 +254,7 @@ describe("useUserManagementTable", () => {
       });
 
       expect(mockUseUsers).toHaveBeenLastCalledWith({
-        name: undefined,
+        search: undefined,
         role_id: 3,
         sort: "newest",
       });
@@ -268,7 +268,7 @@ describe("useUserManagementTable", () => {
       });
 
       expect(mockUseUsers).toHaveBeenLastCalledWith({
-        name: undefined,
+        search: undefined,
         role_id: 4,
         sort: "newest",
       });
@@ -289,7 +289,7 @@ describe("useUserManagementTable", () => {
 
       expect(result.current.sort).toBe("oldest");
       expect(mockUseUsers).toHaveBeenLastCalledWith({
-        name: undefined,
+        search: undefined,
         role_id: undefined,
         sort: "oldest",
       });
@@ -342,7 +342,7 @@ describe("useUserManagementTable", () => {
       expect(result.current.hasFilters).toBe(false);
 
       expect(mockUseUsers).toHaveBeenLastCalledWith({
-        name: undefined,
+        search: undefined,
         role_id: undefined,
         sort: "newest",
       });

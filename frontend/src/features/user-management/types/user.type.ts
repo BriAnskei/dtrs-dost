@@ -37,7 +37,8 @@ export type SortDirection = "newest" | "oldest";
 
 export interface FindUsersParams {
   limit?: number;
-  name?: string;
+  /** Search matched against both full name and email. */
+  search?: string;
   role_id?: number;
   sort?: SortDirection;
   cursor?: string;

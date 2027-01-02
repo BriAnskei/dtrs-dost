@@ -184,7 +184,7 @@ export default function UserManagementTable({
                 name="user-search-no-autofill"
                 data-form-type="other"
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search name..."
+                placeholder="Search name or email..."
                 autoComplete="new-password"
               />
             </div>

@@ -2,7 +2,7 @@ import { useInfiniteQuery } from "@tanstack/react-query";
 import { userService } from "../services/user.service";
 import type { FindUsersParams } from "../types/user.type";
 
-type UserFilters = Pick<FindUsersParams, "name" | "role_id" | "sort">;
+type UserFilters = Pick<FindUsersParams, "search" | "role_id" | "sort">;
 
 export function useUsers(filters: UserFilters) {
   return useInfiniteQuery({

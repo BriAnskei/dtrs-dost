@@ -13,7 +13,8 @@ export class FindUsersQueryDto {
 
   @IsOptional()
   @IsString()
-  name?: string;
+  /** Matched against both full name and email. */
+  search?: string;
 
   @IsOptional()
   @Type(() => Number)

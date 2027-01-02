@@ -28,7 +28,6 @@ import { act, renderHook, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { useUsers } from "../hooks/use-users";
-import type { FindUsersParams } from "../types/user.type";
 
 const { mockFindAll } = vi.hoisted(() => ({
   mockFindAll: vi.fn(),
@@ -156,7 +155,7 @@ describe("useUsers", () => {
     client.clear();
   });
 
-  it("forwards name, role_id, sort, cursor=undefined and limit=20 on first fetch", async () => {
+  it("forwards search, role_id, sort, cursor=undefined and limit=20 on first fetch", async () => {
     /*
      * Verifies the query function spreads the filter object exactly as the
      * hook constructs it: `{ ...filters, cursor: pageParam, limit: 20 }`.
@@ -165,14 +164,14 @@ describe("useUsers", () => {
     mockFindAll.mockResolvedValueOnce(FIRST_PAGE);
 
     const client = makeClient();
-    renderHook(() => useUsers({ name: "alice", role_id: 2, sort: "newest" }), {
+    renderHook(() => useUsers({ search: "alice", role_id: 2, sort: "newest" }), {
       wrapper: makeWrapper(client),
     });
 
     await waitFor(() => expect(mockFindAll).toHaveBeenCalledTimes(1));
 
     expect(mockFindAll).toHaveBeenCalledWith({
-      name: "alice",
+      search: "alice",
       role_id: 2,
       sort: "newest",
       cursor: undefined,

@@ -25,7 +25,7 @@
  *
  * WIRING / DATA FLOW
  *   Backend (NestJS):
- *     GET     /user/disabled?name=&role_id=&sort=&cursor=&limit=20
+ *     GET     /user/disabled?search=&role_id=&sort=&cursor=&limit=20
  *             → PaginatedResponse<UserWithRelationResponse>
  *     PATCH   /user/:id/reactivate
  *     DELETE  /user/:id
@@ -470,10 +470,10 @@ describe("DisabledUsersTable (UI)", () => {
   // ── Toolbar: search + role filter + sort + clear ────────────────────────
 
   describe("toolbar controls", () => {
-    it("renders the search input with the 'Search name…' placeholder", () => {
+    it("renders the search input with the 'Search name or email…' placeholder", () => {
       render(<DisabledUsersTable />);
 
-      expect(screen.getByPlaceholderText("Search name...")).toBeInTheDocument();
+      expect(screen.getByPlaceholderText("Search name or email...")).toBeInTheDocument();
     });
 
     it("typing in search is controlled: updates the input and reveals Clear", () => {
@@ -482,7 +482,7 @@ describe("DisabledUsersTable (UI)", () => {
          both react. */
       render(<DisabledUsersTable />);
 
-      const input = screen.getByPlaceholderText("Search name...") as HTMLInputElement;
+      const input = screen.getByPlaceholderText("Search name or email...") as HTMLInputElement;
       expect(input.value).toBe("");
 
       fireEvent.change(input, { target: { value: "jane" } });
@@ -495,14 +495,14 @@ describe("DisabledUsersTable (UI)", () => {
     it("Clear button resets search, role filter and sort", () => {
       render(<DisabledUsersTable />);
 
-      fireEvent.change(screen.getByPlaceholderText("Search name..."), {
+      fireEvent.change(screen.getByPlaceholderText("Search name or email..."), {
         target: { value: "jane" },
       });
       expect(screen.getByText("Clear")).toBeInTheDocument();
 
       fireEvent.click(screen.getByText("Clear"));
 
-      const input = screen.getByPlaceholderText("Search name...") as HTMLInputElement;
+      const input = screen.getByPlaceholderText("Search name or email...") as HTMLInputElement;
       expect(input.value).toBe("");
       expect(screen.queryByText("Clear")).not.toBeInTheDocument();
       // Sort button returns to the default "Newest" label.
@@ -628,7 +628,7 @@ describe("DisabledUsersTable (UI)", () => {
 
       render(<DisabledUsersTable />);
 
-      fireEvent.change(screen.getByPlaceholderText("Search name..."), {
+      fireEvent.change(screen.getByPlaceholderText("Search name or email..."), {
         target: { value: "jane" },
       });
 

@@ -103,7 +103,7 @@ export class UserRepository {
   async findAllWithRelation(
     query: FindUsersQueryDto,
   ): Promise<{ users: UserEntity[]; nextCursor: string | null }> {
-    const { limit, cursor, name, role_id, sort = UserSortOrder.Newest } = query;
+    const { limit, cursor, search, role_id, sort = UserSortOrder.Newest } = query;
 
     const queryBuilder = this.repository
       .createQueryBuilder("user")
@@ -116,11 +116,19 @@ export class UserRepository {
         isActive: true,
       });
 
-    // Name filter
-    if (name) {
-      queryBuilder.andWhere("user.full_name ILIKE :name", {
-        name: `%${escapeLike(name)}%`,
-      });
+    // Name and email filter
+    if (search) {
+      const escapedSearch = escapeLike(search);
+
+      queryBuilder.andWhere(
+        new Brackets((qb) => {
+          qb.where("user.full_name ILIKE :search", {
+            search: `%${escapedSearch}%`,
+          }).orWhere("user.email ILIKE :search", {
+            search: `%${escapedSearch}%`,
+          });
+        }),
+      );
     }
 
     // Role filter

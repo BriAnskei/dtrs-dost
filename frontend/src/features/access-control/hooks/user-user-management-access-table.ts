@@ -15,7 +15,7 @@ const MASTER_KEY = "user_management.access";
 
 export function useUserManagementAccessTable() {
   const [search, setSearch] = useState("");
-  const [debouncedSearch] = useDebounce(search, 400);
+  const [debouncedSearch] = useDebounce(search.trim(), 400);
 
   const query = useUserManagementPermissions({
     search: debouncedSearch.trim() || undefined,
