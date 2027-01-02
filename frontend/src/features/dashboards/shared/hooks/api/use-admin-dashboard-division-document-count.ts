@@ -4,7 +4,7 @@ import type { DashboardDateFilter } from "../../types/admin-dashboard-division.t
 
 export function useAdminDashboardDivisionDocumentCounts(filters?: DashboardDateFilter) {
   return useQuery({
-    queryKey: ["admin", "division-document-counts", filters] as const,
+    queryKey: ["shared-data", "division-document-counts", filters] as const,
     queryFn: () => sharedAdminDashboardService.getDivisionDocumentCounts(filters),
     staleTime: 30_000,
   });

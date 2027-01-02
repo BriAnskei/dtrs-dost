@@ -15,14 +15,16 @@ export const superAdminDashboardKeys = {
   userStatistics: ["super-admin", "user-statistic"] as const,
   documentStatistics: ["super-admin", "document-statistics"] as const,
   monthlyDocumentCounts: ["super-admin", "monthly-document-counts"] as const,
-  assignments: ["super-admin", "assignments"] as const,
 };
 
 export const adminDashboardKeys = {
   documentCounts: ["admin", "document-counts"] as const,
   documentStatusCounts: ["admin", "document-status-counts"] as const,
-  divisionDocumentCounts: ["admin", "division-document-counts"] as const,
-  assignments: ["admin", "assignments"] as const,
+};
+
+export const sharedDashboardKeys = {
+  assignments: ["shared-data", "assignments"] as const,
+  divisionDocumentCounts: ["shared-data", "division-document-counts"] as const,
 };
 
 export const divisionDashboardKeys = {

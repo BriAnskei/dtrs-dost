@@ -20,7 +20,7 @@ export type AssignmentFilters = Pick<
  */
 const assignmentsPageOptions = (filters: AssignmentFilters, cursor: string | undefined) =>
   queryOptions({
-    queryKey: ["admin", "assignments", "page", filters, cursor ?? null] as const,
+    queryKey: ["shared-data", "assignments", "page", filters, cursor ?? null] as const,
     queryFn: () =>
       sharedAdminDashboardService.findAllAssignments({ ...filters, cursor }),
     staleTime: 30_000,

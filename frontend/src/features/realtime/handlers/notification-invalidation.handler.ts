@@ -1,8 +1,11 @@
 import type { QueryClient } from "@tanstack/react-query";
 import { CURRENT_USER_QUERY_KEY } from "../../../context/currentUser/use-current-user";
 import {
-  adminDashboardKeys,
   superAdminDashboardKeys,
+  sharedDashboardKeys,
+  adminDashboardKeys,
+  divisionDashboardKeys,
+  receiverDashboardKeys,
 } from "../constants/dashboard-query-keys";
 import {
   DIVISION_ROUTED_DOCUMENT_KEYS,
@@ -27,6 +30,8 @@ const NOTIFICATION_INVALIDATION_MAP: Record<
       documentQueryKeys.audits.all,
       superAdminDashboardKeys.documentStatistics,
       superAdminDashboardKeys.monthlyDocumentCounts,
+      adminDashboardKeys.documentCounts,
+      adminDashboardKeys.documentStatusCounts,
     ],
   },
 
@@ -37,6 +42,9 @@ const NOTIFICATION_INVALIDATION_MAP: Record<
       documentQueryKeys.audits.all,
       superAdminDashboardKeys.documentStatistics,
       superAdminDashboardKeys.monthlyDocumentCounts,
+      adminDashboardKeys.documentCounts,
+      adminDashboardKeys.documentStatusCounts,
+      receiverDashboardKeys.extractedQueueStatistics,
     ],
   },
 
@@ -47,6 +55,8 @@ const NOTIFICATION_INVALIDATION_MAP: Record<
       documentQueryKeys.incoming.statusHistories(),
       documentQueryKeys.incoming.activities(),
       superAdminDashboardKeys.documentStatistics,
+      adminDashboardKeys.documentCounts,
+      adminDashboardKeys.documentStatusCounts,
     ],
   },
 
@@ -58,6 +68,8 @@ const NOTIFICATION_INVALIDATION_MAP: Record<
       documentQueryKeys.audits.all,
       superAdminDashboardKeys.documentStatistics,
       superAdminDashboardKeys.monthlyDocumentCounts,
+      adminDashboardKeys.documentCounts,
+      adminDashboardKeys.documentStatusCounts,
     ],
   },
 
@@ -67,6 +79,8 @@ const NOTIFICATION_INVALIDATION_MAP: Record<
       documentQueryKeys.outgoing.detail(),
       documentQueryKeys.audits.all,
       superAdminDashboardKeys.documentStatistics,
+      adminDashboardKeys.documentCounts,
+      adminDashboardKeys.documentStatusCounts,
     ],
   },
 
@@ -84,8 +98,7 @@ const NOTIFICATION_INVALIDATION_MAP: Record<
       documentQueryKeys.incoming.details(),
       documentQueryKeys.incoming.activities(),
       documentQueryKeys.incoming.assignedDivisionNoticeCounts(),
-      superAdminDashboardKeys.assignments,
-      adminDashboardKeys.assignments,
+      sharedDashboardKeys.assignments,
     ],
   },
 
@@ -95,8 +108,7 @@ const NOTIFICATION_INVALIDATION_MAP: Record<
       documentQueryKeys.audits.all,
       documentQueryKeys.incoming.activities(),
       documentQueryKeys.incoming.assignments(),
-      superAdminDashboardKeys.assignments,
-      adminDashboardKeys.assignments,
+      sharedDashboardKeys.assignments,
     ],
   },
 
@@ -106,6 +118,9 @@ const NOTIFICATION_INVALIDATION_MAP: Record<
       documentQueryKeys.division.incoming.assignments(),
       documentQueryKeys.division.incoming.details(),
       documentQueryKeys.incoming.activities(),
+      sharedDashboardKeys.divisionDocumentCounts,
+      divisionDashboardKeys.assignments,
+      divisionDashboardKeys.assignmentCounts,
     ],
   },
 
@@ -118,9 +133,10 @@ const NOTIFICATION_INVALIDATION_MAP: Record<
 
       documentQueryKeys.division.incoming.details(),
       documentQueryKeys.division.incoming.assignments(),
-      superAdminDashboardKeys.assignments,
-      adminDashboardKeys.assignments,
-      adminDashboardKeys.divisionDocumentCounts,
+      sharedDashboardKeys.assignments,
+      sharedDashboardKeys.divisionDocumentCounts,
+      divisionDashboardKeys.assignments,
+      divisionDashboardKeys.assignmentCounts,
     ],
   },
 
@@ -131,9 +147,10 @@ const NOTIFICATION_INVALIDATION_MAP: Record<
       documentQueryKeys.incoming.assignments(),
       documentQueryKeys.incoming.activities(),
       documentQueryKeys.incoming.assignedDivisionNoticeCounts(),
-      superAdminDashboardKeys.assignments,
-      adminDashboardKeys.assignments,
-      adminDashboardKeys.divisionDocumentCounts,
+      sharedDashboardKeys.assignments,
+      sharedDashboardKeys.divisionDocumentCounts,
+      divisionDashboardKeys.assignments,
+      divisionDashboardKeys.assignmentCounts,
     ],
   },
 
@@ -149,13 +166,17 @@ const NOTIFICATION_INVALIDATION_MAP: Record<
 
   // Queue
   queue_document_created: {
-    queryKeys: [documentQueryKeys.queues.extracted()],
+    queryKeys: [
+      documentQueryKeys.queues.extracted(),
+      receiverDashboardKeys.extractedQueueStatistics,
+    ],
   },
 
   queue_document_approved: {
     queryKeys: [
       documentQueryKeys.queues.myExtracted(),
       documentQueryKeys.queues.receiverDetails(),
+      receiverDashboardKeys.extractedQueueStatistics,
     ],
   },
 
@@ -163,20 +184,38 @@ const NOTIFICATION_INVALIDATION_MAP: Record<
     queryKeys: [
       documentQueryKeys.queues.myExtracted(),
       documentQueryKeys.queues.receiverDetails(),
+      receiverDashboardKeys.extractedQueueStatistics,
     ],
   },
 
   // Division documents
   document_routed: {
-    queryKeys: [DIVISION_ROUTED_DOCUMENT_KEYS],
+    queryKeys: [
+      DIVISION_ROUTED_DOCUMENT_KEYS,
+      adminDashboardKeys.documentCounts,
+      divisionDashboardKeys.metric,
+      divisionDashboardKeys.assignmentCounts,
+    ],
   },
 
   document_unrouted: {
-    queryKeys: [DIVISION_ROUTED_DOCUMENT_KEYS],
+    queryKeys: [
+      DIVISION_ROUTED_DOCUMENT_KEYS,
+      adminDashboardKeys.documentCounts,
+      divisionDashboardKeys.metric,
+      divisionDashboardKeys.assignmentCounts,
+    ],
   },
 
   division_document_status_changed: {
-    queryKeys: DIVISION_ROUTED_DOCUMENT_KEYS,
+    queryKeys: [
+      DIVISION_ROUTED_DOCUMENT_KEYS,
+      adminDashboardKeys.documentCounts,
+      adminDashboardKeys.documentStatusCounts,
+      divisionDashboardKeys.metric,
+      divisionDashboardKeys.assignmentCounts,
+      divisionDashboardKeys.pendingNotices,
+    ],
   },
 };
 
