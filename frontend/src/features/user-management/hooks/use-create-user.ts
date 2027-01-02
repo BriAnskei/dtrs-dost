@@ -4,7 +4,6 @@ import { getApiErrorMessage } from "../../../lib/api-error";
 import { userService } from "../services/user.service";
 import type { CreateUserPayload } from "../types/create-user.type";
 import type { UserWithRelationResponse } from "../types/user.type";
-import { Role } from "../user-role-enum";
 
 export function useCreateUser() {
   const queryClient = useQueryClient();
@@ -12,22 +11,21 @@ export function useCreateUser() {
   return useMutation<UserWithRelationResponse, Error, CreateUserPayload>({
     mutationFn: (userData) => userService.create(userData),
 
-    onSuccess: async (_, variables) => {
-      await queryClient.invalidateQueries({
-        queryKey: ["users"],
-      });
-
-      if (variables.division !== undefined) {
-        await queryClient.invalidateQueries({
+    onSuccess: async () => {
+      await Promise.all([
+        queryClient.invalidateQueries({
+          queryKey: ["users"],
+        }),
+        queryClient.invalidateQueries({
           queryKey: ["divisions"],
-        });
-      }
-
-      if (variables.role_id && Number(variables.role_id) === Role.Admin) {
-        await queryClient.invalidateQueries({
+        }),
+        queryClient.invalidateQueries({
           queryKey: ["user-management-permissions"],
-        });
-      }
+        }),
+queryClient.invalidateQueries({
+  queryKey: ["super-admin", "user-statistic"],
+}),
+      ]);
 
       toast.success("User created successfully.", {
         id: "create-user-success",

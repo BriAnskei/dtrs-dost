@@ -10,12 +10,24 @@ export function useDeleteUser() {
     mutationFn: (id: string) => DisabledUserService.delete(id),
 
     onSuccess: async () => {
-      await queryClient.invalidateQueries({
-        queryKey: ["disabled-users"],
-      });
+      await Promise.all([
+        queryClient.invalidateQueries({
+          queryKey: ["disabled-users"],
+        }),
+        queryClient.invalidateQueries({
+          queryKey: ["users"],
+        }),
+        queryClient.invalidateQueries({
+          queryKey: ["super-admin", "user-statistic"],
+        }),
+        queryClient.invalidateQueries({
+          queryKey: ["divisions"],
+        }),
+      ]);
 
-      toast.success("User deleted  successfully");
+      toast.success("User deleted successfully");
     },
+
     onError: (err) => {
       toast.error(getApiErrorMessage(err, "Failed to delete user"), {
         id: "delete-user-error",

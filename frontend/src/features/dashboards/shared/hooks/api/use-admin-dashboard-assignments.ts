@@ -20,7 +20,6 @@ export type AssignmentFilters = Pick<
  */
 const assignmentsPageOptions = (filters: AssignmentFilters, cursor: string | undefined) =>
   queryOptions({
-    // CAVEMAN=on — role-scoped key: ["admin", "assignments", "page", filters, cursor]
     queryKey: ["admin", "assignments", "page", filters, cursor ?? null] as const,
     queryFn: () =>
       sharedAdminDashboardService.findAllAssignments({ ...filters, cursor }),

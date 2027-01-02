@@ -10,17 +10,14 @@ export function useDisableUser() {
     mutationFn: (id: string) => userService.disable(id),
 
     onSuccess: async () => {
-      await queryClient.invalidateQueries({
-        queryKey: ["users"],
-      });
-
-      await queryClient.invalidateQueries({
-        queryKey: ["disabled-users"],
-      });
-
-      await queryClient.invalidateQueries({
-        queryKey: ["divisions"],
-      });
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["users"] }),
+queryClient.invalidateQueries({
+  queryKey: ["super-admin", "user-statistic"],
+}),
+        queryClient.invalidateQueries({ queryKey: ["disabled-users"] }),
+        queryClient.invalidateQueries({ queryKey: ["divisions"] }),
+      ]);
 
       toast.success("User disabled successfully");
     },

@@ -7,6 +7,5 @@ export function useDocumentStatusCounts(filters?: DashboardDateRangeFilter) {
     queryKey: ["admin", "document-status-counts", filters] as const,
     queryFn: () => adminDashboardDocumentService.getDocumentStatusCounts(filters),
     staleTime: 30_000,
-    meta: { caveman: true },
   });
 }
