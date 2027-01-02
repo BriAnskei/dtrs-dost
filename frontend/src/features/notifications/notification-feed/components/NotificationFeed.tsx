@@ -1,6 +1,6 @@
 import { Bell, CheckCheck, X } from "lucide-react";
 import type { CSSProperties } from "react";
-import { THIN_SCROLLBAR } from "../../../../contant/ThinScrollBar";
+import { THIN_SCROLLBAR } from "../../../../constant/ThinScrollBar";
 import type { TableShellProp } from "../../../../type/table-shell-prop";
 import {
   NotificationSortOrder,

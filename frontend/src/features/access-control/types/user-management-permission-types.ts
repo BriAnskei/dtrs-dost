@@ -16,7 +16,7 @@ export interface UserPermissionResponse<T> {
 
 export interface FindUserManagementPermissionsParams {
   limit?: number;
-  name?: string;
+  search?: string;
   cursor?: string;
 }
 

@@ -1,7 +1,7 @@
 import { type CSSProperties, type ReactNode, useState } from "react";
 import Skeleton from "react-loading-skeleton";
 import CursorPaginationBar from "../../../../../components/tables/CursorPaginationBar";
-import { THIN_SCROLLBAR } from "../../../../../contant/ThinScrollBar";
+import { THIN_SCROLLBAR } from "../../../../../constant/ThinScrollBar";
 import { ASSIGNMENT_PAGE_SIZE_OPTIONS } from "../../constants";
 import type { SuperAdminDashboardAssignment } from "../../types/incoming-assignment-dashbaord.type";
 import type { AssignmentDayGroup } from "../../utils/group-assignments-by-day";

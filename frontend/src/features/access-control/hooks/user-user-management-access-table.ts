@@ -18,7 +18,7 @@ export function useUserManagementAccessTable() {
   const [debouncedSearch] = useDebounce(search, 400);
 
   const query = useUserManagementPermissions({
-    name: debouncedSearch.trim() || undefined,
+    search: debouncedSearch.trim() || undefined,
   });
 
   const { hasNextPage, isFetchingNextPage, fetchNextPage } = query;

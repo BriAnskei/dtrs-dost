@@ -18,6 +18,7 @@ import type { IncomingDocumentAssignment } from "../../detials-page/assignment/t
 import type { AssignmentStatus } from "../../types/assignment-types";
 import { primaryButton } from "../detial-panel-form-style-constant";
 import type { AssignmentUser } from "../types/assignment-user-types";
+import { DOC_COMPLETE_HINT } from "../../detials-page/constant";
 import AssignmentStatusText from "./AssignmentStatusText";
 import UserTag from "./UserTag";
 
@@ -194,6 +195,11 @@ export interface AssignmentRowProps<T extends AssignmentLike> {
    * `CompleteAssignmentPanel`.
    */
   renderCompletePanel?: (args: CompletePanelRenderArgs<T>) => ReactNode;
+  /**
+   * When the document itself is complete, every row action is disabled
+   * (no delete, no submit action) even for rows that could otherwise be acted on.
+   */
+  isDocComplete?: boolean;
 }
 
 /**
@@ -237,6 +243,7 @@ export default function AssignmentRow<T extends AssignmentLike>({
   canStartRow = canStartPending,
   hideOffice = false,
   renderCompletePanel,
+  isDocComplete = false,
 }: AssignmentRowProps<T>) {
   const { icon: Icon, className, bg, line, accent, tint } = STATUS_ICON[a.status];
   const isComplete = a.status === "COMPLETE";
@@ -280,6 +287,8 @@ export default function AssignmentRow<T extends AssignmentLike>({
           type="button"
           data-respond-trigger={a.id}
           onClick={() => onComplete(a)}
+          disabled={isDocComplete}
+          title={isDocComplete ? DOC_COMPLETE_HINT : undefined}
           // `relative` makes the button the containing block for the
           // `sr-only` (position: absolute) span below, so it can't escape
           // the list's scroll container and stretch the page's scroll height.
@@ -344,8 +353,14 @@ export default function AssignmentRow<T extends AssignmentLike>({
               <button
                 type="button"
                 onClick={() => onDelete(a)}
-                disabled={!canDelete}
-                title={canDelete ? undefined : COMPLETED_NOTICE_HINT}
+                disabled={!canDelete || isDocComplete}
+                title={
+                  isDocComplete
+                    ? DOC_COMPLETE_HINT
+                    : canDelete
+                      ? undefined
+                      : COMPLETED_NOTICE_HINT
+                }
                 aria-label={
                   canDelete
                     ? `Delete notice of action: ${a.notice_of_action}`

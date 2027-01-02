@@ -4,6 +4,13 @@ export const SKELETON_HIGHLIGHT = "rgba(156, 163, 175, 0.4)";
 
 export const BACK_PATH = "/incoming";
 
+/**
+ * Shown on the working tabs when the document is marked complete, so nothing
+ * new can be assigned and nothing already assigned can be changed.
+ */
+export const DOC_COMPLETE_HINT =
+  "This document is complete, so its assignments can't be changed.";
+
 export const cardClass =
   "rounded-2xl border border-gray-200 bg-white p-5 dark:border-white/8 dark:bg-gray-900 sm:p-6";
 

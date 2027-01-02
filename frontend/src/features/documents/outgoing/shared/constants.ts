@@ -4,6 +4,8 @@ import type { OutgoingDocumentStatus } from "../list/types/outgoing-document.typ
 /** Where the "Back" link in the details header goes. */
 export const OUTGOING_LIST_PATH = "/outgoing";
 
+export const DIVISION_LIST_PATH = "/division/distributions";
+
 /** Route pattern for the details page. Register this in the router. */
 export const OUTGOING_DETAILS_ROUTE = `${OUTGOING_LIST_PATH}/:id`;
 

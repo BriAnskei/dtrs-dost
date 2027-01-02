@@ -10,7 +10,7 @@ import {
 } from "lucide-react";
 import { type ReactNode, useState } from "react";
 import Skeleton, { SkeletonTheme } from "react-loading-skeleton";
-import { THIN_SCROLLBAR } from "../../../../../../contant/ThinScrollBar";
+import { THIN_SCROLLBAR } from "../../../../../../constant/ThinScrollBar";
 import { formatDateTime } from "../../../../../../utils/dateFormatter";
 import { SKELETON_BASE, SKELETON_HIGHLIGHT } from "../../../detials-page/constant";
 import { IncomingDocumentActivityType } from "../../../enum/incoming-document-activity-type.enum";

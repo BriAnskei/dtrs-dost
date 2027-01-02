@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
-import { type EntityManager, ILike, type Repository } from "typeorm";
+import { Brackets, type EntityManager, ILike, type Repository } from "typeorm";
 import { Role } from "../../../auth/authorization/enum/roles.enum";
 import { decodeCursor, encodeCursor } from "../../../common/pagination/cursor";
 import { escapeLike } from "../../../util/escapeLike";
@@ -218,7 +218,7 @@ export class UserRepository {
   async findAllDisabledWithRelation(
     query: FindDisabledUsersQueryDto,
   ): Promise<{ users: UserEntity[]; nextCursor: string | null }> {
-    const { limit, cursor, name, role_id, sort = UserSortOrder.Newest } = query;
+    const { limit, cursor, search, role_id, sort = UserSortOrder.Newest } = query;
 
     const queryBuilder = this.repository
       .createQueryBuilder("user")
@@ -232,12 +232,23 @@ export class UserRepository {
       })
       .andWhere("user.disabled_at IS NOT NULL");
 
-    // Name filter
-    if (name) {
-      queryBuilder.andWhere("user.full_name ILIKE :name", {
-        name: `%${escapeLike(name)}%`,
+
+// Name and email filter
+if (search) {
+  const escapedSearch = escapeLike(search);
+
+  queryBuilder.andWhere(
+    new Brackets((qb) => {
+      qb.where("user.full_name ILIKE :search", {
+        search: `%${escapedSearch}%`,
+      }).orWhere("user.email ILIKE :search", {
+        search: `%${escapedSearch}%`,
       });
-    }
+    }),
+  );
+}
+
+
 
     // Role filter
     if (role_id !== undefined) {

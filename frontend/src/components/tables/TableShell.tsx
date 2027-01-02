@@ -1,5 +1,5 @@
 import type { KeyboardEvent, ReactNode, RefObject } from "react";
-import { THIN_SCROLLBAR } from "../../contant/ThinScrollBar";
+import { THIN_SCROLLBAR } from "../../constant/ThinScrollBar";
 import { Table, TableBody, TableCell, TableHeader, TableRow } from "../ui/table";
 import MobileCardSkeleton from "./Skeleton/MobileCardSkeleton";
 import type { TableSkeletonColumn } from "./Skeleton/TableSkeleton";

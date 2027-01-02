@@ -8,7 +8,7 @@ import {
   useState,
 } from "react";
 import { createPortal } from "react-dom";
-import { THIN_SCROLLBAR } from "../../contant/ThinScrollBar";
+import { THIN_SCROLLBAR } from "../../constant/ThinScrollBar";
 
 /* -------------------------------------------------------------------------- */
 /*  DetailPanel — reusable Master-Detail slide-over                           */

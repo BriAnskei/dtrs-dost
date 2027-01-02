@@ -2,7 +2,7 @@ import { useInfiniteQuery } from "@tanstack/react-query";
 import { UserPermissionService } from "../../service/user-permission-service";
 import type { FindUserManagementPermissionsParams } from "../../types/user-management-permission-types";
 
-type UserManagementPermissionFilters = Pick<FindUserManagementPermissionsParams, "name">;
+type UserManagementPermissionFilters = Pick<FindUserManagementPermissionsParams, "search">;
 
 export function useUserManagementPermissions(filters: UserManagementPermissionFilters) {
   return useInfiniteQuery({

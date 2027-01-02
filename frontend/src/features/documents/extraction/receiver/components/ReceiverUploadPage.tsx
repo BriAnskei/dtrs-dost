@@ -10,7 +10,7 @@ export default function ReceiverUploadPage() {
         title="Upload Document | Document Tracking System"
         description="Upload an incoming PDF to be extracted and queued for admin validation."
       />
-      <PageBreadcrumb pageTitle="Upload Incoming Document" />
+      <PageBreadcrumb pageTitle="Upload Incoming Document" variant="single" />
       <div className="space-y-6">
         <ComponentCard>
           <ReceiverUploadPanel />

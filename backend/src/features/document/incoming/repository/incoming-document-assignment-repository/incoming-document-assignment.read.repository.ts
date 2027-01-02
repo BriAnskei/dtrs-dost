@@ -1,6 +1,6 @@
 import { BadRequestException, Injectable } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
-import { EntityManager, Repository, SelectQueryBuilder } from "typeorm";
+import { EntityManager, Not, Repository, SelectQueryBuilder } from "typeorm";
 import { decodeCursor, encodeCursor } from "../../../../../common/pagination/cursor";
 import { PaginatedResponse } from "../../../../../common/pagination/paginated-response";
 import { escapeLike } from "../../../../../util/escapeLike";
@@ -383,5 +383,17 @@ export class IncomingDocumentAssignmentsReadRepository {
       default:
         throw new BadRequestException("Unsupported sort order");
     }
+  }
+
+  async hasIncompleteAssignments(
+    manager: EntityManager,
+    incomingDocumentId: string,
+  ): Promise<boolean> {
+    return manager.getRepository(IncomingDocumentAssignmentEntity).exists({
+      where: {
+        incoming_document_id: incomingDocumentId,
+        status: Not(AssignmentStatus.COMPLETE),
+      },
+    });
   }
 }

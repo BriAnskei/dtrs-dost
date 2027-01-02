@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import PageMeta from "../../../../../components/common/PageMeta";
 import { useNotificationRealtime } from "../../../../realtime/providers/notification-realtime.provider";
 import { useSidebar } from "../../../../../context/SidebarContext";
@@ -21,18 +21,24 @@ export default function DivisionIncomingDocumentDetailsPage() {
 
   const { joinIncomingDocument, leaveIncomingDocument } = useNotificationRealtime();
   const { isExpanded, setIsExpanded } = useSidebar();
+  const isExpandedRef = useRef(isExpanded);
+  isExpandedRef.current = isExpanded;
 
   // Shrink the sidebar while on the full details view; restore the previous
   // state (expanded or shrunk) when the user leaves the page.
+  //
+  // `isExpanded` is read through a ref so the effect only runs once (on mount)
+  // and captures the sidebar state at entry. Listing `isExpanded` directly as a
+  // dependency would re-capture it on every toggle and restore the wrong state.
   useEffect(() => {
-    const wasExpanded = isExpanded;
+    const wasExpanded = isExpandedRef.current;
 
     setIsExpanded(false);
 
     return () => {
       setIsExpanded(wasExpanded);
     };
-  }, [isExpanded, setIsExpanded]);
+  }, [setIsExpanded]);
 
   // Join the dedicated room for this document so realtime assignment changes
   // (created for either division or main office) invalidate the details page queries.

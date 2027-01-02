@@ -29,6 +29,8 @@ export default function DirectUploadPanel() {
   const [edits, setEdits] = useState<Partial<Record<FieldKey, string>>>({});
   const { phase, logs, outcome, start, reset, isRunning } = useExtraction(direction);
   const { isExpanded, setIsExpanded } = useSidebar();
+  const isExpandedRef = useRef(isExpanded);
+  isExpandedRef.current = isExpanded;
 
   // Guards against toasting / navigating if the user left the page mid-extraction.
   const mountedRef = useRef(true);
@@ -53,13 +55,13 @@ export default function DirectUploadPanel() {
   useEffect(() => {
     if (step !== 3) return;
 
-    const wasExpanded = isExpanded;
+    const wasExpanded = isExpandedRef.current;
     setIsExpanded(false);
 
     return () => {
       setIsExpanded(wasExpanded);
     };
-  }, [step, isExpanded, setIsExpanded]);
+  }, [step, setIsExpanded]);
 
   const goTo = (i: number) => {
     if (isRunning) return;

@@ -1,6 +1,6 @@
 import { type ReactNode, useEffect } from "react";
 import { createPortal } from "react-dom";
-import { THIN_SCROLLBAR } from "../contant/ThinScrollBar";
+import { THIN_SCROLLBAR } from "../constant/ThinScrollBar";
 
 interface ModalProps {
   /** Controlled open state. Defaults to `true` (parents mount/unmount directly). */

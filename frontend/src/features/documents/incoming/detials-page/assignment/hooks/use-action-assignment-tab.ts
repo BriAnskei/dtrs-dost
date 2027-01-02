@@ -52,7 +52,10 @@ export function canCompleteHere(a: IncomingDocumentAssignment) {
  * "Add new" and "Delete" modals, the inline "Complete" panel, view flags), so
  * the component is markup only.
  */
-export function useActionAssignmentsTab(incomingDocumentId: string) {
+export function useActionAssignmentsTab(
+  incomingDocumentId: string,
+  isDocComplete = false,
+) {
   const [status, setStatus] = useState<StatusFilter>("ALL");
   const [office, setOffice] = useState<OfficeFilter>("ALL");
   const [sort, setSort] = useState<AssignmentSort>("newest");
@@ -161,11 +164,14 @@ export function useActionAssignmentsTab(incomingDocumentId: string) {
 
   // Only PENDING and ONGOING rows can be deleted. The row button is disabled
   // for COMPLETE, and the modal hook guards it again.
-  const requestDelete = useCallback((assignment: IncomingDocumentAssignment) => {
-    if (assignment.status === "COMPLETE") return;
-    deleteTriggerRef.current = document.activeElement as HTMLElement | null;
-    setAssignmentToDelete(assignment);
-  }, []);
+  const requestDelete = useCallback(
+    (assignment: IncomingDocumentAssignment) => {
+      if (isDocComplete || assignment.status === "COMPLETE") return;
+      deleteTriggerRef.current = document.activeElement as HTMLElement | null;
+      setAssignmentToDelete(assignment);
+    },
+    [isDocComplete],
+  );
 
   /** Cancel: hand focus back to the row button that opened the modal. */
   const closeDelete = useCallback(() => {
@@ -182,11 +188,15 @@ export function useActionAssignmentsTab(incomingDocumentId: string) {
   /* ------------------------- inline complete panel ------------------------ */
 
   // Opening a panel on another row replaces the current one (and its draft).
-  const requestComplete = useCallback((assignment: IncomingDocumentAssignment) => {
-    if (!canCompleteHere(assignment)) return;
-    completeTriggerRef.current = document.activeElement as HTMLElement | null;
-    setCompletingId(assignment.id);
-  }, []);
+  const requestComplete = useCallback(
+    (assignment: IncomingDocumentAssignment) => {
+      if (isDocComplete) return;
+      if (!canCompleteHere(assignment)) return;
+      completeTriggerRef.current = document.activeElement as HTMLElement | null;
+      setCompletingId(assignment.id);
+    },
+    [isDocComplete],
+  );
 
   /** Cancel: hand focus back to the Complete button that opened the panel. */
   const closeComplete = useCallback(() => {

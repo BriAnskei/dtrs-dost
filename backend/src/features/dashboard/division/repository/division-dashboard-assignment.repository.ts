@@ -3,7 +3,10 @@ import { InjectRepository } from "@nestjs/typeorm";
 import { Repository, SelectQueryBuilder } from "typeorm";
 import { decodeCursor, encodeCursor } from "../../../../common/pagination/cursor";
 import { PaginatedResponse } from "../../../../common/pagination/paginated-response";
-import { IncomingDocumentAssignmentEntity } from "../../../document/incoming/entities/incoming-document-assignment.entity";
+import {
+  IncomingDocumentAssignmentEntity,
+  OfficeType,
+} from "../../../document/incoming/entities/incoming-document-assignment.entity";
 import { AssignmentStatus } from "../../../document/incoming/enums/assignment-status.enum";
 import { AssignmentSort } from "../../super-admin/enums/assignment-sort.enum";
 import { GetDivisionDashboardAssignmentsDto } from "../dto/get-division-dashboard-assignment.dto";
@@ -34,6 +37,9 @@ export class DivisionDashboardAssignmentRepository {
 
       // Mandatory division scope
       .where("assignment.division_id = :divisionId", { divisionId })
+      .andWhere("assignment.office_type = :officeType", {
+        officeType: OfficeType.DIVISION,
+      })
 
       // Assignment creator
       .leftJoin("assignment.created_by", "createdBy")

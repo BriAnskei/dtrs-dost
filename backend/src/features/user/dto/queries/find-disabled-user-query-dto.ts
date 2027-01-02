@@ -12,7 +12,7 @@ export class FindDisabledUsersQueryDto {
 
   @IsOptional()
   @IsString()
-  name?: string;
+  search?: string;
 
   @IsOptional()
   @Type(() => Number)

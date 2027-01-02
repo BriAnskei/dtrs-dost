@@ -1,19 +1,19 @@
 import { Archive, Send } from "lucide-react";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import PageMeta from "../../../../../components/common/PageMeta";
-import { useSidebar } from "../../../../../context/SidebarContext";
 import type { KebabAction } from "../../../../../components/ui/kebab-menu/KebabMenu";
-import { useOutgoingDocumentDetailsPage } from "../hooks/use-outgoing-document-details-page";
+import { useSidebar } from "../../../../../context/SidebarContext";
+import OutgoingDetailsErrorState from "../../shared/components/OutgoingDetialsErrorState";
+import OutgoingDetailsHeader from "../../shared/components/OutgoingDetialsHeader";
+import OutgoingDetailsSkeleton from "../../shared/components/OutgoingDetialsSkeleton";
+import OutgoingDocumentFileCard from "../../shared/components/OutgoingDocumentFileCard";
 import { BODY_GRID, FIT_HEIGHT } from "../../shared/layout";
+import { useOutgoingDocumentDetailsPage } from "../hooks/use-outgoing-document-details-page";
 import OutgoingArchiveConfirmModal from "./modal/OutgoingArchiveConfimModal";
 import OutgoingRemoveRoutingConfirmModal from "./modal/OutgoingRemoveRoutingConfirmModal";
 import OutgoingRouteDivisionModal from "./modal/OutgoingRouteDivisionModal";
 import OutgoingWorkflowConfirmModal from "./modal/OutgoingWorkflowConfirmModal";
-import OutgoingDetailsErrorState from "../../shared/components/OutgoingDetialsErrorState";
-import OutgoingDetailsHeader from "../../shared/components/OutgoingDetialsHeader";
 import OutgoingDetailsPanel from "./OutgoingDetialsPanel";
-import OutgoingDetailsSkeleton from "../../shared/components/OutgoingDetialsSkeleton";
-import OutgoingDocumentFileCard from "../../shared/components/OutgoingDocumentFileCard";
 import OutgoingWorkflowBanner from "./OutgoingWorkflowBanner";
 
 export default function OutgoingDocumentDetailsPage() {
@@ -35,18 +35,24 @@ export default function OutgoingDocumentDetailsPage() {
   } = useOutgoingDocumentDetailsPage();
 
   const { isExpanded, setIsExpanded } = useSidebar();
+  const isExpandedRef = useRef(isExpanded);
+  isExpandedRef.current = isExpanded;
 
   // Shrink the sidebar while on the full details view; restore the previous
   // state (expanded or shrunk) when the user leaves the page.
+  //
+  // `isExpanded` is read through a ref so the effect only runs once (on mount)
+  // and captures the sidebar state at entry. Listing `isExpanded` directly as a
+  // dependency would re-capture it on every toggle and restore the wrong state.
   useEffect(() => {
-    const wasExpanded = isExpanded;
+    const wasExpanded = isExpandedRef.current;
 
     setIsExpanded(false);
 
     return () => {
       setIsExpanded(wasExpanded);
     };
-  }, [isExpanded, setIsExpanded]);
+  }, [setIsExpanded]);
 
   // Routing is always listed (disabled with a reason when archived);
   // Archive only appears while the document isn't archived.

@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
-import { EntityManager, Repository } from "typeorm";
+import { Brackets, EntityManager, Repository } from "typeorm";
 import { Role } from "../../../auth/authorization/enum/roles.enum";
 import { decodeCursor, encodeCursor } from "../../../common/pagination/cursor";
 import { PaginatedResponse } from "../../../common/pagination/paginated-response";
@@ -26,7 +26,7 @@ export class UserPermissionsRepository {
   async findAllWithManagementPermissions(
     query: FindUserManagementPermissionsQueryDto,
   ): Promise<PaginatedResponse<UserPermissionsEntity>> {
-    const { limit, name, cursor } = query;
+    const { limit, search, cursor } = query;
 
     const queryBuilder = this.repository
       .createQueryBuilder("userPermission")
@@ -38,12 +38,20 @@ export class UserPermissionsRepository {
       .orderBy("user.created_at", "DESC")
       .addOrderBy("user.id", "DESC");
 
-    // Name filter
-    if (name) {
-      queryBuilder.andWhere("user.full_name ILIKE :name", {
-        name: `%${escapeLike(name)}%`,
+// Name and email filter
+if (search) {
+  const escapedSearch = escapeLike(search);
+
+  queryBuilder.andWhere(
+    new Brackets((qb) => {
+      qb.where("user.full_name ILIKE :search", {
+        search: `%${escapedSearch}%`,
+      }).orWhere("user.email ILIKE :search", {
+        search: `%${escapedSearch}%`,
       });
-    }
+    }),
+  );
+}
 
     // Cursor
     if (cursor) {

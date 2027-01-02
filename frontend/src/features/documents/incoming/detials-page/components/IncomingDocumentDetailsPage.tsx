@@ -1,5 +1,5 @@
 import { Archive, QrCode } from "lucide-react";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import PageMeta from "../../../../../components/common/PageMeta";
 import type { KebabAction } from "../../../../../components/ui/kebab-menu/KebabMenu";
 import { useSidebar } from "../../../../../context/SidebarContext";
@@ -37,20 +37,26 @@ export default function IncomingDocumentDetailsPage() {
 
   const { joinIncomingDocument, leaveIncomingDocument } = useNotificationRealtime();
   const { isExpanded, setIsExpanded } = useSidebar();
+  const isExpandedRef = useRef(isExpanded);
+  isExpandedRef.current = isExpanded;
 
   // While on the full details page, shrink the sidebar to the collapsed width
   // so it auto-expands on hover. When the user leaves, restore whatever state
   // the sidebar had before they entered (so a previously-collapsed sidebar
   // stays collapsed instead of snapping back open).
+  //
+  // `isExpanded` is read through a ref so the effect only runs once (on mount)
+  // and captures the sidebar state at entry. Listing `isExpanded` directly as a
+  // dependency would re-capture it on every toggle and restore the wrong state.
   useEffect(() => {
-    const wasExpanded = isExpanded;
+    const wasExpanded = isExpandedRef.current;
 
     setIsExpanded(false);
 
     return () => {
       setIsExpanded(wasExpanded);
     };
-  }, [isExpanded, setIsExpanded]);
+  }, [setIsExpanded]);
 
   // Join the dedicated room for this document so realtime assignment changes
   // (created for either division or main office) invalidate the details page queries.
@@ -94,11 +100,12 @@ export default function IncomingDocumentDetailsPage() {
         ) : (
           <>
             <div className="space-y-2">
+              {/* A completed document is read-only: its status can't be changed. */}
               <DetailsPageHeader
                 trackingNo={trackingNo ?? doc.tracking_sequence}
                 subject={doc.subject}
                 status={doc.status}
-                onChangeStatus={statusModal.open}
+                onChangeStatus={doc.status === "complete" ? undefined : statusModal.open}
                 actions={headerActions}
               />
               <DetailsTabs activeTab={tab} onChange={setTab} />
@@ -109,7 +116,10 @@ export default function IncomingDocumentDetailsPage() {
               ) : tab === "routed-divisions" ? (
                 <RoutedDivisionsTab doc={doc} />
               ) : tab === "action-assignments" ? (
-                <ActionAssignmentsTab incomingDocumentId={doc.id} />
+                <ActionAssignmentsTab
+                  incomingDocumentId={doc.id}
+                  isComplete={doc.status === "complete"}
+                />
               ) : tab === "status-history" ? (
                 <StatusHistoryTab incomingDocumentId={doc.id} />
               ) : (

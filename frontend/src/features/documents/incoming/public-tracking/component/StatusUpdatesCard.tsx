@@ -1,7 +1,7 @@
 import { ChevronDown, ChevronUp, MessageSquare } from "lucide-react";
 import { useId, useState } from "react";
 import Skeleton from "react-loading-skeleton";
-import { THIN_SCROLLBAR } from "../../../../../contant/ThinScrollBar";
+import { THIN_SCROLLBAR } from "../../../../../constant/ThinScrollBar";
 import { useTrackingHistory } from "../hooks/use-tracking-history";
 import type { TrackingStatusHistory } from "../types/incoming-document-tracking.types";
 import StatusTimeline from "./StatusTimeline";

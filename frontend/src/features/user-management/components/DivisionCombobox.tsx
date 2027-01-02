@@ -1,6 +1,6 @@
 import { Check, Loader2, Plus, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { THIN_SCROLLBAR } from "../../../contant/ThinScrollBar";
+import { THIN_SCROLLBAR } from "../../../constant/ThinScrollBar";
 import { useSearchDivisions } from "../hooks/use-division-search";
 import type { DivisionName } from "../types/division-name.type";
 

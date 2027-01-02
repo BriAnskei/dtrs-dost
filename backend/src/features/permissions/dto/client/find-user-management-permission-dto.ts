@@ -11,7 +11,7 @@ export class FindUserManagementPermissionsQueryDto {
 
   @IsOptional()
   @IsString()
-  name?: string;
+  search?: string;
 
   @IsOptional()
   @IsString()

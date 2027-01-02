@@ -15,6 +15,7 @@ import { DivisionNotificationService } from "../../../../notification/services/d
 import { NotificationRealtimePublisher } from "../../../../notification-realtime/services/notification-realtime-publisher.service";
 import { DocumentFileService } from "../../../document-file/service/document-file.service";
 import { IncomingDocumentStatus } from "../../entities/incoming-document-entity";
+import { IncomingDocumentAssignmentsReadRepository } from "../../repository/incoming-document-assignment-repository/incoming-document-assignment.read.repository";
 import { IncomingDocumentsReadRepository } from "../../repository/incoming-document-repository/active/incoming-document.read.repository";
 import { IncomingDocumentsWriteRepository } from "../../repository/incoming-document-repository/active/incoming-document.write.repository";
 import { IncomingDocumentRoutingRepository } from "../../repository/incoming-document-routing-repository";
@@ -34,6 +35,7 @@ export class UpdateIncomingDocumentStatusHandler
     private readonly statusRepository: IncomingDocumentStatusRepository,
     private readonly routingRepository: IncomingDocumentRoutingRepository,
     private readonly documenrFile: DocumentFileService,
+    private readonly assignmentRepository: IncomingDocumentAssignmentsReadRepository,
 
     private readonly incomingDocumentActivityService: IncomingDocumentActivityService,
 
@@ -84,6 +86,18 @@ export class UpdateIncomingDocumentStatusHandler
         statusTo,
         remarks,
       );
+
+      const hasUncompleteAssignment =
+        await this.assignmentRepository.hasIncompleteAssignments(
+          manager,
+          incomingDocumentId,
+        );
+
+      if (statusTo === IncomingDocumentStatus.COMPLETE && hasUncompleteAssignment) {
+        throw new BadRequestException(
+          "Cannot complete an incoming document while assignments are still incomplete.",
+        );
+      }
 
       await this.incomingWriteRepository.update(
         incomingDocumentId,

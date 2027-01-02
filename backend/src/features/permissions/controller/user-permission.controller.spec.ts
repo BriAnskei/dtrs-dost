@@ -237,7 +237,7 @@ describe("UserPermissionController", () => {
     it("passes name and cursor filters through to the service", async () => {
       const query: FindDisabledUsersQueryDto = {
         limit: 10,
-        name: "John",
+        search: "John",
         cursor: "cursor-abc",
         sort: UserSortOrder.Newest,
       };

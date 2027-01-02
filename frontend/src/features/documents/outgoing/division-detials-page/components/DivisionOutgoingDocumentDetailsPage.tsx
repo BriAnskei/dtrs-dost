@@ -1,12 +1,13 @@
 import { CheckCircle2 } from "lucide-react";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import PageMeta from "../../../../../components/common/PageMeta";
-import { useSidebar } from "../../../../../context/SidebarContext";
 import {
   DetailField,
   DetailFieldGrid,
 } from "../../../../../components/master-detail/DetailPanel";
+import { useSidebar } from "../../../../../context/SidebarContext";
 import { formatDate, formatDateTime } from "../../../../../utils/dateFormatter";
+import type { OutgoingDocumentStatus } from "../../list/types/outgoing-document.type";
 import OutgoingDetailsCard from "../../shared/components/OutgoingDetialsCard";
 import OutgoingDetailsErrorState from "../../shared/components/OutgoingDetialsErrorState";
 import OutgoingDetailsHeader from "../../shared/components/OutgoingDetialsHeader";
@@ -15,7 +16,6 @@ import OutgoingDocumentFileCard from "../../shared/components/OutgoingDocumentFi
 import OutgoingWorkflowStepper from "../../shared/components/OutgoingWorkFlowStepper";
 import { BODY_GRID, FIT_HEIGHT, PANEL_MAX_H } from "../../shared/layout";
 import type { OutgoingDocumentDetailsResponse } from "../../shared/types/outgoing-document-details.types";
-import type { OutgoingDocumentStatus } from "../../list/types/outgoing-document.type";
 import { useDivisionOutgoingDocumentDetailsPage } from "../hooks/use-division-outgoing-document-details-page";
 
 /** Division list route, used by the header's back link. */
@@ -104,18 +104,24 @@ export default function DivisionOutgoingDocumentDetailsPage() {
     useDivisionOutgoingDocumentDetailsPage();
 
   const { isExpanded, setIsExpanded } = useSidebar();
+  const isExpandedRef = useRef(isExpanded);
+  isExpandedRef.current = isExpanded;
 
   // Shrink the sidebar while on the full details view; restore the previous
   // state (expanded or shrunk) when the user leaves the page.
+  //
+  // `isExpanded` is read through a ref so the effect only runs once (on mount)
+  // and captures the sidebar state at entry. Listing `isExpanded` directly as a
+  // dependency would re-capture it on every toggle and restore the wrong state.
   useEffect(() => {
-    const wasExpanded = isExpanded;
+    const wasExpanded = isExpandedRef.current;
 
     setIsExpanded(false);
 
     return () => {
       setIsExpanded(wasExpanded);
     };
-  }, [isExpanded, setIsExpanded]);
+  }, [setIsExpanded]);
 
   return (
     <>

@@ -1,7 +1,7 @@
 import { ArrowDownUp, Plus, Search, X } from "lucide-react";
 import { type ReactNode, useId } from "react";
 import { SkeletonTheme } from "react-loading-skeleton";
-import { THIN_SCROLLBAR } from "../../../../../../contant/ThinScrollBar";
+import { THIN_SCROLLBAR } from "../../../../../../constant/ThinScrollBar";
 import AssignmentRow, {
   AssignmentRowSkeleton,
 } from "../../../shared/component/AssignmentRow";
@@ -9,7 +9,11 @@ import {
   primaryButton,
   secondaryButton,
 } from "../../../shared/detial-panel-form-style-constant";
-import { SKELETON_BASE, SKELETON_HIGHLIGHT } from "../../constant";
+import {
+  DOC_COMPLETE_HINT,
+  SKELETON_BASE,
+  SKELETON_HIGHLIGHT,
+} from "../../constant";
 import {
   OFFICE_FILTERS,
   STATUS_FILTERS,
@@ -20,6 +24,11 @@ import DeleteAssignmentModal from "./modal/DeleteAssignmentModal";
 
 interface ActionAssignmentsTabProps {
   incomingDocumentId: string;
+  /**
+   * When the document is complete, adding new notices and acting on existing
+   * ones is disabled everywhere in the tab.
+   */
+  isComplete?: boolean;
   /**
    * Height of the scrollable list. Applied as a fixed height (not a max-height),
    * the same way TableShell applies `maxTableHeight` in the Routed Divisions tab,
@@ -135,6 +144,7 @@ function Message({
 
 export default function ActionAssignmentsTab({
   incomingDocumentId,
+  isComplete = false,
   maxListHeight = "560px",
 }: ActionAssignmentsTabProps) {
   const {
@@ -178,7 +188,7 @@ export default function ActionAssignmentsTab({
     showToolbar,
     showFooter,
     countLabel,
-  } = useActionAssignmentsTab(incomingDocumentId);
+  } = useActionAssignmentsTab(incomingDocumentId, isComplete);
 
   let content: ReactNode;
   if (query.isLoading) {
@@ -217,6 +227,7 @@ export default function ActionAssignmentsTab({
               a={a}
               incomingDocumentId={incomingDocumentId}
               isCompleting={completingId === a.id}
+              isDocComplete={isComplete}
               onDelete={requestDelete}
               onComplete={requestComplete}
               onCancelComplete={closeComplete}
@@ -264,6 +275,8 @@ export default function ActionAssignmentsTab({
               ref={addButtonRef}
               type="button"
               onClick={openAdd}
+              disabled={isComplete}
+              title={isComplete ? DOC_COMPLETE_HINT : undefined}
               className={`${primaryButton} min-h-11 w-full justify-center sm:min-h-0 sm:w-auto`}
             >
               <Plus className="h-4 w-4" aria-hidden="true" />
@@ -349,6 +362,15 @@ export default function ActionAssignmentsTab({
                 )}
               </div>
             </div>
+          )}
+
+          {isComplete && (
+            <p
+              role="note"
+              className="rounded-lg bg-gray-50 px-3 py-2 text-theme-xs text-gray-500 dark:bg-gray-900 dark:text-gray-400"
+            >
+              {DOC_COMPLETE_HINT}
+            </p>
           )}
         </div>
 

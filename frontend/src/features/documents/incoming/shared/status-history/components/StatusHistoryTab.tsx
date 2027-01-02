@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { SkeletonTheme } from "react-loading-skeleton";
 import DateRangeFilter from "../../../../../../components/ui/date/DateRangeFilter";
 import { toYmd } from "../../../../../../components/ui/date/date-constants";
-import { THIN_SCROLLBAR } from "../../../../../../contant/ThinScrollBar";
+import { THIN_SCROLLBAR } from "../../../../../../constant/ThinScrollBar";
 import { SKELETON_BASE, SKELETON_HIGHLIGHT } from "../../../detials-page/constant";
 import { secondaryButton } from "../../detial-panel-form-style-constant";
 import { useStatusHistoryTab } from "../hooks/use-status-history-tab";

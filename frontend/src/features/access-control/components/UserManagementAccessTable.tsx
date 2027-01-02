@@ -1,7 +1,7 @@
 import { Search } from "lucide-react";
 import type { CSSProperties } from "react";
 import Input from "../../../components/form/input/InputField";
-import { THIN_SCROLLBAR } from "../../../contant/ThinScrollBar";
+import { THIN_SCROLLBAR } from "../../../constant/ThinScrollBar";
 import type { TableShellProp } from "../../../type/table-shell-prop";
 import { USER_MANAGEMENT_PERMISSIONS } from "../contants";
 import { useUserManagementAccessTable } from "../hooks/user-user-management-access-table";

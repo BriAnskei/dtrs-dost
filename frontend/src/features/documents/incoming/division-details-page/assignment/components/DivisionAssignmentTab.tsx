@@ -1,7 +1,7 @@
 import { ArrowDownUp, Search, X } from "lucide-react";
 import { type ReactNode, useId } from "react";
 import { SkeletonTheme } from "react-loading-skeleton";
-import { THIN_SCROLLBAR } from "../../../../../../contant/ThinScrollBar";
+import { THIN_SCROLLBAR } from "../../../../../../constant/ThinScrollBar";
 import { SKELETON_BASE, SKELETON_HIGHLIGHT } from "../../../detials-page/constant";
 import AssignmentRow, {
   AssignmentRowSkeleton,
